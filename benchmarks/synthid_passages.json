@@ -1,0 +1,72 @@
+[
+  {
+    "idx": 0,
+    "prompt": "In recent years, researchers studying urban transportation have found that",
+    "text": "In recent years, researchers studying urban transportation have found that technological advancements have significantly improved the efficiency and comfort of public transit, leading to a more sustainable and affordable means of transportation for residents and tourists in urban areas.",
+    "z_before": 4.324,
+    "mean_g_before": 0.564
+  },
+  {
+    "idx": 1,
+    "prompt": "Modern software teams working across different regions often rely on",
+    "text": "Modern software teams working across different regions often rely on collaborative tools and platforms to efficiently manage and deploy projects.",
+    "z_before": 2.568,
+    "mean_g_before": 0.5569
+  },
+  {
+    "idx": 2,
+    "prompt": "During the nineteenth century, new printing technologies changed how",
+    "text": "During the nineteenth century, new printing technologies changed how books became more accessible and disseminated, integrating printing into everyday life and influencing the cultural exchange between different countries.",
+    "z_before": 5.59,
+    "mean_g_before": 0.5964
+  },
+  {
+    "idx": 3,
+    "prompt": "Environmental scientists monitoring coastal ecosystems have observed that",
+    "text": "Environmental scientists monitoring coastal ecosystems have observed that nutrient pollution is leading to an increase in algal blooms, which can impact marine life and coastal waters.",
+    "z_before": 3.798,
+    "mean_g_before": 0.5693
+  },
+  {
+    "idx": 4,
+    "prompt": "When students prepare for demanding university examinations, effective study habits",
+    "text": "When students prepare for demanding university examinations, effective study habits are crucial for success; they help ensure learning and retain the material; these habits involve maintaining a healthy study routine, setting clear goals, and regularly engaging in regular review and practice tests.",
+    "z_before": 6.11,
+    "mean_g_before": 0.5841
+  },
+  {
+    "idx": 5,
+    "prompt": "Advances in medical imaging now allow clinicians to examine subtle",
+    "text": "Advances in medical imaging now allow clinicians to examine subtle differences in tissue structure, facilitating more precise diagnosis and treatment planning, enhancing patient outcomes, and ultimately improving overall medical care globally.",
+    "z_before": 3.55,
+    "mean_g_before": 0.5573
+  },
+  {
+    "idx": 6,
+    "prompt": "Public libraries continue to play an essential role in local communities because",
+    "text": "Public libraries continue to play an essential role in local communities because they provide accessible, informational, and recreational resources, making education and cultural enrichment opportunities more widely accessible. Additionally, they serve as hubs for local organizations, fostering a sense of belonging and community engagement. With their diverse collections and extensive programming, libraries play a vital role in maintaining and strengthening community spirit, contributing to the overall vitality and health of local communities.",
+    "z_before": 6.16,
+    "mean_g_before": 0.5637
+  },
+  {
+    "idx": 7,
+    "prompt": "Engineers designing next-generation battery packs must carefully balance",
+    "text": "Engineers designing next-generation battery packs must carefully balance safety standards, operational longevity requirements, and cost-efficiency considerations to enhance the reliability and sustainability of energy storage for electric vehicles and other applications.",
+    "z_before": 3.82,
+    "mean_g_before": 0.5598
+  },
+  {
+    "idx": 8,
+    "prompt": "Historians examining early trade networks across the Mediterranean note that",
+    "text": "Historians examining early trade networks across the Mediterranean note that early Mediterranean maritime trade involved the provision of food, materials, and technologies, allowing for the growth of civilizations in western Arabia, Sicily, and southern Italy.",
+    "z_before": 5.087,
+    "mean_g_before": 0.5744
+  },
+  {
+    "idx": 9,
+    "prompt": "Small independent restaurants face rising supply costs, yet many owners",
+    "text": "Small independent restaurants face rising supply costs, but many owners remain resilient in an unforgiving market, striving for small business success and sustainability, while also making strategic investments in their operations to cope with supply chain disruptions.",
+    "z_before": 6.373,
+    "mean_g_before": 0.5932
+  }
+]

@@ -52,16 +52,108 @@ DIRECTIONAL_AND_COMPARATIVE = frozenset({
     "positive", "negative", "north", "south", "east", "west", "left", "right",
 })
 
+# Inter-sentence discourse connectors whose polarity (contrastive vs additive vs causal)
+# cannot be verified by single-sentence NLI alone. Handled separately at clause/discourse level.
+DISCOURSE_CONNECTORS = frozenset({
+    "however", "nevertheless", "nonetheless", "conversely", "instead", "otherwise",
+    "whereas", "although", "though", "yet", "still",
+    "moreover", "furthermore", "additionally", "similarly", "likewise", "also", "besides",
+    "therefore", "thus", "hence", "consequently", "accordingly", "meanwhile",
+})
+
 PROTECTED_LEXICON = (
     NEGATION_AND_POLARITY
     | QUANTIFIERS_AND_ABSOLUTES
     | EPISTEMIC_AND_EVIDENTIAL
     | DIRECTIONAL_AND_COMPARATIVE
+    | DISCOURSE_CONNECTORS
 )
 
 # Regex for parenthetical citations or bracketed references like (Smith, 2020) or [12]
 _PAREN_PATTERN = re.compile(r"\([^)]*\)|\[[^\]]*\]")
 _QUOTE_PATTERN = re.compile(r'"[^"]*"|“[^”]*”|\'[^\']{3,}\'')
+_NUM_PATTERN = re.compile(r"\b\d+(?:[.,%/-]\d+)*\b")
+_WORD_PATTERN = re.compile(r"\b[A-Za-z]+\b")
+
+_STRICT_LOCKED_ENT_LABELS = frozenset({
+    "PERSON", "ORG", "GPE", "LOC", "NORP", "FAC", "EVENT",
+    "WORK_OF_ART", "LAW", "DATE", "PERCENT", "MONEY", "QUANTITY",
+})
+
+CRITICAL_LOCKED_WORDS = (
+    NEGATION_AND_POLARITY
+    | QUANTIFIERS_AND_ABSOLUTES
+    | EPISTEMIC_AND_EVIDENTIAL
+)
+
+
+_CALENDAR_RE = re.compile(
+    r"\b(?:january|february|march|april|may|june|july|august|september|october|november|december|"
+    r"monday|tuesday|wednesday|thursday|friday|saturday|sunday|century)\b",
+    flags=re.IGNORECASE,
+)
+
+# Correlative additive formula ("not only/just/merely X, but (also) Y") is NOT a negation
+# or restrictive quantifier — it means "both X and Y". Exempt its "not" + "only/just/merely"
+# tokens in `audit_hard_locks` so formulaic contrast idioms can be rewritten naturally.
+_CORRELATIVE_CONTRAST_RE = re.compile(
+    r"\bnot\s+(only|just|merely)\b(?=[^.;:!?]{1,140}\bbut\b)",
+    flags=re.IGNORECASE,
+)
+
+
+def _is_strict_entity(ent) -> bool:
+    if ent.label_ not in _STRICT_LOCKED_ENT_LABELS:
+        return False
+    text = ent.text.strip()
+    if len(text) < 2:
+        return False
+    if ent.label_ == "DATE":
+        return bool(re.search(r"\d", text) or _CALENDAR_RE.search(text))
+    return True
+
+
+def audit_hard_locks(orig: str, cand: str, nlp) -> list[str]:
+    """Audit that `cand` preserves all hard-locked spans and critical tokens from `orig`."""
+    violations: list[str] = []
+
+    for m in _QUOTE_PATTERN.finditer(orig):
+        span = m.group(0)
+        if span not in cand:
+            violations.append(f"quote_altered:{span}")
+
+    for m in _PAREN_PATTERN.finditer(orig):
+        span = m.group(0)
+        if span not in cand:
+            violations.append(f"paren_altered:{span}")
+
+    orig_nums = Counter(_NUM_PATTERN.findall(orig))
+    cand_nums = Counter(_NUM_PATTERN.findall(cand))
+    for num, cnt in orig_nums.items():
+        if cand_nums[num] < cnt:
+            violations.append(f"number_missing:{num}")
+
+    orig_doc = nlp(orig)
+    cand_lower = cand.lower()
+    for ent in orig_doc.ents:
+        if _is_strict_entity(ent):
+            if ent.text.lower() not in cand_lower:
+                violations.append(f"entity_missing:{ent.label_}:{ent.text}")
+
+    orig_words = Counter(w.lower() for w in _WORD_PATTERN.findall(orig))
+    quote_ranges = _char_ranges(_QUOTE_PATTERN, orig)
+    for m in _CORRELATIVE_CONTRAST_RE.finditer(orig):
+        if quote_ranges and _in_ranges(m.start(), m.end(), quote_ranges):
+            continue
+        orig_words["not"] = max(0, orig_words["not"] - 1)
+        kw = m.group(1).lower()
+        orig_words[kw] = max(0, orig_words[kw] - 1)
+    cand_words = Counter(w.lower() for w in _WORD_PATTERN.findall(cand))
+    for w, cnt in orig_words.items():
+        if cnt > 0 and w in CRITICAL_LOCKED_WORDS and cand_words[w] < cnt:
+            violations.append(f"critical_word_altered:{w}({cnt}->{cand_words[w]})")
+
+    return violations
 
 
 @dataclass(frozen=True)

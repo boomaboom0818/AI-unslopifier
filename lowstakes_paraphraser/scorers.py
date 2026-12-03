@@ -1,4 +1,4 @@
-"""Bidirectional MLM, Bidirectional NLI, and Causal Perplexity/Ripple scorers."""
+"""Bidirectional MLM, Contextual Embedding, Bidirectional NLI, and Causal Perplexity/Ripple scorers."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from dataclasses import dataclass
 import torch
 import torch.nn.functional as F
 from transformers import (
+    AutoModel,
     AutoModelForCausalLM,
     AutoModelForMaskedLM,
     AutoModelForSequenceClassification,
@@ -152,8 +153,118 @@ class MLMCandidateScorer:
         )
 
 
+class SemanticEmbeddingScorer:
+    """Computes sentence-level and in-context token-span cosine similarity."""
+
+    def __init__(self, config: ParaphraserConfig) -> None:
+        if not config.embedding_model:
+            raise ValueError("embedding_model must be set to initialize SemanticEmbeddingScorer")
+        self.config = config
+        self.device = resolve_device(config.device)
+        self.tokenizer = AutoTokenizer.from_pretrained(config.embedding_model, use_fast=True)
+        self.model = AutoModel.from_pretrained(config.embedding_model).to(self.device)
+        self.model.eval()
+        # BGE models use CLS pooling; MiniLM / E5 / general sentence-transformers use mean pooling
+        self._use_cls_pooling = "bge" in config.embedding_model.lower()
+
+    def _pool_sentence(
+        self,
+        hidden: torch.Tensor,
+        attention_mask: torch.Tensor,
+    ) -> torch.Tensor:
+        if self._use_cls_pooling:
+            emb = hidden[:, 0]
+        else:
+            mask = attention_mask.unsqueeze(-1).float()
+            emb = (hidden * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1e-6)
+        return F.normalize(emb, p=2, dim=-1)
+
+    @staticmethod
+    def _pool_span(
+        hidden_row: torch.Tensor,
+        offsets: list[tuple[int, int]],
+        char_start: int,
+        char_end: int,
+    ) -> torch.Tensor | None:
+        idxs = [
+            i
+            for i, (s, e) in enumerate(offsets)
+            if e > s and not (e <= char_start or s >= char_end)
+        ]
+        if not idxs:
+            return None
+        span_vec = hidden_row[idxs].mean(dim=0)
+        return F.normalize(span_vec, p=2, dim=-1)
+
+    @torch.inference_mode()
+    def embed_sentence(self, sentence: str) -> torch.Tensor:
+        encoded = self.tokenizer(
+            sentence,
+            return_tensors="pt",
+            truncation=True,
+            max_length=512,
+        ).to(self.device)
+        hidden = self.model(**encoded).last_hidden_state
+        return self._pool_sentence(hidden, encoded["attention_mask"])[0]
+
+    @torch.inference_mode()
+    def score_batch(
+        self,
+        orig_sent_emb: torch.Tensor,
+        current_sent: str,
+        cur_start: int,
+        cur_end: int,
+        cand_sents: list[str],
+        cand_words: list[str],
+    ) -> list[tuple[float, float]]:
+        """Return (sent_sim_vs_orig, contextual_span_sim_vs_current) for each candidate."""
+        if not cand_sents:
+            return []
+
+        texts = [current_sent] + cand_sents
+        encoded = self.tokenizer(
+            texts,
+            padding=True,
+            truncation=True,
+            max_length=512,
+            return_offsets_mapping=True,
+            return_tensors="pt",
+        )
+        offset_mappings = encoded.pop("offset_mapping").tolist()
+        encoded = {k: v.to(self.device) for k, v in encoded.items()}
+
+        hidden = self.model(**encoded).last_hidden_state
+        sent_embs = self._pool_sentence(hidden, encoded["attention_mask"])
+
+        cand_sent_embs = sent_embs[1:]
+        sent_sims = torch.matmul(cand_sent_embs, orig_sent_emb).tolist()
+
+        orig_span_emb = self._pool_span(
+            hidden[0],
+            [(int(s), int(e)) for s, e in offset_mappings[0]],
+            cur_start,
+            cur_end,
+        )
+
+        results: list[tuple[float, float]] = []
+        for idx, (s_sim, cand_word) in enumerate(zip(sent_sims, cand_words)):
+            cand_span_emb = self._pool_span(
+                hidden[idx + 1],
+                [(int(s), int(e)) for s, e in offset_mappings[idx + 1]],
+                cur_start,
+                cur_start + len(cand_word),
+            )
+            if orig_span_emb is not None and cand_span_emb is not None:
+                span_sim = float((orig_span_emb * cand_span_emb).sum().item())
+            else:
+                span_sim = float(s_sim)
+            results.append((float(s_sim), span_sim))
+
+        return results
+
+
 class BidirectionalNLIScorer:
-    """Verifies mutual entailment: original <=> candidate."""
+    """Verifies mutual entailment and low contradiction: original <=> candidate."""
 
     def __init__(self, config: ParaphraserConfig) -> None:
         self.config = config
@@ -161,23 +272,23 @@ class BidirectionalNLIScorer:
         self.tokenizer = AutoTokenizer.from_pretrained(config.nli_model)
         self.model = AutoModelForSequenceClassification.from_pretrained(config.nli_model).to(self.device)
         self.model.eval()
-        self.entailment_idx = self._find_entailment_index()
+        self.entailment_idx = self._find_label_index("entail", fallback=1)
+        self.contradiction_idx = self._find_label_index("contra", fallback=0)
 
-    def _find_entailment_index(self) -> int:
+    def _find_label_index(self, substr: str, fallback: int) -> int:
         id2label = getattr(self.model.config, "id2label", {})
         for idx, label in id2label.items():
-            if "entail" in str(label).lower():
+            if substr in str(label).lower():
                 return int(idx)
-        # Fallback for standard MNLI models if labels aren't named
-        return 1
+        return fallback
 
     @torch.inference_mode()
     def score_batch(
         self,
         original: str,
         candidates: list[str],
-    ) -> list[tuple[float, float, float]]:
-        """Return list of (fwd_entail, bwd_entail, min_entail) for each candidate."""
+    ) -> list[tuple[float, float, float, float]]:
+        """Return list of (fwd_entail, bwd_entail, min_entail, max_contra) for each candidate."""
         if not candidates:
             return []
 
@@ -194,12 +305,19 @@ class BidirectionalNLIScorer:
         ).to(self.device)
 
         logits = self.model(**encoded).logits
-        probs = F.softmax(logits, dim=-1)[:, self.entailment_idx].tolist()
+        probs = F.softmax(logits, dim=-1)
+        ent_probs = probs[:, self.entailment_idx].tolist()
+        con_probs = probs[:, self.contradiction_idx].tolist()
 
         n = len(candidates)
-        fwd = probs[:n]
-        bwd = probs[n:]
-        return [(f, b, min(f, b)) for f, b in zip(fwd, bwd)]
+        fwd_ent = ent_probs[:n]
+        bwd_ent = ent_probs[n:]
+        fwd_con = con_probs[:n]
+        bwd_con = con_probs[n:]
+        return [
+            (fe, be, min(fe, be), max(fc, bc))
+            for fe, be, fc, bc in zip(fwd_ent, bwd_ent, fwd_con, bwd_con)
+        ]
 
 
 @dataclass

@@ -22,8 +22,10 @@ def _print_diagnostics(console: Console, result: ParaphraseResult, show_locked: 
     summary = (
         f"Words: {result.num_alpha_words} | "
         f"Locked: {result.num_locked} | "
-        f"Edited: {result.num_edited} ({result.edit_rate * 100:.1f}%) | "
-        f"Mean Edit NLI: {f'{result.mean_edit_nli:.3f}' if result.mean_edit_nli is not None else 'N/A'} | "
+        f"Edited: {result.num_edited} ({result.edit_rate * 100:.1f}% all, {result.eligible_edit_rate * 100:.1f}% elig) | "
+        f"Syntax: {result.num_syntax_edits} | "
+        f"Mean NLI: {f'{result.mean_edit_nli:.3f}' if result.mean_edit_nli is not None else 'N/A'} | "
+        f"Mean Emb: {f'{result.mean_edit_emb_sim:.3f}' if result.mean_edit_emb_sim is not None else 'N/A'} | "
         f"PPL: {result.orig_ppl:.2f} -> {result.paraphrased_ppl:.2f} (ratio {result.ppl_ratio:.2f})"
     )
     console.print(f"[bold]{summary}[/bold]\n")
@@ -34,7 +36,7 @@ def _print_diagnostics(console: Console, result: ParaphraseResult, show_locked: 
     table.add_column("Status")
     table.add_column("Edit / Reason")
     table.add_column("H(bits)", justify="right")
-    table.add_column("Top Candidates (NLI | PPLx | Ripple)")
+    table.add_column("Top Candidates (Emb|Span|NLI|PPLx|Rip)")
 
     for d in result.decisions:
         if d.status == "LOCKED" and not show_locked:
@@ -54,9 +56,12 @@ def _print_diagnostics(console: Console, result: ParaphraseResult, show_locked: 
         cand_strs = []
         for c in d.candidates[:4]:
             tag = "OK" if c.accepted else c.reject_reason
+            emb_s = f"{c.emb_sim:.3f}" if c.emb_sim is not None else "-"
+            spn_s = f"{c.span_sim:.2f}" if c.span_sim is not None else "-"
+            nli_s = f"{c.nli_min:.2f}" if c.nli_min is not None else "-"
             ppl_s = f"{c.ppl_ratio:.2f}" if c.ppl_ratio is not None else "-"
             rip_s = f"{c.downstream_ripple:.2f}" if c.downstream_ripple is not None else "-"
-            cand_strs.append(f"{c.word}({c.nli_min:.2f}|{ppl_s}|{rip_s}:{tag})")
+            cand_strs.append(f"{c.word}({emb_s}|{spn_s}|{nli_s}|{ppl_s}|{rip_s}:{tag})")
 
         table.add_row(
             str(d.sentence_idx),
@@ -69,6 +74,25 @@ def _print_diagnostics(console: Console, result: ParaphraseResult, show_locked: 
 
     console.print(table)
 
+    if result.syntax_decisions:
+        st = Table(title="Syntactic / Discourse Rewrites", show_lines=False)
+        st.add_column("S#", justify="right", style="dim")
+        st.add_column("Kind", style="cyan")
+        st.add_column("Original -> Replacement")
+        st.add_column("Emb", justify="right")
+        st.add_column("NLI", justify="right")
+        st.add_column("PPLx", justify="right")
+        for sd in result.syntax_decisions:
+            st.add_row(
+                str(sd.sentence_idx),
+                sd.kind,
+                f"{sd.original_span} -> {sd.replacement_span}",
+                f"{sd.emb_sim:.3f}" if sd.emb_sim is not None else "-",
+                f"{sd.nli_min:.3f}",
+                f"{sd.ppl_ratio:.2f}",
+            )
+        console.print(st)
+
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
@@ -79,12 +103,22 @@ def build_parser() -> argparse.ArgumentParser:
     src.add_argument("--text", type=str, help="Input text to paraphrase.")
     src.add_argument("--file", type=Path, help="Path to a text file to paraphrase.")
     p.add_argument("--seed", type=int, default=42, help="Random seed for reproducible sampling.")
-    p.add_argument("--min-nli", type=float, default=0.85, help="Minimum bidirectional NLI entailment.")
-    p.add_argument("--ppl-min", type=float, default=0.75, help="Minimum allowed PPL ratio.")
-    p.add_argument("--ppl-max", type=float, default=1.25, help="Maximum allowed PPL ratio.")
-    p.add_argument("--max-ripple", type=float, default=0.85, help="Max downstream log-prob ripple.")
-    p.add_argument("--spacing", type=int, default=3, help="Minimum token gap between edits.")
-    p.add_argument("--max-edit-frac", type=float, default=0.25, help="Max fraction of words edited per sentence.")
+    p.add_argument("--nli-model", type=str, default=ParaphraserConfig.nli_model, help="HuggingFace NLI model ID.")
+    p.add_argument(
+        "--embedding-model",
+        type=str,
+        default=ParaphraserConfig.embedding_model,
+        help="HuggingFace embedding model ID (empty string to disable).",
+    )
+    p.add_argument("--min-emb", type=float, default=ParaphraserConfig.min_emb_similarity, help="Min sentence embedding cosine similarity.")
+    p.add_argument("--min-span", type=float, default=ParaphraserConfig.min_span_similarity, help="Min in-context span cosine similarity.")
+    p.add_argument("--min-nli", type=float, default=ParaphraserConfig.min_nli_entailment, help="Minimum bidirectional NLI entailment.")
+    p.add_argument("--ppl-min", type=float, default=ParaphraserConfig.ppl_ratio_min, help="Minimum allowed PPL ratio.")
+    p.add_argument("--ppl-max", type=float, default=ParaphraserConfig.ppl_ratio_max, help="Maximum allowed PPL ratio.")
+    p.add_argument("--max-ripple", type=float, default=ParaphraserConfig.max_downstream_ripple, help="Max downstream log-prob ripple.")
+    p.add_argument("--spacing", type=int, default=ParaphraserConfig.min_edit_spacing, help="Minimum token gap between edits.")
+    p.add_argument("--max-edit-frac", type=float, default=ParaphraserConfig.max_edit_fraction, help="Max fraction of words edited per sentence.")
+    p.add_argument("--no-syntax", action="store_true", help="Disable syntactic/clause/discourse variation.")
     p.add_argument("--diagnose", action="store_true", help="Show detailed per-token diagnostics table.")
     p.add_argument("--show-locked", action="store_true", help="Include LOCKED tokens in diagnostics table.")
     p.add_argument("--json", action="store_true", dest="as_json", help="Emit full result as JSON.")
@@ -105,12 +139,17 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     config = ParaphraserConfig(
+        nli_model=args.nli_model,
+        embedding_model=args.embedding_model or None,
+        min_emb_similarity=args.min_emb,
+        min_span_similarity=args.min_span,
         min_nli_entailment=args.min_nli,
         ppl_ratio_min=args.ppl_min,
         ppl_ratio_max=args.ppl_max,
         max_downstream_ripple=args.max_ripple,
         min_edit_spacing=args.spacing,
         max_edit_fraction=args.max_edit_frac,
+        enable_syntax_variation=not args.no_syntax,
         seed=args.seed,
     )
     paraphraser = LowStakesParaphraser(config)

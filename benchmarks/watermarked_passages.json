@@ -1,0 +1,122 @@
+[
+  {
+    "idx": 0,
+    "prompt": "In recent years, researchers studying urban transportation have found that",
+    "text": "In recent years, researchers studying urban transportation have discovered innovative solutions such as more efficient public transit systems with dedicated lanes for cyclists and pedestrians, improved bicycle infrastructure to encourage regular use by the general population, enhanced bus routes to connect areas that are underserved due to limited road networks, and investment in electric vehicles which not only reduce carbon emissions but also decrease the need for expensive fossil fuel infrastructure.",
+    "z_before": 5.033
+  },
+  {
+    "idx": 1,
+    "prompt": "Modern software teams working across different regions often rely on",
+    "text": "Modern software teams working across different regions frequently use various cloud platforms, such as Azure and AWS. They employ version control systems to collaborate seamlessly while leveraging asynchronous or asynchronous messaging for communication between teams in different locations. Further, they use project management tools like Trello and Asana to manage their projects globally by breaking them down into smaller tasks that can be done independently in remote or local locations.",
+    "z_before": 5.298
+  },
+  {
+    "idx": 2,
+    "prompt": "During the nineteenth century, new printing technologies changed how",
+    "text": "During the nineteenth century, new printing technologies changed how books and other printed materials were produced and disseminated. The adoption of lithography led to higher quality prints that could be mass-produced quickly, allowing for a wider distribution of books and newspapers worldwide. Additionally, the invention of movable type printing allowed publishers to produce large numbers of books in quick succession without the need for expensive labor or artisans. The impact of these new technologies on education, scientific communication, and popular culture cannot be overstated as they played a crucial role in shaping the modern world we inhabit.",
+    "z_before": 5.032
+  },
+  {
+    "idx": 3,
+    "prompt": "Environmental scientists monitoring coastal ecosystems have observed that",
+    "text": "Environmental scientists monitoring coastal ecosystems have observed a decline in biodiversity, highlighting the impact of climate change on marine life. The reduced population and diversity can have cascading effects, impacting food chains and potentially altering local economies reliant on fishing industries. As climate conditions worsen in response to rising temperatures and sea levels, the intersection between marine life and human societies presents new challenges for conservation efforts.",
+    "z_before": 4.43
+  },
+  {
+    "idx": 4,
+    "prompt": "When students prepare for demanding university examinations, effective study habits",
+    "text": "When students prepare for demanding university examinations, effective study habits enable them to stay motivated and focused during the time of exam. Through daily scheduled studies, organized notes-taking, consistent review sessions with peers, systematic pacing of learning material, use of study techniques such as mnemonic devices and spaced repetition to maximize comprehension. Regular practice testing allows for identifying weaknesses that may need additional effort in future exams. Effective preparation also involves managing stress levels through regular physical and mental well-being practices such as adequate sleep, appropriate nutrition, and moderate exercise.",
+    "z_before": 10.176
+  },
+  {
+    "idx": 5,
+    "prompt": "Advances in medical imaging now allow clinicians to examine subtle",
+    "text": "Advances in medical imaging have transformed the way healthcare is delivered, allowing for a more precise examination of patient tissues and processes like their blood flow. This precision can aid doctors in diagnosing diseases with greater accuracy and earlier recognition, ultimately saving lives through timely intervention. The rapid development of MRI technology enables the doctor to visualize tiniest structures under heavy patient pressure, such as tumors or fluid buildup in an artery. Machine learning algorithms further refine diagnoses by enabling computer-aided diagnosis of images that may not be readily identifiable humanly, improving treatment outcomes through quicker and more accurate analysis.",
+    "z_before": 9.529
+  },
+  {
+    "idx": 6,
+    "prompt": "Public libraries continue to play an essential role in local communities because",
+    "text": "Public libraries continue to play an essential role in local communities by serving as vital centers for learning, information access, and community development. Through their extensive collection of books, resources, exhibitions, and digital tools, libraries empower individuals to expand knowledge and develop new skills in numerous areas such as arts, humanities, health sciences, culinary traditions, professional development, children\u2019s education, job seeking, art appreciation, environmental conservation, and technology training.",
+    "z_before": 5.949
+  },
+  {
+    "idx": 7,
+    "prompt": "Engineers designing next-generation battery packs must carefully balance",
+    "text": "Engineers designing next-generation battery packs must carefully balance performance, safety, and cost considerations. They work closely with researchers and manufacturers to innovate new materials and technology such as polymer electrolyte membranes for high-power batteries. The project involves advanced design, material selection, and environmental impact assessment throughout the development process to ensure sustainable battery solutions meeting industry standards.",
+    "z_before": 4.303
+  },
+  {
+    "idx": 8,
+    "prompt": "Historians examining early trade networks across the Mediterranean note that",
+    "text": "Historians examining early trade networks across the Mediterranean note that they were primarily centered on trading silk, spices, honey, and olives. The creation of a unique bond in this network was facilitated by maritime technology like the quay system that allowed for rapid navigation across oceans.",
+    "z_before": 4.679
+  },
+  {
+    "idx": 9,
+    "prompt": "Small independent restaurants face rising supply costs, yet many owners",
+    "text": "Many small independent restaurants struggle with increasing labor and raw materials costs, while owners often feel compelled to compete by cutting prices. The pressure for cost control goes both ways; some thrive in this competitive environment, others struggle with unsustainable pricing practices that may harm their business growth.",
+    "z_before": 4.163
+  },
+  {
+    "idx": 10,
+    "prompt": "Recent experiments in cognitive psychology demonstrate that brief periods of rest",
+    "text": "Recent experiments in cognitive psychology have shown that short breaks can improve brain function and enhance memory retention. This study emphasizes the importance of regular, albeit brief, rest periods for mental well-being and cognitive performance.",
+    "z_before": 1.941
+  },
+  {
+    "idx": 11,
+    "prompt": "Automated quality inspection systems in modern factories can identify tiny",
+    "text": "Automated quality inspection systems enhance efficiency and reliability by detecting potential flaws before they become production issues. They typically consist of cameras tracking movement, sensors to measure distance or pressure points, and computer algorithms analyzing images for anomalies that may indicate defects in materials or processes. Through these systems, factories can reduce costs associated with non-conforming products by detecting quality issues early on and replacing defective items before they cause disruptions in production lines. The reduced downtime due to timely defect detection also improves productivity, ensuring that the right materials are used at the right time and increasing overall operational efficiency.",
+    "z_before": 5.973
+  },
+  {
+    "idx": 12,
+    "prompt": "City planners hoping to reduce summer heat islands increasingly plant",
+    "text": "City planners hope to reduce summer heat islands by planting more trees and green spaces. This helps to absorb excess moisture from the Earth's surface, cooling the climate of urban areas in hot seasons. Tree cover also provides shade that reduces summer temperatures by allowing direct sunlight to reach buildings and promote a cooler environment outside, which is important during high-pressure systems in early morning hours.",
+    "z_before": 5.988
+  },
+  {
+    "idx": 13,
+    "prompt": "Although remote education expands access for rural learners, instructors",
+    "text": "Although remote education provides increased accessibility to rural learners, teachers often face additional challenges in maintaining\u6559\u5b66\u8d28\u91cf. The challenge of delivering educational materials over long distances could compromise the quality and effectiveness of lessons delivered online. Effective strategies include utilizing advanced technology tools for communication, such as video conferencing during virtual sessions to enhance engagement among participants located geographically dispersed from the teacher's location. Additionally, professional development opportunities might be necessary for instructors to adapt their methods and content effectively in remote settings.",
+    "z_before": 6.982
+  },
+  {
+    "idx": 14,
+    "prompt": "Economists analyzing regional labor markets have noticed a steady shift toward",
+    "text": "Economists analyzing regional labor markets have noted a steady shift towards more specialized roles, with industries becoming more fragmented. This trend is partly due to globalization and the rise of multinational corporations (MNCs), but also reflects changes in demand for specific skills, driven by shifts in consumer preferences. The increased specialization can lead to higher wages and better job security, as workers are focused on developing specialized skills rather than general knowledge (Jenkins et al., 2015).",
+    "z_before": 5.121
+  },
+  {
+    "idx": 15,
+    "prompt": "Musicians recording acoustic albums in small studios often prefer simple",
+    "text": "Musicians record acoustic albums in small studios to minimize distortion, enhancing sound quality and privacy. The recording process allows for a more intimate environment where the sounds of nature can blend into the mix seamlessly without needing amplification.",
+    "z_before": 5.167
+  },
+  {
+    "idx": 16,
+    "prompt": "Marine biologists tracking migratory whales along the Pacific coast report that",
+    "text": "Marine biologists are documenting unprecedented numbers of migrating humpback whales on the California and Oregon coasts. The tracking project reveals a vibrant and diverse population, with populations showing significant shifts in migration patterns due to climate change.",
+    "z_before": 4.178
+  },
+  {
+    "idx": 17,
+    "prompt": "Clear technical documentation helps new developers understand complex codebases",
+    "text": "Clear technical documentation enhances understanding for both experienced and novice developers who can use the software. This material is crucial as it ensures that new users understand how to interact with the code, improve efficiency, and maintain codebases effectively. Documentation should be comprehensive yet accessible; especially important for new projects or those not familiar with the software's environment.",
+    "z_before": 5.944
+  },
+  {
+    "idx": 18,
+    "prompt": "Agricultural researchers testing drought-resistant grain varieties have discovered that",
+    "text": "Agricultural researchers testing drought-resistant grains have successfully identified new cultivars capable of withstanding extended periods without water. These discoveries are expected to significantly improve crop productivity in regions facing prolonged dry weather, enhancing agricultural resilience and resource management efforts worldwide.",
+    "z_before": 4.8
+  },
+  {
+    "idx": 19,
+    "prompt": "Community gardens in dense residential neighborhoods provide fresh produce and",
+    "text": "Community gardens in dense residential neighborhoods offer vibrant green spaces where individuals can grow their own fruits, vegetables, herbs, and flowers to improve the local ecosystem. The community garden fosters a sense of community by promoting environmental stewardship and labor skills development. These gardens not only provide healthy nutrition but also help combat urban obesity issues through fresh produce consumption.",
+    "z_before": 5.995
+  }
+]
