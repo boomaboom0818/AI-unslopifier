@@ -551,10 +551,12 @@ class NeuralSyntaxRewriter:
     ) -> None:
         import torch
         from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+        from .scorers import resolve_dtype
 
         self._torch = torch
         self.model_id = model_id
         self.device = torch.device(device)
+        self.dtype = resolve_dtype(self.device)
         self._bt_pairs: list[tuple[str, AutoTokenizer, AutoModelForSeq2SeqLM, AutoTokenizer, AutoModelForSeq2SeqLM]] = []
         self._seq2seq_models: list[tuple[str, str, AutoTokenizer, AutoModelForSeq2SeqLM]] = []
         self.tokenizer = None
@@ -565,13 +567,13 @@ class NeuralSyntaxRewriter:
 
         if model_id in ("human_first", "hybrid_human"):
             # Primary: 100% human-trained seq2seq paraphrasers (BART-paraphrase + PAWS-T5) for natural human voice
-            # Fallback: 1 MarianMT pivot (de) invoked only if a sentence still has >55% surviving bigrams
+            # Fallback: 3-pivot MarianMT (de, fr, es) invoked only if surviving 4-gram overlap remains high
             for tag, pref, mid in (
                 ("bart", "", "eugenesiow/bart-paraphrase"),
                 ("paws", "paraphrase: ", "Vamsi/T5_Paraphrase_Paws"),
             ):
                 tok = AutoTokenizer.from_pretrained(mid)
-                mod = AutoModelForSeq2SeqLM.from_pretrained(mid).to(self.device)
+                mod = AutoModelForSeq2SeqLM.from_pretrained(mid, dtype=self.dtype).to(self.device)
                 mod.eval()
                 self._seq2seq_models.append((tag, pref, tok, mod))
             langs = ("de", "fr", "es")
@@ -579,10 +581,10 @@ class NeuralSyntaxRewriter:
                 fwd_id = f"Helsinki-NLP/opus-mt-en-{lang}"
                 bwd_id = f"Helsinki-NLP/opus-mt-{lang}-en"
                 ft = AutoTokenizer.from_pretrained(fwd_id)
-                fm = AutoModelForSeq2SeqLM.from_pretrained(fwd_id).to(self.device)
+                fm = AutoModelForSeq2SeqLM.from_pretrained(fwd_id, dtype=self.dtype).to(self.device)
                 fm.eval()
                 bt = AutoTokenizer.from_pretrained(bwd_id)
-                bm = AutoModelForSeq2SeqLM.from_pretrained(bwd_id).to(self.device)
+                bm = AutoModelForSeq2SeqLM.from_pretrained(bwd_id, dtype=self.dtype).to(self.device)
                 bm.eval()
                 self._bt_pairs.append((lang, ft, fm, bt, bm))
         elif model_id.startswith("marian_bt:"):
@@ -591,15 +593,15 @@ class NeuralSyntaxRewriter:
                 fwd_id = f"Helsinki-NLP/opus-mt-en-{lang}"
                 bwd_id = f"Helsinki-NLP/opus-mt-{lang}-en"
                 ft = AutoTokenizer.from_pretrained(fwd_id)
-                fm = AutoModelForSeq2SeqLM.from_pretrained(fwd_id).to(self.device)
+                fm = AutoModelForSeq2SeqLM.from_pretrained(fwd_id, dtype=self.dtype).to(self.device)
                 fm.eval()
                 bt = AutoTokenizer.from_pretrained(bwd_id)
-                bm = AutoModelForSeq2SeqLM.from_pretrained(bwd_id).to(self.device)
+                bm = AutoModelForSeq2SeqLM.from_pretrained(bwd_id, dtype=self.dtype).to(self.device)
                 bm.eval()
                 self._bt_pairs.append((lang, ft, fm, bt, bm))
         else:
             self.tokenizer = AutoTokenizer.from_pretrained(model_id)
-            self.model = AutoModelForSeq2SeqLM.from_pretrained(model_id).to(self.device)
+            self.model = AutoModelForSeq2SeqLM.from_pretrained(model_id, dtype=self.dtype).to(self.device)
             self.model.eval()
 
     def propose_fallback(

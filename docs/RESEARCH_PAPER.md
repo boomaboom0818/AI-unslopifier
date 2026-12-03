@@ -173,7 +173,22 @@ Across our development cycle, we systematically ablated six major architectural 
 | `BART -> PAWS-T5` + upper MLM (probe, $N=8$) | — | — | — | 80.0% (`0.58`) | 20.0% (`2.53`) | **0.172** | **85.7%** | **75.0%** |
 | `hybrid_human` (`de,fr,es` $\to$ `BART+PAWS`) | 0.9893 | 0.9611 | 100% | 85.0% (`0.58`) | 15.0% (`2.80`) | 0.449 | 53.6% | 51.7% |
 | `hybrid_human` (`ru,zh,de` + `ADP` MLM) | 0.9912 | 0.9552 | 100% | 80.0% (`0.64`) | 20.0% (`2.95`) | 0.437 | 70.0% | 40.0% |
-| **Unified `human_first` (Shipped Default)** | **0.9939** | 0.9514 | **100%** | 70.0% (**`0.45`**) | 25.0% (`2.67`) | 0.596 | **71.4%** | **62.1%** |
+| **Unified `human_first` (v1, bigram fallback)** | **0.9939** | 0.9514 | **100%** | 70.0% (**`0.45`**) | 25.0% (`2.67`) | 0.596 | **71.4%** | **62.1%** |
+| **Unified `human_first` (v2, 5-tok window + 4-gram fallback, CPU FP32)** | 0.9927 | 0.9550 | **100%** | **90.0%** (`0.52`) | 15.0% (`—`) | — | **67.9%** | **58.6%** |
+| **Unified `human_first` (v2, ROCm 760M FP16 Default)** | 0.9909 | **0.9570** | **100%** | **85.0%** (`0.59`) | 30.0% (`2.37`) | 0.657 | **53.6%** | **48.3%** |
+
+### 5.2.1 Hardware Acceleration Benchmark (AMD Ryzen 5 7640HS + Radeon 760M iGPU)
+
+| Workload | CPU FP32 (6t) | CPU AVX-512 BF16 (6t) | ROCm 760M FP16 (Default) | Speedup vs. FP32 CPU |
+| :--- | :---: | :---: | :---: | :---: |
+| `DeBERTa-v3-base` NLI (batch=10) | `551.8 ms` | `196.6 ms` | **`58.4 ms`** | **9.4×** |
+| `RoBERTa-base` MLM (1 sent) | `73.0 ms` | `36.3 ms` | **`26.5 ms`** | **2.8×** |
+| `GPT-2` PPL (paragraph) | `134.3 ms` | `53.9 ms` | **`23.5 ms`** | **5.7×** |
+| `BART-paraphrase` (3× gen) | `3610.4 ms` | `1119.0 ms` | **`720.9 ms`** | **5.0×** |
+| Full `eval_paraphraser.py` (102 paraphrases) | `2295.7 s` | — | **`966.6 s`** | **2.4× (idle CPU)** |
+| Full `eval_detectors.py` (30 AI passages) | `1230.3 s` | — | **`529.2 s`** | **2.3× (idle CPU)** |
+
+*Stability Note:* On AMD Phoenix1 (`gfx1103`) iGPUs under ROCm 6.4, `HSA_OVERRIDE_GFX_VERSION=11.0.2`, `HSA_ENABLE_SDMA=0`, and `torch.float16` completely eliminated GPU watchdog hangs observed under `11.0.0`/`bfloat16`/`float32`, while CPU-only machines automatically fall back to `torch.bfloat16` (Zen 4 AVX-512).
 
 ### 5.3 Qualitative Before/After Examples
 

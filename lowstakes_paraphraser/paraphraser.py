@@ -338,7 +338,7 @@ class LowStakesParaphraser:
         )
 
         out_parts: list[str] = []
-        sent_part_meta: list[tuple[int, int, str, str, float]] = []  # (out_idx, sent_idx, orig_sent, lex_sent, sent_ppl_dev)
+        sent_part_meta: list[tuple[int, int, str, float, list[tuple[str, TokenDecision]]]] = []
         all_decisions: list[TokenDecision] = []
         all_syntax_decisions: list[SyntaxDecision] = []
         prev_char_end = 0
@@ -346,9 +346,7 @@ class LowStakesParaphraser:
         total_locked = 0
         total_eligible = 0
         total_edited = 0
-        edit_nlis: list[float] = []
-        edit_embs: list[float] = []
-        edit_ripples: list[float] = []
+        applied_evaluations: list[tuple[TokenDecision, CandidateEval]] = []
 
         for sent_idx, sent in enumerate(doc.sents):
             # Preserve exact inter-sentence whitespace / newlines
@@ -365,10 +363,7 @@ class LowStakesParaphraser:
                 else self.config.ppl_ratio_max
             )
 
-            # Stage A:
-            #   A0: Rule-based anti-AI-tell & discourse/phrase/clause cleanup (fast, zero seq2seq calls)
-            #   A1: 3-pivot MarianMT back-translation (shatters SynthID H=4 & Kirchenbauer H=1 n-grams)
-            #   A2: Human-trained BART-paraphrase + PAWS-T5 (erases Europarl register & adds 2nd hop)
+            # Stage A: Rule-based cleanup followed by neural syntax variation.
             if self.config.enable_syntax_variation and self.config.max_syntax_edits_per_sentence > 0:
                 rule_budget = min(3, self.config.max_syntax_edits_per_sentence)
                 for _ in range(rule_budget):
@@ -389,7 +384,7 @@ class LowStakesParaphraser:
 
                 if self.neural_syntax is not None and self.config.neural_syntax_num_candidates > 0:
                     if self.neural_syntax.model_id == "human_first":
-                        # Human-first cascade: BART-paraphrase -> PAWS-T5 -> MarianMT(de) fallback only if >55% bigrams survive
+                        # Prefer human-trained rewrites before checking for surviving four-grams.
                         for seq_tag in ("bart", "paws"):
                             new_sent, syn_dec = self._try_syntax_variation(
                                 sent_idx=sent_idx,
@@ -405,7 +400,7 @@ class LowStakesParaphraser:
                             if syn_dec is not None:
                                 current_sent = new_sent
                                 all_syntax_decisions.append(syn_dec)
-                        if self.neural_syntax._bt_pairs and bigram_jaccard(orig_sent, current_sent) > 0.35:
+                        if self.neural_syntax._bt_pairs and ngram_jaccard(orig_sent, current_sent, n=4) > 0.10:
                             new_sent, syn_dec = self._try_syntax_variation(
                                 sent_idx=sent_idx,
                                 orig_sent=orig_sent,
@@ -454,7 +449,6 @@ class LowStakesParaphraser:
                                 current_sent = new_sent
                                 all_syntax_decisions.append(syn_dec)
 
-            syn_sent = current_sent
             curr_eval = self.causal.evaluate(current_sent) if current_sent != orig_sent else orig_eval
 
             # Stage B: Entropy-guided uniform MLM lexical resampling on `current_sent`
@@ -545,12 +539,42 @@ class LowStakesParaphraser:
                 for b in (untouched_4_bucket, untouched_2_bucket, touched_bucket):
                     if len(b) > 1:
                         rng.shuffle(b)
+            window_coverage: dict[int, set[int]] = {}
+            intact_windows: set[int] = set()
+            if self.config.neural_syntax_model == "human_first":
+                # Match runs in subword space. SynthID scores the next token
+                # after four context tokens, so the scored unit spans five.
+                tokenizer = self.causal.tokenizer
+                orig_ids = tokenizer.encode(orig_sent, add_special_tokens=False)
+                orig_windows = set(zip(orig_ids, orig_ids[1:], orig_ids[2:], orig_ids[3:], orig_ids[4:]))
+                encoded = tokenizer(current_sent, add_special_tokens=False, return_offsets_mapping=True)
+                cur_ids = encoded["input_ids"]
+                offsets = encoded["offset_mapping"]
+                windows = zip(cur_ids, cur_ids[1:], cur_ids[2:], cur_ids[3:], cur_ids[4:])
+                spans = {}
+                for start, window in enumerate(windows):
+                    if window in orig_windows:
+                        spans[start] = (offsets[start][0], offsets[start + 4][1])
+                intact_windows = set(spans)
+                for idx in eligible_indices:
+                    tok_start = tok_starts[idx]
+                    tok_end = tok_start + tok_lens[idx]
+                    window_coverage[idx] = {
+                        start for start, (left, right) in spans.items()
+                        if left < tok_end and tok_start < right
+                    }
+
+            def live_coverage(idx: int) -> int:
+                return len(intact_windows.intersection(window_coverage.get(idx, ())))
+
             visit_order = untouched_4_bucket + untouched_2_bucket + touched_bucket
+            visit_order.sort(key=live_coverage, reverse=True)
 
             edited_indices: set[int] = set()
             edits_in_sent = 0
+            lexical_history: list[tuple[str, TokenDecision]] = []
 
-            for local_idx in visit_order:
+            for visit_idx, local_idx in enumerate(visit_order):
                 tok = sent_tokens[local_idx]
 
                 if edits_in_sent >= max_edits:
@@ -563,7 +587,8 @@ class LowStakesParaphraser:
                     )
                     continue
 
-                if any(abs(local_idx - e_idx) < eff_spacing for e_idx in edited_indices):
+                breaks_intact_window = live_coverage(local_idx) > 0
+                if not breaks_intact_window and any(abs(local_idx - e_idx) < eff_spacing for e_idx in edited_indices):
                     sent_decisions[local_idx] = TokenDecision(
                         sentence_idx=sent_idx,
                         token_idx=local_idx,
@@ -688,6 +713,7 @@ class LowStakesParaphraser:
                     chosen_eval, chosen_causal = self._select_candidate(
                         valid_pairs, rng, ppl_floor_pref=(1.03 if is_ultra_low_ppl else 0.99)
                     )
+                    previous_sent = current_sent
                     current_sent = (
                         current_sent[:cur_start] + chosen_eval.word + current_sent[cur_end:]
                     )
@@ -699,14 +725,16 @@ class LowStakesParaphraser:
 
                     curr_eval = chosen_causal
                     edited_indices.add(local_idx)
+                    if breaks_intact_window:
+                        intact_windows.difference_update(window_coverage[local_idx])
+                        # With a larger lexical budget, redirect later edits
+                        # toward windows that the earlier edits did not break.
+                        if is_ultra_low_ppl:
+                            visit_order[visit_idx + 1 :] = sorted(
+                                visit_order[visit_idx + 1 :], key=live_coverage, reverse=True
+                            )
                     edits_in_sent += 1
                     total_edited += 1
-                    if chosen_eval.nli_min is not None:
-                        edit_nlis.append(chosen_eval.nli_min)
-                    if chosen_eval.emb_sim is not None:
-                        edit_embs.append(chosen_eval.emb_sim)
-                    if chosen_eval.downstream_ripple is not None:
-                        edit_ripples.append(chosen_eval.downstream_ripple)
 
                     sent_decisions[local_idx] = TokenDecision(
                         sentence_idx=sent_idx,
@@ -718,6 +746,8 @@ class LowStakesParaphraser:
                         entropy=mlm_res.entropy,
                         candidates=evals,
                     )
+                    lexical_history.append((previous_sent, sent_decisions[local_idx]))
+                    applied_evaluations.append((sent_decisions[local_idx], chosen_eval))
                 else:
                     sent_decisions[local_idx] = TokenDecision(
                         sentence_idx=sent_idx,
@@ -738,7 +768,7 @@ class LowStakesParaphraser:
             if current_sent != orig_sent:
                 final_sent_ppl = self.causal.evaluate(current_sent).perplexity
                 sent_ratio = final_sent_ppl / max(orig_eval.perplexity, 1e-6)
-                sent_part_meta.append((out_idx, sent_idx, orig_sent, syn_sent, abs(sent_ratio - 1.0)))
+                sent_part_meta.append((out_idx, sent_idx, orig_sent, abs(sent_ratio - 1.0), lexical_history))
             prev_char_end = sent.end_char
 
         if prev_char_end < len(text):
@@ -748,36 +778,46 @@ class LowStakesParaphraser:
         doc_para_ppl = self.causal.evaluate(paraphrased_text).perplexity
         doc_ppl_ratio = doc_para_ppl / max(doc_orig_ppl, 1e-6)
 
-        # Document-level PPL-band safeguard: first try reverting lexical edits (keeping syntax),
-        # then revert full sentence if still outside [ppl_ratio_min, eff_doc_ppl_max]
+        # Each lexical prefix has passed the sentence-level checks. Restore
+        # those prefixes before considering a rollback to the original sentence.
         if sent_part_meta and not (self.config.ppl_ratio_min <= doc_ppl_ratio <= eff_doc_ppl_max):
-            for out_idx, s_idx, o_sent, s_sent, _dev in sorted(sent_part_meta, key=lambda x: x[4], reverse=True):
-                if out_parts[out_idx] != s_sent:
-                    out_parts[out_idx] = s_sent
-                    for d in all_decisions:
-                        if d.sentence_idx == s_idx and d.status == "EDITED":
-                            d.status = "NO_VALID_CANDIDATES"
-                            d.replacement = None
-                            d.reason = "reverted_doc_ppl_band"
-                            total_edited = max(0, total_edited - 1)
+            for out_idx, sent_idx, orig_sent, _, lexical_history in sorted(
+                sent_part_meta, key=lambda entry: entry[3], reverse=True
+            ):
+                for previous_sent, decision in reversed(lexical_history):
+                    out_parts[out_idx] = previous_sent
+                    decision.status = "NO_VALID_CANDIDATES"
+                    decision.replacement = None
+                    decision.reason = "reverted_doc_ppl_band"
+                    total_edited -= 1
                     paraphrased_text = "".join(out_parts)
                     doc_para_ppl = self.causal.evaluate(paraphrased_text).perplexity
                     doc_ppl_ratio = doc_para_ppl / max(doc_orig_ppl, 1e-6)
                     if self.config.ppl_ratio_min <= doc_ppl_ratio <= eff_doc_ppl_max:
                         break
-                out_parts[out_idx] = o_sent
-                all_syntax_decisions = [sd for sd in all_syntax_decisions if sd.sentence_idx != s_idx]
-                for d in all_decisions:
-                    if d.sentence_idx == s_idx and d.status == "EDITED":
-                        d.status = "NO_VALID_CANDIDATES"
-                        d.replacement = None
-                        d.reason = "reverted_doc_ppl_band"
-                        total_edited = max(0, total_edited - 1)
+                if self.config.ppl_ratio_min <= doc_ppl_ratio <= eff_doc_ppl_max:
+                    break
+
+                if out_parts[out_idx] == orig_sent:
+                    continue
+                out_parts[out_idx] = orig_sent
+                all_syntax_decisions = [sd for sd in all_syntax_decisions if sd.sentence_idx != sent_idx]
                 paraphrased_text = "".join(out_parts)
                 doc_para_ppl = self.causal.evaluate(paraphrased_text).perplexity
                 doc_ppl_ratio = doc_para_ppl / max(doc_orig_ppl, 1e-6)
                 if self.config.ppl_ratio_min <= doc_ppl_ratio <= eff_doc_ppl_max:
                     break
+
+        retained_evals = [evaluation for decision, evaluation in applied_evaluations if decision.status == "EDITED"]
+        edit_nlis = [evaluation.nli_min for evaluation in retained_evals if evaluation.nli_min is not None]
+        edit_embs = [evaluation.emb_sim for evaluation in retained_evals if evaluation.emb_sim is not None]
+        edit_ripples = [
+            evaluation.downstream_ripple for evaluation in retained_evals if evaluation.downstream_ripple is not None
+        ]
+
+        if self.causal.device.type == "cuda":
+            import torch
+            torch.cuda.empty_cache()
 
         return ParaphraseResult(
             original_text=text,

@@ -25,6 +25,17 @@ def resolve_device(device_pref: str) -> torch.device:
     return torch.device(device_pref)
 
 
+def resolve_dtype(device: torch.device) -> torch.dtype:
+    """Use float16 on AMD ROCm (battle-tested on RDNA3/Phoenix1), bfloat16 on NVIDIA/CPU."""
+    if device.type == "cuda":
+        if getattr(torch.version, "hip", None):
+            return torch.float16
+        return torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+    if device.type == "cpu":
+        return torch.bfloat16
+    return torch.float32
+
+
 @dataclass
 class MLMCandidate:
     word: str
@@ -46,8 +57,9 @@ class MLMCandidateScorer:
     def __init__(self, config: ParaphraserConfig) -> None:
         self.config = config
         self.device = resolve_device(config.device)
+        self.dtype = resolve_dtype(self.device)
         self.tokenizer = AutoTokenizer.from_pretrained(config.mlm_model)
-        self.model = AutoModelForMaskedLM.from_pretrained(config.mlm_model).to(self.device)
+        self.model = AutoModelForMaskedLM.from_pretrained(config.mlm_model, dtype=self.dtype).to(self.device)
         self.model.eval()
         self._is_bpe_space_prefix = any(
             marker in (self.tokenizer.tokenize(" hello")[0] if self.tokenizer.tokenize(" hello") else "")
@@ -85,7 +97,7 @@ class MLMCandidateScorer:
             return MLMPositionResult(entropy=0.0, orig_log_prob=-10.0, candidates=[])
 
         mask_idx = int(mask_positions[0].item())
-        logits = self.model(**encoded).logits[0, mask_idx]
+        logits = self.model(**encoded).logits[0, mask_idx].float()
         log_probs = F.log_softmax(logits, dim=-1)
         probs = log_probs.exp()
 
@@ -161,8 +173,9 @@ class SemanticEmbeddingScorer:
             raise ValueError("embedding_model must be set to initialize SemanticEmbeddingScorer")
         self.config = config
         self.device = resolve_device(config.device)
+        self.dtype = resolve_dtype(self.device)
         self.tokenizer = AutoTokenizer.from_pretrained(config.embedding_model, use_fast=True)
-        self.model = AutoModel.from_pretrained(config.embedding_model).to(self.device)
+        self.model = AutoModel.from_pretrained(config.embedding_model, dtype=self.dtype).to(self.device)
         self.model.eval()
         # BGE models use CLS pooling; MiniLM / E5 / general sentence-transformers use mean pooling
         self._use_cls_pooling = "bge" in config.embedding_model.lower()
@@ -172,11 +185,12 @@ class SemanticEmbeddingScorer:
         hidden: torch.Tensor,
         attention_mask: torch.Tensor,
     ) -> torch.Tensor:
+        hidden_f = hidden.float()
         if self._use_cls_pooling:
-            emb = hidden[:, 0]
+            emb = hidden_f[:, 0]
         else:
             mask = attention_mask.unsqueeze(-1).float()
-            emb = (hidden * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1e-6)
+            emb = (hidden_f * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1e-6)
         return F.normalize(emb, p=2, dim=-1)
 
     @staticmethod
@@ -193,7 +207,7 @@ class SemanticEmbeddingScorer:
         ]
         if not idxs:
             return None
-        span_vec = hidden_row[idxs].mean(dim=0)
+        span_vec = hidden_row[idxs].float().mean(dim=0)
         return F.normalize(span_vec, p=2, dim=-1)
 
     @torch.inference_mode()
@@ -269,8 +283,9 @@ class BidirectionalNLIScorer:
     def __init__(self, config: ParaphraserConfig) -> None:
         self.config = config
         self.device = resolve_device(config.device)
+        self.dtype = resolve_dtype(self.device)
         self.tokenizer = AutoTokenizer.from_pretrained(config.nli_model)
-        self.model = AutoModelForSequenceClassification.from_pretrained(config.nli_model).to(self.device)
+        self.model = AutoModelForSequenceClassification.from_pretrained(config.nli_model, dtype=self.dtype).to(self.device)
         self.model.eval()
         self.entailment_idx = self._find_label_index("entail", fallback=1)
         self.contradiction_idx = self._find_label_index("contra", fallback=0)
@@ -304,7 +319,7 @@ class BidirectionalNLIScorer:
             return_tensors="pt",
         ).to(self.device)
 
-        logits = self.model(**encoded).logits
+        logits = self.model(**encoded).logits.float()
         probs = F.softmax(logits, dim=-1)
         ent_probs = probs[:, self.entailment_idx].tolist()
         con_probs = probs[:, self.contradiction_idx].tolist()
@@ -333,8 +348,9 @@ class CausalPPLScorer:
     def __init__(self, config: ParaphraserConfig) -> None:
         self.config = config
         self.device = resolve_device(config.device)
+        self.dtype = resolve_dtype(self.device)
         self.tokenizer = AutoTokenizer.from_pretrained(config.causal_model, use_fast=True)
-        self.model = AutoModelForCausalLM.from_pretrained(config.causal_model).to(self.device)
+        self.model = AutoModelForCausalLM.from_pretrained(config.causal_model, dtype=self.dtype).to(self.device)
         self.model.eval()
 
     @torch.inference_mode()
@@ -352,7 +368,7 @@ class CausalPPLScorer:
         if input_ids.shape[1] < 2:
             return CausalEval(perplexity=1.0, token_log_probs=[], offsets=offsets)
 
-        logits = self.model(input_ids=input_ids).logits[0, :-1, :]
+        logits = self.model(input_ids=input_ids).logits[0, :-1, :].float()
         target_ids = input_ids[0, 1:]
         log_probs = F.log_softmax(logits, dim=-1)
         tok_lps = log_probs.gather(-1, target_ids.unsqueeze(-1)).squeeze(-1)
