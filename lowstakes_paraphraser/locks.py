@@ -71,7 +71,11 @@ PROTECTED_LEXICON = (
 
 # Regex for parenthetical citations or bracketed references like (Smith, 2020) or [12]
 _PAREN_PATTERN = re.compile(r"\([^)]*\)|\[[^\]]*\]")
-_QUOTE_PATTERN = re.compile(r'"[^"]*"|“[^”]*”|\'[^\']{3,}\'')
+_QUOTE_PATTERN = re.compile(
+    r'"[^"]*"|“[^”]*”'
+    r"|(?<!\w)'(?:[^']|(?<=\w)'(?=\w)){3,}'(?!\w)"
+    r"|(?<!\w)‘(?:[^’]|(?<=\w)’(?=\w)){3,}’(?!\w)"
+)
 _NUM_PATTERN = re.compile(r"\b\d+(?:[.,%/-]\d+)*\b")
 _WORD_PATTERN = re.compile(r"\b[A-Za-z]+\b")
 

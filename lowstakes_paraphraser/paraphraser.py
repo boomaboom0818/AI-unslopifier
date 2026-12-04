@@ -808,6 +808,58 @@ class LowStakesParaphraser:
                 if self.config.ppl_ratio_min <= doc_ppl_ratio <= eff_doc_ppl_max:
                     break
 
+        if paraphrased_text != text and audit_hard_locks(text, paraphrased_text, self.nlp):
+            # Sentence-local checks can miss a quote or fact split across
+            # sentence boundaries. Replay one sentence at a time from the
+            # original, retaining the longest previously checked edit prefix
+            # that also passes the document checks.
+            proposals = {out_idx: out_parts[out_idx] for out_idx, *_ in sent_part_meta}
+            for out_idx, _, orig_sent, _, _ in sent_part_meta:
+                out_parts[out_idx] = orig_sent
+
+            paraphrased_text = text
+            doc_para_ppl = doc_orig_ppl
+            doc_ppl_ratio = doc_orig_ppl / max(doc_orig_ppl, 1e-6)
+            reverted_syntax = set()
+            for out_idx, sent_idx, orig_sent, _, lexical_history in sent_part_meta:
+                active_history = [
+                    (previous_sent, decision)
+                    for previous_sent, decision in lexical_history
+                    if decision.status == "EDITED"
+                ]
+                prefixes = [proposals[out_idx], *(prior for prior, _ in reversed(active_history))]
+                seen_prefixes = {orig_sent}
+                for num_reverted, prefix in enumerate(prefixes):
+                    if prefix in seen_prefixes:
+                        continue
+                    seen_prefixes.add(prefix)
+                    out_parts[out_idx] = prefix
+                    candidate = "".join(out_parts)
+                    if audit_hard_locks(text, candidate, self.nlp):
+                        continue
+                    candidate_ppl = self.causal.evaluate(candidate).perplexity
+                    ratio = candidate_ppl / max(doc_orig_ppl, 1e-6)
+                    if self.config.ppl_ratio_min <= ratio <= eff_doc_ppl_max:
+                        paraphrased_text = candidate
+                        doc_para_ppl = candidate_ppl
+                        doc_ppl_ratio = ratio
+                        break
+                else:
+                    out_parts[out_idx] = orig_sent
+                    num_reverted = len(active_history)
+                if out_parts[out_idx] == orig_sent:
+                    reverted_syntax.add(sent_idx)
+                    num_reverted = len(active_history)
+                for _, decision in active_history[len(active_history) - num_reverted:]:
+                    decision.status = "NO_VALID_CANDIDATES"
+                    decision.replacement = None
+                    decision.reason = "reverted_doc_hard_locks"
+                    total_edited -= 1
+            all_syntax_decisions = [
+                decision for decision in all_syntax_decisions
+                if decision.sentence_idx not in reverted_syntax
+            ]
+
         retained_evals = [evaluation for decision, evaluation in applied_evaluations if decision.status == "EDITED"]
         edit_nlis = [evaluation.nli_min for evaluation in retained_evals if evaluation.nli_min is not None]
         edit_embs = [evaluation.emb_sim for evaluation in retained_evals if evaluation.emb_sim is not None]

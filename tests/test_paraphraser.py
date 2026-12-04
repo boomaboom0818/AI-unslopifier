@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from types import SimpleNamespace
 
 import pytest
 import spacy
@@ -14,7 +15,8 @@ from lowstakes_paraphraser.locks import (
     compute_document_topic_nouns,
     evaluate_sentence_locks,
 )
-from lowstakes_paraphraser.paraphraser import LowStakesParaphraser
+from lowstakes_paraphraser.paraphraser import LowStakesParaphraser, SyntaxDecision
+from lowstakes_paraphraser.scorers import MLMCandidate, MLMPositionResult
 from lowstakes_paraphraser.syntax import propose_syntax_candidates
 from lowstakes_paraphraser.watermark import KirchenbauerWatermarker, SynthIDTextWatermarker
 
@@ -96,6 +98,69 @@ def test_audit_hard_locks_detects_all_violation_types(nlp):
     v_crit = audit_hard_locks(orig, orig.replace("never proved", "always showed"), nlp)
     assert any("never" in v for v in v_crit)
     assert any("proved" in v for v in v_crit)
+
+
+@pytest.mark.parametrize(("opening", "closing"), [("'", "'"), ("‘", "’")])
+def test_audit_distinguishes_apostrophes_from_single_quotes(nlp, opening, closing):
+    quote = f"{opening}not the shop{closing}s finest hour{closing}"
+    orig = f"The baker{closing}s note wasn{closing}t ready. She called it {quote}."
+    assert audit_hard_locks(orig, orig.replace("note", "letter"), nlp) == []
+    violations = audit_hard_locks(orig, orig.replace("finest", "busiest"), nlp)
+    assert f"quote_altered:{quote}" in violations
+
+
+def test_paraphrase_rolls_back_edits_inside_a_cross_sentence_quote(nlp):
+    text = 'The crew called it "A difficult start. The quiet ending was welcome."\n\nIt rained heavily.'
+    service = LowStakesParaphraser.__new__(LowStakesParaphraser)
+    service.config = ParaphraserConfig(
+        neural_syntax_model=None, max_syntax_edits_per_sentence=1,
+        max_edit_fraction=0.5, randomize_edit_order=False, require_pos_match=False,
+    )
+    service.nlp = nlp
+    service.embedder = None
+    service.neural_syntax = None
+    service.causal = SimpleNamespace(
+        evaluate=lambda text: SimpleNamespace(perplexity=36.0 if "hard start" in text else 35.0),
+        downstream_ripple=lambda **kwargs: 0.2,
+        device=SimpleNamespace(type="cpu"),
+    )
+    service.nli = SimpleNamespace(
+        score_batch=lambda orig, candidates: [
+            (score, score, score, 0.0)
+            for score in (0.91 if "hard start" in cand else 0.99 for cand in candidates)
+        ],
+    )
+    swaps = {"crew": "team", "difficult": "hard", "heavily": "steadily"}
+
+    def propose(*, orig_word, **kwargs):
+        candidates = [MLMCandidate(swaps[orig_word], 0.1, -2.3, 0.0)] if orig_word in swaps else []
+        return MLMPositionResult(1.0, -2.3, candidates)
+
+    def rewrite(*, sent_idx, current_sent, **kwargs):
+        if sent_idx != 1:
+            return current_sent, None
+        return current_sent.replace("quiet", "calm"), SyntaxDecision(
+            sent_idx, "phrase", "quiet", "calm", None, 0.99, 0.0, 1.0,
+        )
+
+    service.mlm = SimpleNamespace(propose=propose)
+    service._try_syntax_variation = rewrite
+    result = service.paraphrase(text)
+
+    assert result.paraphrased_text == text.replace("crew", "team").replace("heavily", "steadily")
+    assert audit_hard_locks(text, result.paraphrased_text, nlp) == []
+    assert result.num_syntax_edits == 0
+    assert result.syntax_decisions == []
+    assert result.num_edited == 2
+    assert [(d.original_word, d.replacement) for d in result.decisions if d.status == "EDITED"] == [
+        ("crew", "team"), ("heavily", "steadily"),
+    ]
+    assert result.mean_edit_nli == pytest.approx(0.99)
+    assert result.paraphrased_ppl == 35.0
+    assert result.ppl_ratio == 1.0
+    reverted = next(d for d in result.decisions if d.original_word == "difficult")
+    assert reverted.reason == "reverted_doc_hard_locks"
+    assert reverted.replacement is None
 
 
 def test_rule_syntax_proposals_discourse_phrase_and_clause_reorder(nlp):
