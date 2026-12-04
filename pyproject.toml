@@ -12,9 +12,20 @@ dependencies = [
     "rich",
 ]
 
+[project.optional-dependencies]
+web = ["fastapi>=0.115", "pydantic>=2", "uvicorn"]
+dev = ["pytest", "httpx>=0.27"]
+
 [project.scripts]
 lowstakes = "lowstakes_paraphraser.cli:main"
+lowstakes-web = "lowstakes_paraphraser.server:main"
 
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["lowstakes_paraphraser*"]
+
+[tool.setuptools.package-data]
+lowstakes_paraphraser = ["web/index.html"]

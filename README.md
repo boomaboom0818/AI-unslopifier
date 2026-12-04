@@ -39,7 +39,7 @@ An open-source, entropy-guided, meaning-preserving **low-stakes paraphraser** th
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -e ".[dev]"
+.venv/bin/pip install -e ".[dev,web]"
 .venv/bin/python -m spacy download en_core_web_sm
 
 # Run unit & integration tests
@@ -55,6 +55,19 @@ python3 -m venv .venv
 PYTHONPATH=. .venv/bin/python -u scripts/eval_paraphraser.py
 PYTHONPATH=. .venv/bin/python -u scripts/eval_detectors.py
 ```
+
+## Web UI (LAN / Tailscale)
+
+On Lucy, install the web dependencies into the existing ROCm environment and launch the server from the repository root.
+
+```bash
+uv pip install --python .venv/bin/python fastapi uvicorn
+.venv/bin/python -m lowstakes_paraphraser.server --host 0.0.0.0 --port 8000 --device auto
+```
+
+Open `http://<Lucy-Tailscale-IP>:8000` from Chloe, or use Lucy’s LAN IP on the same network. Run `tailscale ip -4` on Lucy to find its Tailscale address. Wait for **Ready** while `human_first` loads onto the selected device. The server queues requests through one model worker.
+
+Use `--host`, `--port`, and `--device` or the `LOWSTAKES_HOST`, `LOWSTAKES_PORT`, and `LOWSTAKES_DEVICE` environment variables to change the defaults. `auto` uses the GPU when PyTorch detects it. The server accepts requests without authentication, so expose the port only on a trusted LAN or tailnet.
 
 ## Project Layout
 

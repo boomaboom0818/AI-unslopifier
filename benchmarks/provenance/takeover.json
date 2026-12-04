@@ -1,0 +1,11 @@
+{
+  "head": "41c49667e4a1e6ec0b8021260654533c8cd98793",
+  "initial_changes": {
+    "README.md": "d7a3da645c3cfca3dc3de4088ed757e47c9605ec26e0b8158d60c6b2260cc545",
+    "pyproject.toml": "4d7dcd3e13f0faabc120b18153b80d5bb85a73ec639a598245f1d46209739d67",
+    "lowstakes_paraphraser/server.py": "05a2290c18e27b8339af817b1e92f6b9c3eb52ba02ccf984eaa09942b3f9f278",
+    "lowstakes_paraphraser/web/index.html": "81f3a57b8ed05307a0ed60017fe67bf2de6459d43b08654292fca022c4291bac",
+    "tests/test_server.py": "d956b2c7f15dcd9307797d45d8209029f6863ea97e85a421b00db93919cefb76"
+  },
+  "purpose": "Preserve exact existing benchmark reports and identify pre-existing user changes before redesign."
+}

@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lowstakes Paraphraser</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --canvas: #0d1117;
+      --panel: #151b23;
+      --surface: #10161e;
+      --border: #2a3440;
+      --text: #edf2f7;
+      --muted: #a4b2c1;
+      --accent: #8fe3bc;
+      --accent-hover: #b0efd0;
+      --warning: #f1cb85;
+      --danger: #ffb7b0;
+      --radius: 14px;
+      font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; background: var(--canvas); color: var(--text); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { cursor: default; opacity: .48; }
+    h1, h2, p, dl, dd { margin: 0; }
+
+    .topbar { border-bottom: 1px solid var(--border); }
+    .topbar-inner, main { width: min(100% - 3rem, 88rem); margin-inline: auto; }
+    .topbar-inner {
+      min-height: 4.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .8rem 1.5rem;
+    }
+    h1 { font-size: 1.18rem; font-weight: 700; letter-spacing: -.035em; }
+
+    .status {
+      display: inline-flex;
+      align-items: baseline;
+      gap: .55rem;
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      background: var(--panel);
+      color: var(--muted);
+      padding: .35rem .8rem;
+      font-size: .875rem;
+      overflow-wrap: anywhere;
+    }
+    .status::before {
+      content: "";
+      flex: none;
+      width: .48rem;
+      height: .48rem;
+      align-self: center;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .status[data-state="ready"] { color: var(--accent); }
+    .status[data-state="loading"], .status[data-state="busy"] { color: var(--warning); }
+    .status[data-state="error"], .status[data-state="offline"] { color: var(--danger); }
+
+    main { padding-block: clamp(1.4rem, 4vw, 3rem); }
+    .workspace { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .panel {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: var(--radius);
+    }
+    .panel-head, .panel-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: .6rem 1rem;
+      padding: .9rem 1.15rem;
+    }
+    .panel-head { min-height: 4.25rem; }
+    h2 { font-size: 1.05rem; letter-spacing: -.015em; }
+    .actions, .tabs { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+    .button {
+      min-height: 2.2rem;
+      padding: .37rem .72rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: .875rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .button:hover:not(:disabled) { border-color: #556575; background: #202a36; }
+    .primary { border-color: var(--accent); background: var(--accent); color: #10261c; }
+    .primary:hover:not(:disabled) { border-color: var(--accent-hover); background: var(--accent-hover); }
+    kbd {
+      margin-left: .35rem;
+      font: inherit;
+      font-size: .78rem;
+      font-weight: 600;
+      color: #234234;
+    }
+
+    .editor, .output {
+      flex: 1 0 auto;
+      min-height: clamp(19rem, 48vh, 33rem);
+      height: 0;
+      width: 100%;
+      padding: 1.2rem 1.15rem;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-inline: 0;
+      border-radius: 0;
+      line-height: 1.7;
+      overflow: auto;
+      overflow-wrap: anywhere;
+    }
+    .editor { display: block; resize: vertical; }
+    .editor:focus-visible, .output:focus-visible { outline-offset: -3px; }
+    .output { white-space: pre-wrap; }
+    .editor::placeholder, .placeholder { color: var(--muted); }
+    .counts, .output-meta, .legend { color: var(--muted); font-size: .8125rem; }
+    .counts { padding: .55rem 1.15rem; text-align: right; }
+    .output-meta { flex: 1 0 6rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+    .options {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: .85rem 1rem;
+      padding: .85rem 1.15rem 1rem;
+      border-top: 1px solid var(--border);
+    }
+    .control { min-width: 0; display: grid; align-content: start; gap: .35rem; }
+    .control label { font-size: .875rem; font-weight: 600; }
+    .control input:not([type="range"]) {
+      width: 100%;
+      min-width: 0;
+      min-height: 2.2rem;
+      padding: .37rem .6rem;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: .875rem;
+    }
+    .control input::placeholder { color: var(--muted); }
+    .seed-controls { display: flex; gap: .4rem; }
+    .intensity { grid-column: 1 / -1; }
+    .range-title { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
+    input[type="range"] { width: 100%; margin: .1rem 0; accent-color: var(--accent); }
+    .range-title output { color: var(--accent); font-size: .875rem; font-variant-numeric: tabular-nums; }
+
+    .tabs {
+      gap: .22rem;
+      padding: .2rem;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+    }
+    .tab {
+      min-height: 2rem;
+      padding: .3rem .65rem;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      font-size: .875rem;
+      font-weight: 600;
+    }
+    .tab[aria-selected="true"] { color: var(--text); background: #263240; border-color: #344355; }
+    .tab:hover { color: var(--text); }
+    .legend { display: flex; gap: .6rem; padding: .55rem 1.15rem; }
+    del, ins { border-radius: .18em; box-decoration-break: clone; }
+    del { background: #40232b; color: #ffc2c4; text-decoration-color: #ff8d94; }
+    ins { background: #1e3a33; color: #a9f1cb; text-decoration: underline; text-underline-offset: .16em; }
+    .legend :is(del, ins) { padding-inline: .35rem; }
+    .output-panel .panel-foot { margin-top: auto; min-height: 4.25rem; }
+    .error {
+      margin-top: .9rem;
+      padding: .65rem .9rem;
+      background: #2c1d25;
+      border: 1px solid #613f4b;
+      border-radius: 8px;
+      color: var(--danger);
+      overflow-wrap: anywhere;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--panel);
+    }
+    .metric { padding: .85rem 1.15rem; min-width: 0; }
+    .metric + .metric { border-left: 1px solid var(--border); }
+    dt { font-size: .875rem; color: var(--muted); }
+    dd { font-size: 1.12rem; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .metric-note { display: block; min-height: 1.2rem; color: var(--muted); font-size: .8125rem; }
+    details { margin-top: .8rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
+    summary { cursor: pointer; padding: .8rem 1.15rem; font-size: .9rem; font-weight: 650; }
+    .details-empty { padding: .15rem 1.15rem .9rem; color: var(--muted); font-size: .875rem; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .875rem; text-align: left; }
+    th, td { padding: .55rem .8rem; border-top: 1px solid var(--border); vertical-align: top; }
+    th:first-child, td:first-child { padding-left: 1.15rem; }
+    th { color: var(--muted); font-weight: 600; }
+    .score { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 52rem) {
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .editor, .output { min-height: 15rem; }
+    }
+    @media (max-width: 34rem) {
+      .topbar-inner, main { width: calc(100% - 1.25rem); }
+      .topbar-inner { align-items: flex-start; flex-direction: column; padding-block: .7rem; gap: .45rem; }
+      .panel-head, .panel-foot, .options { padding-inline: .75rem; }
+      .options { grid-template-columns: minmax(0, 1fr); }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metric:nth-child(3) { border-left: 0; }
+      .metric:nth-child(n+3) { border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1>Lowstakes Paraphraser</h1>
+      <div id="status" class="status" data-state="loading" role="status">Connecting…</div>
+    </div>
+  </header>
+
+  <main>
+    <form id="workspace" class="workspace">
+      <section class="panel" aria-labelledby="input-heading">
+        <header class="panel-head">
+          <h2 id="input-heading"><label for="text">Original text</label></h2>
+          <div class="actions">
+            <button type="button" class="button" id="sample">Load Sample</button>
+            <button type="button" class="button" id="clear" disabled>Clear</button>
+          </div>
+        </header>
+        <textarea id="text" class="editor" aria-describedby="counts"
+          placeholder="Paste or type the text you want to paraphrase."></textarea>
+        <p class="counts" id="counts">0 words · 0 sentences · 0 characters</p>
+        <div class="options">
+          <div class="control">
+            <label for="seed">Seed</label>
+            <div class="seed-controls">
+              <input id="seed" type="number" step="1" min="-9007199254740991" max="9007199254740991" placeholder="Automatic">
+              <button type="button" class="button" id="randomize">Randomize</button>
+            </div>
+          </div>
+          <div class="control">
+            <label for="terms">Custom Locked Terms</label>
+            <input id="terms" type="text" placeholder="Comma-separated" autocomplete="off">
+          </div>
+          <div class="control intensity">
+            <div class="range-title">
+              <label for="intensity">Edit Intensity</label>
+              <output id="intensity-value" for="intensity">30%</output>
+            </div>
+            <input id="intensity" type="range" min="0" max="100" step="1" value="30" aria-valuetext="30%">
+          </div>
+        </div>
+      </section>
+
+      <section class="panel output-panel" aria-label="Paraphrased output">
+        <header class="panel-head">
+          <div class="tabs" role="tablist" aria-label="Output view">
+            <button type="button" class="tab" id="clean-tab" role="tab" aria-controls="clean-output" aria-selected="true">Clean Output</button>
+            <button type="button" class="tab" id="diff-tab" role="tab" aria-controls="diff-output" aria-selected="false" tabindex="-1">Word Diff</button>
+          </div>
+          <button type="button" class="button" id="copy" disabled>Copy</button>
+        </header>
+        <div id="clean-output" class="output" role="tabpanel" aria-labelledby="clean-tab" tabindex="0"><span class="placeholder">Your paraphrase will appear here.</span></div>
+        <div id="diff-output" class="output" role="tabpanel" aria-labelledby="diff-tab" tabindex="0" hidden><span class="placeholder">Run a paraphrase to compare the texts.</span></div>
+        <div class="legend" id="legend" hidden><del>Removed</del> <ins>Added</ins></div>
+        <footer class="panel-foot">
+          <p class="output-meta" id="output-meta"></p>
+          <div class="actions">
+            <button type="button" class="button" id="reroll" disabled>Re-roll Seed</button>
+            <button type="submit" class="button primary" id="run" aria-keyshortcuts="Control+Enter" disabled>Paraphrase <kbd>Ctrl+Enter</kbd></button>
+          </div>
+        </footer>
+      </section>
+    </form>
+
+    <p class="error" id="error" role="alert" hidden></p>
+
+    <dl class="metrics" aria-label="Paraphrase metrics">
+      <div class="metric"><dt>Runtime</dt><dd id="runtime">—</dd></div>
+      <div class="metric"><dt>Edit Rate</dt><dd id="edit-rate">—</dd><dd class="metric-note" id="edit-count"></dd></div>
+      <div class="metric"><dt>Syntax Rewrites</dt><dd id="syntax-count">—</dd></div>
+      <div class="metric"><dt>Perplexity</dt><dd id="perplexity">—</dd><dd class="metric-note" id="ppl-ratio"></dd></div>
+    </dl>
+
+    <details>
+      <summary>Edit Details</summary>
+      <p id="details-empty" class="details-empty">Word swaps and syntax rewrites will appear here.</p>
+      <div id="table-wrap" class="table-wrap" hidden>
+        <table aria-label="Edit scores">
+          <thead>
+            <tr><th scope="col">Original</th><th scope="col">Replacement</th><th scope="col">Reason</th>
+              <th scope="col" class="score">Similarity</th><th scope="col" class="score">Entailment</th>
+              <th scope="col" class="score">PPL ratio</th><th scope="col" class="score">Ripple</th></tr>
+          </thead>
+          <tbody id="edits"></tbody>
+        </table>
+      </div>
+    </details>
+  </main>
+
+  <script>
+    "use strict";
+
+    const $ = (id) => document.getElementById(id);
+    const form = $("workspace");
+    const input = $("text");
+    const seedInput = $("seed");
+    const intensity = $("intensity");
+    const statusPill = $("status");
+    const cleanOutput = $("clean-output");
+    const diffOutput = $("diff-output");
+    const copyButton = $("copy");
+    const runButton = $("run");
+    const rerollButton = $("reroll");
+    const outputMeta = $("output-meta");
+    const tabs = [$("clean-tab"), $("diff-tab")];
+    const number = new Intl.NumberFormat();
+    const wordSegmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("en", { granularity: "word" }) : null;
+    const sentenceSegmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("en", { granularity: "sentence" }) : null;
+    const sample = "The weather today was cold and overcast, making the long walk across campus feel unusually quiet. Several students hurried toward the library to finish their assignments before the evening lecture began.\n\nAlthough the hall was crowded, the speaker kept the introduction brief.";
+    let health = null;
+    let running = false;
+    let result = null;
+    let diffRendered = false;
+    let selectedTab = 0;
+    let copyReset;
+
+    function showError(message) {
+      $("error").textContent = message;
+      $("error").hidden = !message;
+    }
+
+    function updateButtons() {
+      const hasText = Boolean(input.value.trim());
+      runButton.disabled = rerollButton.disabled = running || health?.status !== "ready" || !hasText;
+      $("clear").disabled = !input.value;
+      copyButton.disabled = !result;
+    }
+
+    function countText() {
+      const text = input.value;
+      const words = wordSegmenter
+        ? Array.from(wordSegmenter.segment(text)).filter((part) => part.isWordLike).length
+        : (text.match(/[\p{L}\p{N}]+/gu) || []).length;
+      const sentences = sentenceSegmenter
+        ? Array.from(sentenceSegmenter.segment(text)).filter((part) => part.segment.trim()).length
+        : text.split(/[.!?]+\s*/u).filter((part) => part.trim()).length;
+      $("counts").textContent = `${number.format(words)} ${words === 1 ? "word" : "words"} · ${number.format(sentences)} ${sentences === 1 ? "sentence" : "sentences"} · ${number.format(text.length)} ${text.length === 1 ? "character" : "characters"}`;
+      updateButtons();
+    }
+
+    function renderStatus() {
+      let state = health?.status || "offline";
+      let label = "Disconnected";
+      if (state === "loading") label = "Loading models…";
+      if (state === "error") label = "Model load failed";
+      if (state === "ready") {
+        if (running || health.busy) state = "busy";
+        const hardware = health.gpu_name || (health.device === "cpu" ? "CPU" : health.device);
+        label = [`Connected to ${health.hostname}`, hardware, state === "busy" ? "Processing…" : "Ready"].filter(Boolean).join(" · ");
+      }
+      const title = health?.error || "";
+      if (statusPill.dataset.state !== state) statusPill.dataset.state = state;
+      if (statusPill.textContent !== label) statusPill.textContent = label;
+      if (statusPill.title !== title) statusPill.title = title;
+      updateButtons();
+    }
+
+    async function pollHealth() {
+      try {
+        const response = await fetch("/api/health", { cache: "no-store", signal: AbortSignal.timeout(4000) });
+        if (!response.ok) throw new Error("Health check failed");
+        const previousError = health?.error;
+        health = await response.json();
+        if (health.error && health.error !== previousError) showError(health.error);
+        if (previousError && !health.error && $("error").textContent === previousError) showError("");
+      } catch {
+        health = null;
+      } finally {
+        renderStatus();
+        setTimeout(pollHealth, 1500);
+      }
+    }
+
+    function randomizeSeed() {
+      const value = new Uint32Array(1);
+      do {
+        crypto.getRandomValues(value);
+      } while (value[0] === seedInput.valueAsNumber || value[0] === result?.seed);
+      seedInput.value = value[0];
+    }
+
+    const seconds = (value) => `${value.toFixed(2)} s`;
+    const score = (value, digits = 3) => Number.isFinite(value) ? value.toFixed(digits) : "—";
+
+    function appendEdit(rows, values) {
+      const row = document.createElement("tr");
+      values.forEach((value, index) => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        if (index >= 3) cell.className = "score";
+        row.append(cell);
+      });
+      rows.append(row);
+    }
+
+    function renderResult() {
+      diffRendered = false;
+      cleanOutput.textContent = result.paraphrased;
+      $("runtime").textContent = seconds(result.elapsed_seconds);
+      $("edit-rate").textContent = `${score(result.edit_rate * 100, 1)}%`;
+      $("edit-count").textContent = `${number.format(result.num_edited)} of ${number.format(result.num_alpha_words)} words`;
+      $("syntax-count").textContent = number.format(result.num_syntax_edits);
+      $("perplexity").textContent = `${score(result.orig_ppl, 2)} → ${score(result.paraphrased_ppl, 2)}`;
+      $("ppl-ratio").textContent = `${score(result.ppl_ratio, 2)}× original`;
+
+      const rows = document.createDocumentFragment();
+      for (const decision of result.decisions) {
+        const chosen = decision.candidates.find((candidate) => candidate.accepted && candidate.word === decision.replacement);
+        const alternatives = /^valid_alts=(\d+)$/.exec(decision.reason);
+        const reason = alternatives ? `${alternatives[1]} valid ${alternatives[1] === "1" ? "alternative" : "alternatives"}` : decision.reason;
+        appendEdit(rows, [
+          decision.original_word, decision.replacement, reason,
+          score(chosen?.emb_sim), score(chosen?.nli_min), score(chosen?.ppl_ratio), score(chosen?.downstream_ripple),
+        ]);
+      }
+      for (const rewrite of result.syntax_decisions) {
+        appendEdit(rows, [
+          rewrite.original_span, rewrite.replacement_span, rewrite.kind.replaceAll("_", " "),
+          score(rewrite.emb_sim), score(rewrite.nli_min), score(rewrite.ppl_ratio), "—",
+        ]);
+      }
+      const hasEdits = rows.childElementCount > 0;
+      $("edits").replaceChildren(rows);
+      $("details-empty").textContent = "No edits were accepted.";
+      $("details-empty").hidden = hasEdits;
+      $("table-wrap").hidden = !hasEdits;
+      selectTab(selectedTab);
+    }
+
+    function wordDiff(original, paraphrased) {
+      const tokenize = (text) => text.match(/[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}\p{N}]+)*\s*|[^\s\p{L}\p{M}\p{N}]+\s*|\s+/gu) || [];
+      const before = tokenize(original);
+      const after = tokenize(paraphrased);
+      const chunks = [];
+
+      function add(kind, value) {
+        if (!value) return;
+        const last = chunks.at(-1);
+        if (last?.kind === kind) last.text += value;
+        else chunks.push({ kind, text: value });
+      }
+
+      let start = 0;
+      let oldEnd = before.length;
+      let newEnd = after.length;
+      while (start < oldEnd && start < newEnd && before[start] === after[start]) start++;
+      while (oldEnd > start && newEnd > start && before[oldEnd - 1] === after[newEnd - 1]) {
+        oldEnd--;
+        newEnd--;
+      }
+      add("same", before.slice(0, start).join(""));
+
+      const oldLength = oldEnd - start;
+      const newLength = newEnd - start;
+      const stride = newLength + 1;
+      const cells = (oldLength + 1) * stride;
+      // Bound the memory needed for unrelated long passages.
+      if (!oldLength || !newLength || cells > 16_000_000) {
+        add("del", before.slice(start, oldEnd).join(""));
+        add("ins", after.slice(start, newEnd).join(""));
+      } else {
+        const lcs = new Uint16Array(cells);
+        for (let i = oldLength - 1; i >= 0; i--) {
+          for (let j = newLength - 1; j >= 0; j--) {
+            const here = i * stride + j;
+            lcs[here] = before[start + i] === after[start + j]
+              ? 1 + lcs[here + stride + 1]
+              : Math.max(lcs[here + stride], lcs[here + 1]);
+          }
+        }
+        let i = 0;
+        let j = 0;
+        while (i < oldLength && j < newLength) {
+          if (before[start + i] === after[start + j]) {
+            add("same", before[start + i]);
+            i++;
+            j++;
+          } else if (lcs[(i + 1) * stride + j] >= lcs[i * stride + j + 1]) {
+            add("del", before[start + i]);
+            i++;
+          } else {
+            add("ins", after[start + j]);
+            j++;
+          }
+        }
+        add("del", before.slice(start + i, oldEnd).join(""));
+        add("ins", after.slice(start + j, newEnd).join(""));
+      }
+      add("same", before.slice(oldEnd).join(""));
+      return chunks;
+    }
+
+    function selectTab(index) {
+      selectedTab = index;
+      tabs.forEach((tab, tabIndex) => {
+        const active = index === tabIndex;
+        tab.setAttribute("aria-selected", active);
+        tab.tabIndex = active ? 0 : -1;
+      });
+      cleanOutput.hidden = index !== 0;
+      diffOutput.hidden = index !== 1;
+      $("legend").hidden = index !== 1 || !result;
+      if (index !== 1 || !result || diffRendered) return;
+      const fragment = document.createDocumentFragment();
+      for (const { kind, text } of wordDiff(result.original, result.paraphrased)) {
+        if (kind === "same") fragment.append(text);
+        else {
+          const element = document.createElement(kind);
+          element.textContent = text;
+          fragment.append(element);
+        }
+      }
+      diffOutput.replaceChildren(fragment);
+      diffRendered = true;
+    }
+
+    async function copyOutput() {
+      if (!result) return;
+      const text = result.paraphrased;
+      let copied = false;
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        } catch {
+          // The selection fallback also works on plain HTTP over a LAN.
+        }
+      }
+      if (!copied) {
+        const buffer = document.createElement("textarea");
+        buffer.value = text;
+        buffer.readOnly = true;
+        buffer.style.cssText = "position:fixed;opacity:0;pointer-events:none";
+        document.body.append(buffer);
+        buffer.select();
+        try {
+          copied = document.execCommand("copy");
+        } catch {
+          copied = false;
+        } finally {
+          buffer.remove();
+          copyButton.focus();
+        }
+      }
+      if (!copied) {
+        selectTab(0);
+        cleanOutput.focus();
+        const range = document.createRange();
+        range.selectNodeContents(cleanOutput);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        showError("Copy is blocked by this browser. Press Ctrl+C to copy the selected text.");
+        return;
+      }
+      clearTimeout(copyReset);
+      copyButton.textContent = "Copied!";
+      copyReset = setTimeout(() => { copyButton.textContent = "Copy"; }, 1800);
+    }
+
+    function describeError(body, status) {
+      if (Array.isArray(body?.detail)) {
+        return body.detail.map((issue) => `${issue.loc.at(-1)}: ${issue.msg}`).join(" · ");
+      }
+      return body?.detail || `Request failed (HTTP ${status}).`;
+    }
+
+    async function paraphrase() {
+      if (runButton.disabled || !form.reportValidity()) return;
+      running = true;
+      showError("");
+      renderStatus();
+      const start = performance.now();
+      const updateTimer = () => { outputMeta.textContent = `Elapsed ${seconds((performance.now() - start) / 1000)}`; };
+      updateTimer();
+      const timer = setInterval(updateTimer, 100);
+      try {
+        const response = await fetch("/api/paraphrase", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: input.value,
+            seed: seedInput.value === "" ? null : seedInput.valueAsNumber,
+            custom_locked_terms: $("terms").value.split(",").map((term) => term.trim()).filter(Boolean),
+            max_edit_fraction: intensity.valueAsNumber / 100,
+          }),
+        });
+        const body = await response.json().catch(() => null);
+        if (!response.ok || !body) throw new Error(describeError(body, response.status));
+        result = body;
+        renderResult();
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        clearInterval(timer);
+        outputMeta.textContent = result ? `Seed ${result.seed}` : "";
+        running = false;
+        renderStatus();
+      }
+    }
+
+    input.addEventListener("input", countText);
+    $("sample").addEventListener("click", () => {
+      input.value = sample;
+      countText();
+      input.focus();
+    });
+    $("clear").addEventListener("click", () => {
+      input.value = "";
+      countText();
+      input.focus();
+    });
+    $("randomize").addEventListener("click", randomizeSeed);
+    rerollButton.addEventListener("click", () => { randomizeSeed(); form.requestSubmit(); });
+    copyButton.addEventListener("click", copyOutput);
+    intensity.addEventListener("input", () => {
+      const label = `${intensity.value}%`;
+      $("intensity-value").value = label;
+      intensity.setAttribute("aria-valuetext", label);
+    });
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => selectTab(index));
+      tab.addEventListener("keydown", (event) => {
+        const next = { ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        selectTab(next);
+        tabs[next].focus();
+      });
+    });
+    form.addEventListener("submit", (event) => { event.preventDefault(); paraphrase(); });
+    document.addEventListener("keydown", (event) => {
+      if (event.ctrlKey && event.key === "Enter") {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    countText();
+    pollHealth();
+  </script>
+</body>
+</html>
