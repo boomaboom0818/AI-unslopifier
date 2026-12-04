@@ -647,19 +647,19 @@ def reproduction():
         "extracts 200 independent human Wikipedia passages from the pinned WikiText-2 snapshot.",
         "",
         "```bash",
-        "uv run --no-project --with pyarrow --with sacremoses scripts/hard_detector_calibration.py calibration.json",
-        "python scripts/eval_human_first_baseline.py --device cpu --output baseline.json",
-        "python -m lowstakes_paraphraser.server --host 127.0.0.1 --port 8000 --device cpu",
+        "uv run --no-project --with pyarrow==26.0.1 --with sacremoses==0.2.0 scripts/hard_detector_calibration.py calibration.json",
+        ".venv/bin/python scripts/eval_human_first_baseline.py --device cpu --output baseline.json",
+        ".venv/bin/python -m lowstakes_paraphraser.server --host 127.0.0.1 --port 8000 --device cpu",
         "```",
         "",
         "After the UI reports Ready, run the audit and report commands in another terminal.",
         "",
         "```bash",
-        "python scripts/eval_human_first_baseline.py --device cpu --live-quality --output quality.json",
-        "python scripts/eval_hard_detectors.py --split all --device cpu --batch-size 1 \\",
+        ".venv/bin/python scripts/eval_human_first_baseline.py --device cpu --live-quality --output quality.json",
+        ".venv/bin/python scripts/eval_hard_detectors.py --split all --device cpu --batch-size 1 \\",
         "  --corpus benchmarks/hard_eval_corpus.json --calibration calibration.json \\",
         "  --baseline baseline.json --output detector-scores.json",
-        "python scripts/eval_hard_detectors.py --render-report detector-scores.json \\",
+        ".venv/bin/python scripts/eval_hard_detectors.py --render-report detector-scores.json \\",
         "  --corpus benchmarks/hard_eval_corpus.json --baseline baseline.json --quality quality.json \\",
         "  --output hard-detectors.json --markdown hard-detectors.md",
         "```",
@@ -702,6 +702,10 @@ def write_markdown(path, report, baseline=None):
         "Publication era and author selection can influence these measurements. "
         "The separate 200-article WikiText-2 calibration set also differs in genre from these excerpts.",
     ]
+    if report["split"] == "all":
+        eligible = sum(result["metrics"]["raw"]["auroc_against_human"] >= 0.85
+                       for result in report["detectors"].values())
+        lines.extend(["", f"**Detector qualification: {eligible} of 4 required.**"])
     sections = [render_metrics(report), render_style(report)]
     checkpoints = ["## Detector checkpoints", ""]
     for name, result in report["detectors"].items():
@@ -715,6 +719,31 @@ def write_markdown(path, report, baseline=None):
         sections.append(render_baseline(baseline, report))
     if quality := report.get("quality_verification"):
         sections.append(render_quality(quality))
+        if review := quality.get("editorial_review"):
+            editorial = [
+                "## Fluency and factual fidelity", "", review["method"], "",
+                "| Partition | Fluent passages | Passages preserving meaning |",
+                "| --- | ---: | ---: |",
+            ]
+            for split, counts in review["summary"].items():
+                editorial.append(
+                    f"| {split} | {counts['fluency']['pass']}/{counts['n']} "
+                    f"| {counts['meaning_preservation']['pass']}/{counts['n']} |"
+                )
+            if review["rows"]:
+                first = review["rows"][0]
+                editorial.extend(["", f"Example from {first['id']}. "
+                                  + " ".join(first[k]["evidence"] or "" for k in ("fluency", "meaning_preservation"))])
+            sections.append(editorial)
+        if ops := quality.get("operational_verification"):
+            sections.append([
+                "## Runtime and unmeasured criteria", "",
+                f"- Test suite: {ops['pytest_result']}.",
+                f"- UI: {ops['listener']}, status {ops['health']['status']}, device {ops['health']['device']}.",
+                f"- Radeon timing and stability: {ops['gpu_note']}",
+                "- No new SynthID erasure rate or commercial detector score was collected. "
+                "Detector results above apply to raw passages and the frozen baseline.",
+            ])
     sections.extend([render_scores(report), reproduction()])
     for section in sections:
         lines.extend(["", *section])

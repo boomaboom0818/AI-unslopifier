@@ -1,0 +1,1051 @@
+{
+  "revision": "b6dd99f650ae750b82ef4d43ea979c04e9c6a59c",
+  "corpus_sha256": "c919f1af74604f565d5dcd4ffe7a66ae324482db1966efd12b1e2732b86e0fd9",
+  "preset": "human_first",
+  "device": "cpu",
+  "rows": [
+    {
+      "id": "dev-01",
+      "split": "dev",
+      "seed": 42,
+      "original_sha256": "3fe8328ace45c4232254856d24c4139e74224feb11552d7b31f43e9e0439a205",
+      "output_sha256": "425141c7cec9a3684f16c4c08aa80576473a3e37981cc0afc8594afa63788ab4",
+      "text": "In September, the optician had moved away, but the letter box was still bright from years of service. Every other bit of brass on Palmer Street had gone green. Anita ran her knuckle down the small flap And then bending to check whether it was right through the door. She could see the opposite curb.\n\n\"You'll want the back,\" said a voice. It belonged to a boy who was sitting on the threshold of the next building and ate an orange with a spoon. \"They put things through there since the man went.\"\n\nThere was no getting through the passage without walking under the laundry. Anita let a wet corner of the shirt pass over her forehead. Behind the shop stood three bins and a low door which she remembered from the year she broke her glasses. The optician had gone out there without his apron and brought her in to wait for her father. The waiting room clock had been three hours slow. She'd believed it all afternoon.\n\nAn envelope had caught itself in the hinge, just above the ground. Anita had been sent for a brown one with a crease down the middle. This one was blue, written in quick shorthand with her own name, that she couldn't place. It said please turn over in the corner where the stamp would go. She did. Someone had drawn a small diagram of the shop and garbage can, as well as another door at the end of the yard, where she remembered only one wall. She looked up. There was the wall. There, hanging over him and apparently lost in the dry shirts, was a small flight of iron steps.",
+      "elapsed_seconds": 86.14591885899995,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.9769910573959351,
+          "forward_entailment": 0.998427152633667,
+          "reverse_entailment": 0.9985222220420837,
+          "max_contradiction": 5.6417629821226e-05
+        },
+        {
+          "bge": 0.9782243967056274,
+          "forward_entailment": 0.9961089491844177,
+          "reverse_entailment": 0.9949489831924438,
+          "max_contradiction": 0.00025993894087150693
+        },
+        {
+          "bge": 0.9927652478218079,
+          "forward_entailment": 0.998432457447052,
+          "reverse_entailment": 0.9984442591667175,
+          "max_contradiction": 5.4677570005878806e-05
+        },
+        {
+          "bge": 0.9803234338760376,
+          "forward_entailment": 0.9930276274681091,
+          "reverse_entailment": 0.9954091906547546,
+          "max_contradiction": 0.00022895231086295098
+        }
+      ],
+      "num_edited": 6,
+      "num_syntax_edits": 21
+    },
+    {
+      "id": "dev-02",
+      "split": "dev",
+      "seed": 43,
+      "original_sha256": "67a95eb148a8e6d65ac87e2b2c0d684b80526651411812bf36688b7daa50f76b",
+      "output_sha256": "ac9f7ff4396d9e016d2a67c3dc0218c362055bb9ed42cabc69720f0fad8886b5",
+      "text": "In the station yard a lady was selling persimmons out of a shallow wooden drawer. The drawer showed holes where the handles had been, and a tea towel set along its bottom. I waited while she counted my change in one hand, then out of her and wondered where I could rent a bike. She pointed behind me to the building behind me. The hire shop had no sign and the guy inside was washing one shoe in a basin.\n\nI had intended to ride along the lake. It took me the best part of an hour to reach a location where I could see water. There was a wall of broken tiles, its glazed sides turned inward, and then a deserted hotel with hammocks still chained along the fence. At a gap in the wall I went down a foot and found a string of white floats tilted all the same way by the current. A horse had eaten the grass down to the stones. Both persimmons I ate and folded the barrow woman 's paper into the smallest square I could manage with sticky fingers.\n\nBy late afternoon the road had started to rise and the water had disappeared again. The last half mile I cycled past a series of low greenhouses, whose plastic bodies filled with wind again and again. It was cold enough on the other side of the climb that I had to pull my hands out of the holes in my sleeves to operate the brakes. The hotel turned out to have another entrance there, and someone had set a clean tablecloth on a table at the front window. I thought about stopping. I didn't have any lights for the bike, so I used the last daylight to come down.",
+      "elapsed_seconds": 89.1222227799999,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.9757282733917236,
+          "forward_entailment": 0.9974921941757202,
+          "reverse_entailment": 0.9977038502693176,
+          "max_contradiction": 6.19118582108058e-05
+        },
+        {
+          "bge": 0.982094943523407,
+          "forward_entailment": 0.9982576966285706,
+          "reverse_entailment": 0.9978929162025452,
+          "max_contradiction": 7.239601109176874e-05
+        },
+        {
+          "bge": 0.967132031917572,
+          "forward_entailment": 0.9983034133911133,
+          "reverse_entailment": 0.9983924031257629,
+          "max_contradiction": 4.824597999686375e-05
+        }
+      ],
+      "num_edited": 9,
+      "num_syntax_edits": 23
+    },
+    {
+      "id": "dev-03",
+      "split": "dev",
+      "seed": 44,
+      "original_sha256": "2ce4085689316f9b62c7ed04228a6d641a3133a3f5d12e8c839c5eae2b5fa648",
+      "output_sha256": "aa832b9b2ea8ff58759039cf172c69de68164bd75ade6ac447c8ad14cc996686",
+      "text": "Behind the service hatch at the social club, my aunt had a number of cups for people they had earned by going there longer than anyone could remember. They were ordinary cups. Nobody got a name on any one of them. On the first Tuesday I was sent a list and I should learn it before the Whist players arrived. Mr. Howard had the thick white one, Elsie had china, and if you gave Fred anything with flowers on it, somebody would have to tell him about the time he was in the navy.\n\nI was 14 and thought I understood the work. I thought there were 19 names on the list, but only eighteen hooks. My aunt gave me the scissors and asked me to open up a new tea bag. I needed an answer and did not cut the bag all the way off. When I tipped it, the tea shot sideways into the sink. We decided to remove the garbage trap and scrape it off with a fork.\n\nIt was nearly nine when I found the nineteenth cup. He was upside-down on a saucer between the phone, with four two-pound coins underneath. A small table where no one had been all night, while my aunt put milk in the fridge, I took it to the end of the table. I put the money in the saucer. A man touched me at the elbow and pointed across the street to the illuminated window of an apartment over the butcher's shop. After that Tuesday I carried the cup over every week. The woman living there would open the door before I managed to cross over to the landing and tell me how many people had come to whistle.",
+      "elapsed_seconds": 90.10433734799994,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.9925864934921265,
+          "forward_entailment": 0.9983545541763306,
+          "reverse_entailment": 0.9984387755393982,
+          "max_contradiction": 6.005123577779159e-05
+        },
+        {
+          "bge": 0.9736629724502563,
+          "forward_entailment": 0.9983042478561401,
+          "reverse_entailment": 0.9982524514198303,
+          "max_contradiction": 6.004314491292462e-05
+        },
+        {
+          "bge": 0.9682558178901672,
+          "forward_entailment": 0.9976150989532471,
+          "reverse_entailment": 0.9978964328765869,
+          "max_contradiction": 0.0001156562939286232
+        }
+      ],
+      "num_edited": 10,
+      "num_syntax_edits": 27
+    },
+    {
+      "id": "dev-04",
+      "split": "dev",
+      "seed": 45,
+      "original_sha256": "c9b8949ee340327d3adecca867b987c4d6567ce6477f2512a41365d5f6e987bc",
+      "output_sha256": "9e96513ca8f49cf1fcd9daa030af1cf178c844c22b9765e2d8c0970d61a1ef51",
+      "text": "A wooden spoon lasts in a kitchen for years because no one has thought of a clever way to remember when it has worn out. Its bowl runs black, its handle bends a little at the end, and you find it harder and harder to pull an omelette out of a pan. You reach for it anyway. Then set a new wooden spoon beside it. For a while you have twice as many spoons and only use one.\n\nWe're supposed to get rid of stuff we don't own. It's a great advice for a coat of the wrong size, especially if someone else can wear it. It's harder to apply to the spoon. It is saved for a wedding cake that you may never bake or for a day when you have enough people to eat to need two pans of eggs. The old one could break tomorrow. At a certain time all these practical explanations give way to the frank realization that at a certain time even a new object in a drawer is still a small pleasure, especially when it is closed.\n\nTo see how long the enjoyment extends, try to borrow a spoon from a neighbor. You're gonna enjoy taking it back. They'll ask you what you've done with it and you've forgotten what was ordinary. This is a very cheap way to get customers to admire your soup. It also leaves an empty place in the drawer that would be absurd to rush to fill up. The next time you open it, the old spoon might sit at an angle, as a spoon will do with little room to spare.",
+      "elapsed_seconds": 80.55496415700009,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.9894503355026245,
+          "forward_entailment": 0.9980746507644653,
+          "reverse_entailment": 0.9980600476264954,
+          "max_contradiction": 7.240919512696564e-05
+        },
+        {
+          "bge": 0.9784864187240601,
+          "forward_entailment": 0.9971411228179932,
+          "reverse_entailment": 0.9975416660308838,
+          "max_contradiction": 0.00012305699056014419
+        },
+        {
+          "bge": 0.9612571597099304,
+          "forward_entailment": 0.9965124726295471,
+          "reverse_entailment": 0.9976046085357666,
+          "max_contradiction": 7.237509271362796e-05
+        }
+      ],
+      "num_edited": 16,
+      "num_syntax_edits": 24
+    },
+    {
+      "id": "dev-05",
+      "split": "dev",
+      "seed": 46,
+      "original_sha256": "3d4f86a4339d5cd7f404f00e1091df173ff654cd14299bcf5a40f3f7acd57ee5",
+      "output_sha256": "2a3132a9129bd938024893e6b04afc70447c902401c5ae23a90187f31635b436",
+      "text": "When the railway in Bishop Waltham was constructed in 1863, the terminus was under the old market town. The person who carried a package down the high street had to allow the walk as well as the train. What the railway promised was a link to Botley where passengers could reach the line to Fareham or Eastleigh. Though distance counted less than it did when everything beyond the town came by road, the branch was a short one.\n\nThe branch also showed a difference in the goods which could wait. A wagon of bricks would never bring in the revenue per ton that might be seen from a sack of delicate fruit, and it made no sense to take bricks an extra mile by carriage if a truck could be loaded near the yard. The layout of the station therefore made something of a distance from the shops. A horse coming from a works south of town had no business ascending a hill just to get down it again.\n\nPassenger services ended in 1932. Freight transport lasted for decades, which meant that the building lost one of its public uses long before the line itself ended. In the life of the station there had been an unpleasant distance where a resident could post a letter and see plausibly how the bag went into a railway line and still had to make the same journey on a road. The passenger timetable is taken out of the story and the line is left for another generation of serving the town. The freight receipts are removed from it and much of the railroad history of this generation disappears.",
+      "elapsed_seconds": 70.3983862340001,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.9729591608047485,
+          "forward_entailment": 0.9985941052436829,
+          "reverse_entailment": 0.9985425472259521,
+          "max_contradiction": 6.00605781073682e-05
+        },
+        {
+          "bge": 0.9861610531806946,
+          "forward_entailment": 0.9978479146957397,
+          "reverse_entailment": 0.9978097081184387,
+          "max_contradiction": 5.816698103444651e-05
+        },
+        {
+          "bge": 0.9793038964271545,
+          "forward_entailment": 0.9968608617782593,
+          "reverse_entailment": 0.9977188110351562,
+          "max_contradiction": 0.00029511540196835995
+        }
+      ],
+      "num_edited": 17,
+      "num_syntax_edits": 22
+    },
+    {
+      "id": "dev-06",
+      "split": "dev",
+      "seed": 47,
+      "original_sha256": "93f65791cd5bab1e4fafbac8536b9bb0639adc01d20ca7c8bb4788f4c88a339c",
+      "output_sha256": "32ffc9572cfe7197b499e572f60c1662992301a8584b101ad1899fe434281874",
+      "text": "The bedroom that the agent called the third room contained a desk and a half closet. Nina asked what happened to the other half. Though it might have broader significance for the street generally, the agent made a move with his hand that she understood to indicate a skip. She was shut down with a clipboard and was planning to write all the measurements in one place. The agent continued to look over her shoulder, waiting for her to put a figure.\n\nHer brother had told her to check the opened windows. The sash in the small room had been painted shut. When she released it, a thin line of white paint escaped from the threshold. Beyond the glass there was a paved courtyard with three types of concrete. A small chair stood on its side under the drain. When he lost his cards, she could hear a washing machine going through one of the open windows and a man laughing with almost exactly the voice her dad used to speak.\n\nThe agent went down to receive a call. Nina took the clipboard in the door. Someone marked on the frame a child's height up and up until the kid was too big to care for it on the carpet. There was one more mark a long way above the others, drawn freehand. Beside it, in pencil, was the word Dad. She put down the clipboard and poked her thumbnail into the tiny groove in the wood. The mark had been made before the final coat of paint. The agent had informed her that the house was newly decorated, and so she planned to ask him who did it.",
+      "elapsed_seconds": 70.05657093500031,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.9694241881370544,
+          "forward_entailment": 0.9982221722602844,
+          "reverse_entailment": 0.9979276657104492,
+          "max_contradiction": 8.464246639050543e-05
+        },
+        {
+          "bge": 0.979670524597168,
+          "forward_entailment": 0.9971678853034973,
+          "reverse_entailment": 0.9975075721740723,
+          "max_contradiction": 7.703539449721575e-05
+        },
+        {
+          "bge": 0.9798583984375,
+          "forward_entailment": 0.9982727766036987,
+          "reverse_entailment": 0.998084306716919,
+          "max_contradiction": 5.298621908877976e-05
+        }
+      ],
+      "num_edited": 17,
+      "num_syntax_edits": 24
+    },
+    {
+      "id": "dev-07",
+      "split": "dev",
+      "seed": 48,
+      "original_sha256": "07a2b4915531b07adfc0b40fea19e68d4cc6d10b46850d8fa2b8a52a7fcd6d21",
+      "output_sha256": "de18051934a9aca197a55d68770e6c80f6ae9fc8f67311ef70794ccbd505ea3b",
+      "text": "Two timetables were made in a frame at the end of the quay, one printed and one in blue ink. The printed schedule showed a crossing at 3:20. The handwritten version said the boat would go when the tide would, which was less clear than I anticipated. There was a bakery close enough to the water to get a roll that I could still find on the gangway. I went twice. Between visits, the gangway lay so steeply against the stones that the very end of it was under water.\n\nAn elderly woman had been waiting since before I arrived. She sat on a folding stool with shopping bags between her legs and held her hat on her lap when the wind was beating her. I asked if the boat would turn up before four. She pointed to a pole near the fuel shed and said look at the white part. He had a band of paint about as long as my forearm. The water flowed through a seam on the dock and covered it from below, and when it was half a hand in white, the skipper left the bakery.\n\nI stayed outside at the crossing. Behind the islands I had made from the land were names I had taken from the map, without any clue what separated them. On the far side it was cloudier. At the landing, the woman put on her hat so that she would have a hand to hold each bag. I held the loose end of her folding stool while she went out. The road to the village was so steep that I could see the white band again before I reached the summit.",
+      "elapsed_seconds": 63.16478823899979,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.9718969464302063,
+          "forward_entailment": 0.9978019595146179,
+          "reverse_entailment": 0.9977319240570068,
+          "max_contradiction": 0.00011934159556403756
+        },
+        {
+          "bge": 0.971927285194397,
+          "forward_entailment": 0.9961703419685364,
+          "reverse_entailment": 0.9966548681259155,
+          "max_contradiction": 0.0001229969784617424
+        },
+        {
+          "bge": 0.9826050996780396,
+          "forward_entailment": 0.997087299823761,
+          "reverse_entailment": 0.9978688955307007,
+          "max_contradiction": 6.795485387556255e-05
+        }
+      ],
+      "num_edited": 13,
+      "num_syntax_edits": 24
+    },
+    {
+      "id": "dev-08",
+      "split": "dev",
+      "seed": 49,
+      "original_sha256": "0faa3929cb988619a7be0adbca9b581023422adff9899415e23830a6fabee922",
+      "output_sha256": "780db97788abed3188415e1fabc896ee09e6c3a3f2bacd67b4094e888ab07a27",
+      "text": "My dad had his arm in a sling when he showed me how to put a fence. The job could have continued but a dog had got out through our garden, and the neighbors on the opposite corner had started shutting their kitchen door during the day. We inherited the old wire along with the house. I knew how to work it over the head of a nail to save myself getting to the gate. The dog solved a similar problem with his nose.\n\nThere were three useable posts in the shed and an old tin full of staples. My father put aside every fifth staple, especially all the loose and bent ones. I thought he was making some point about thrift. It turned out that the can had rusted under and he was hitting the staples in a saucer a few at a time so that the bottom did not collapse. I carried it up the garden with both hands anyway. He had offered me the saucer out of his own lunch cup.\n\nI had the first stake remounted so far that the top was level to my knee. It held against it the old wire and looked at me and said, How high is that dog? I was trying to raise the stake when our neighbour came out with a mattock. He had seen us from the kitchen and searched for ten minutes if we were the kind of people who felt insulted when they were helped. We worked till the light went. The fence is now long gone, but on rainy days you can still trace the line we made, because the ground there gets darker than the rest of the garden.",
+      "elapsed_seconds": 58.1528430139997,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.9905712008476257,
+          "forward_entailment": 0.9980244636535645,
+          "reverse_entailment": 0.9981359243392944,
+          "max_contradiction": 6.802631833124906e-05
+        },
+        {
+          "bge": 0.9866363406181335,
+          "forward_entailment": 0.9978284239768982,
+          "reverse_entailment": 0.9982144832611084,
+          "max_contradiction": 7.239133265102282e-05
+        },
+        {
+          "bge": 0.977849006652832,
+          "forward_entailment": 0.998103141784668,
+          "reverse_entailment": 0.9982258677482605,
+          "max_contradiction": 4.675797754316591e-05
+        }
+      ],
+      "num_edited": 13,
+      "num_syntax_edits": 20
+    },
+    {
+      "id": "dev-09",
+      "split": "dev",
+      "seed": 50,
+      "original_sha256": "1a0de741afbb0dacf7d4b746cfd0433344287e33c8c1a161ec638f478dfdfdfe",
+      "output_sha256": "e8847b67de17e1e31e86a6194e71bc920c672fca87262af7e31ffd09f3cdae61",
+      "text": "It's awkward to leave a radio with someone who may take it apart while you watch. You see what button is loose and you can ask them how bad the crack was yesterday, but at the minute the case is open, it becomes clear how many words your account consists of for the sound. For a minute or two, what you'd really want is for the machine to be put back together so you can demonstrate what's wrong.\n\nPeople taking it apart want to hear your story. How long has it been doing this? Does it happen with batteries? They don't want you to understand how it works. When you leave, they have to know if you leave it plugged in. The bench is high and there is nowhere to put your elbows, so you have to stand around and think about the plug. This is probably the first time you've ever asked for an account for all the years that you've spent in the company of a transistor radio.\n\nAt the repair cafe, customers hand back a thing that works, or give you a scrap of paper with a part name that might make it work properly. This can be an uncomfortable public way to learn that you are fond of your belongings. Last month a woman carried in a kitchen scale with a cracked lid and informed three people at the sign-in desk that she could easily afford a replacement. When she got to the bench, she wiped off the dust with her sleeve the numbers display before they could read it.",
+      "elapsed_seconds": 49.17471806100002,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.9847782850265503,
+          "forward_entailment": 0.9979221224784851,
+          "reverse_entailment": 0.9976887702941895,
+          "max_contradiction": 7.704938616370782e-05
+        },
+        {
+          "bge": 0.9827814698219299,
+          "forward_entailment": 0.9977685213088989,
+          "reverse_entailment": 0.9973441958427429,
+          "max_contradiction": 0.00010527765698498115
+        },
+        {
+          "bge": 0.9761018753051758,
+          "forward_entailment": 0.9877552390098572,
+          "reverse_entailment": 0.9765316247940063,
+          "max_contradiction": 0.00032251107040792704
+        }
+      ],
+      "num_edited": 15,
+      "num_syntax_edits": 17
+    },
+    {
+      "id": "dev-10",
+      "split": "dev",
+      "seed": 51,
+      "original_sha256": "b92f4b1b70fd704b12d00cb25ee415db564edf2f0b7f54bb5c9b6f8cb8bef89e",
+      "output_sha256": "52c2cb6a53513019ab0dfc1b74b63e783509e1dd2f3f47a2dc05097a962a8e59",
+      "text": "The fountains that began appearing in London streets in 1859 placed drinking water in a place that already had rules about who might stop and how far. The person in a shop with business could enter it. A person looking to draw water might queue, carry a vessel, or take a cup when someone else let go of it. The first fountain from the association behind the scheme was set in the wall of St Sepulchre's churchyard, beside Newgate Street. He provided another reason to stop in an occupied place.\n\nA visitor who only looks at the architecture could lose the point of the chain that held the drinking cup. The cup had to be hung where someone short could grab it without falling even further than the basin when let down. There would be no attendant to retrieve it. A fountain seen from across the road might be a handsome work in stone, but the cup was the part that a new user had to know how to operate. With two cups on some wells saved time and allowed one to stay in use while the other had to be replaced.\n\nThe association finally installed basins as well as fountains. Approaching a trough with a horse pulling a cart made different demands on the street from crossing it with a cup in mind. There had to be room at the kerb for the horse's head and the cart behind it, and room for other drivers to pass. Surviving troughs often have flowers in them now. In use, they were transporting water to a height that gives a good estimate of the amount of the city displaced at the rate of an animal to drink.",
+      "elapsed_seconds": 59.212701982,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.994875967502594,
+          "forward_entailment": 0.9937187433242798,
+          "reverse_entailment": 0.988707423210144,
+          "max_contradiction": 0.00020860854419879615
+        },
+        {
+          "bge": 0.9879547953605652,
+          "forward_entailment": 0.9971497654914856,
+          "reverse_entailment": 0.99753737449646,
+          "max_contradiction": 9.288909495808184e-05
+        },
+        {
+          "bge": 0.9849610328674316,
+          "forward_entailment": 0.9978759288787842,
+          "reverse_entailment": 0.9980910420417786,
+          "max_contradiction": 0.00010533378372201696
+        }
+      ],
+      "num_edited": 4,
+      "num_syntax_edits": 16
+    },
+    {
+      "id": "test-01",
+      "split": "test",
+      "seed": 52,
+      "original_sha256": "3773b2b11d882b5d0204186208127b845cb786fe57f3f2b8e7b9270d70f872f6",
+      "output_sha256": "13e23c2be94d99a9b349564d595eaf0cdf342ff478d69981bce40dd9866b376c",
+      "text": "In the box with costumes there were five velvet sleeves and the sleeve of a sixth. Joe had been sent out to count them for insurance, which gave no direction for a sleeve. He turned over the cardboard cover to look for an old inventory. On his underside, someone drew a large pencil arrow. The arrow pointed to the rear wall of the storage room, although it might also have pointed to the door if it had raised the lid in the opposite direction.\n\nHe took the sleeve upstairs. Ms. Kemp made a cup of tea between the windows of the clothing circle, where she could see if anyone was coming to the theater. She had hard square eyes, which she put at the end of her nose to examine the sleeve.\n\n“Good,” she said. “Can you take it down to Number Six and see what they say?”\n\nNumber Six was locked. There was a round fan over the door, black with dirt above the top, and a pencil lying on the carpet outside. Joe stooped to pick up the pencil. There was a scent of orange peel and hot wire.\n\nInside the room a man said he would only need a minute more. Even if the door was heavy enough to keep most of the orchestra out on Saturday night, his voice was surprisingly clear. Joe got up and felt the end of his sleeve slip through his fingers. He raised his free hand to knock. At that moment, the man coughed on the opposite side of the door, and Joe realized the small breath-taking afterwards. He waited three weeks for this guy to come back on the phone.",
+      "elapsed_seconds": 55.17649721099997,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.955256462097168,
+          "forward_entailment": 0.9982637763023376,
+          "reverse_entailment": 0.9975863695144653,
+          "max_contradiction": 7.23737757652998e-05
+        },
+        {
+          "bge": 0.9533118605613708,
+          "forward_entailment": 0.9978460073471069,
+          "reverse_entailment": 0.9974029660224915,
+          "max_contradiction": 0.00016306682664435357
+        },
+        {
+          "bge": 1.0000001192092896,
+          "forward_entailment": 0.9910927414894104,
+          "reverse_entailment": 0.9910927414894104,
+          "max_contradiction": 0.0006612046272493899
+        },
+        {
+          "bge": 0.9421082735061646,
+          "forward_entailment": 0.9980577826499939,
+          "reverse_entailment": 0.9976611137390137,
+          "max_contradiction": 8.730597619432956e-05
+        },
+        {
+          "bge": 0.9811170101165771,
+          "forward_entailment": 0.9975993037223816,
+          "reverse_entailment": 0.9978540539741516,
+          "max_contradiction": 9.588091779733077e-05
+        }
+      ],
+      "num_edited": 7,
+      "num_syntax_edits": 26
+    },
+    {
+      "id": "test-02",
+      "split": "test",
+      "seed": 53,
+      "original_sha256": "a890bd9cd31d3dbfa9efee0b39ec104d2583ec058c7e7f947e892bfbd964e85b",
+      "output_sha256": "43f2962ecff9ef15a1001e3977e6968e06ee27caad58533bbb8881db3f6ddb7b",
+      "text": "We left the car in the bottom quarry. The street on the map ran a little farther, but the top lay in the shade and the snow had a smooth surface with deep black tracks where another vehicle had rotated. I had brought boots and a walking stick along with a thermos flask of tea that Luke used when he went through the boot to look for his gloves. He accepted the tea and promised that he would ask me about the stick later.\n\nThere was a trail through the quarry above us that had been built to get stone down without carrying wagons on the longest curve. I had expected a steep chute. We found a series of low steps, each large enough to put both feet on, carried a cup on the descent side. At the highest pass I looked around and noticed that the path we had used was really on the opposite end of the valley. We'd crossed a bridge without noticing it.\n\nThe summit took relatively short time. We had missed the view. Something brilliant moved inside the fog on our left and, where it entered the road, we spotted a yellow plastic strip tied to a fence. Tea had lost such heat that it was possible to eat it straight from the flask.\n\nWe turned around a few minutes later. I came down; I could feel the mugs in the stone through the soles of my boots. A lady with a dog passed through on her way up and told me how the light was on the top. Luke looked up through the cracked notch and said it was better there and stood there until the dog decided which series of footsteps he would follow.",
+      "elapsed_seconds": 60.97507257400002,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.9824965000152588,
+          "forward_entailment": 0.9980000853538513,
+          "reverse_entailment": 0.9969981908798218,
+          "max_contradiction": 9.00175073184073e-05
+        },
+        {
+          "bge": 0.9752752780914307,
+          "forward_entailment": 0.9973207116127014,
+          "reverse_entailment": 0.9969950914382935,
+          "max_contradiction": 0.00011558441474335268
+        },
+        {
+          "bge": 0.9676097631454468,
+          "forward_entailment": 0.9978261590003967,
+          "reverse_entailment": 0.995943009853363,
+          "max_contradiction": 0.00011191003432031721
+        },
+        {
+          "bge": 0.9619431495666504,
+          "forward_entailment": 0.9974809288978577,
+          "reverse_entailment": 0.9978563189506531,
+          "max_contradiction": 7.706233009230345e-05
+        }
+      ],
+      "num_edited": 23,
+      "num_syntax_edits": 29
+    },
+    {
+      "id": "test-03",
+      "split": "test",
+      "seed": 54,
+      "original_sha256": "a6edbfa5e87f6b754c68079e4143e4035471b520b4828a15512d5d4a18f12848",
+      "output_sha256": "4b772603dea961f1f2590184ec159027abe4a5f11407b57f1c2dedc27d0b9639",
+      "text": "In July I could have ridden the bus all the way to the hospital, but in July my mom insists on taking off and walking in front of the picture house. There was a bakery beside it which sold yesterday's cream buns for sixpence. If I asked her how they could be yesterday's buns when we had only arrived that morning first thing, she led me out to the back door and let me watch the trays being loaded into a van. Some mornings, it would exhaust us all the time we were left to walk.\n\nMy grandmother was in an ordinary neighborhood with a window that gave a brick wall. Directly below it was a lean-to that the porters used to transport oxygen cylinders in and out of the rain. On the stairs I could tell by the clang of the cylinders whether the day's work had started. I liked the porters I'd seen from the main entrance. They were always the same two men in my head, although one never wore a hat and on some days there were three of them.\n\nI had left one of the cream buns when I took her the morning she was transferred. My mother was talking to a woman under a chair in the next bed about a package. My grandmother stuck the bun into his newspaper and asked me to eat it on the bus home. Upstairs, she said, so it would take longer. She always made me wait for a front seat when we drove up and would stay on the bus for an additional stop if we were unlucky. That morning, I waited down with the paper bag on my knee until the bus approached our neighborhood. I thought I could still go up if I first put the bag somewhere safe.",
+      "elapsed_seconds": 58.70732500400027,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.972154438495636,
+          "forward_entailment": 0.9981546998023987,
+          "reverse_entailment": 0.998369038105011,
+          "max_contradiction": 7.708537305006757e-05
+        },
+        {
+          "bge": 0.9638574123382568,
+          "forward_entailment": 0.9983224272727966,
+          "reverse_entailment": 0.9984503984451294,
+          "max_contradiction": 6.005193426972255e-05
+        },
+        {
+          "bge": 0.9750324487686157,
+          "forward_entailment": 0.9977157115936279,
+          "reverse_entailment": 0.9980577826499939,
+          "max_contradiction": 8.462448749924079e-05
+        }
+      ],
+      "num_edited": 15,
+      "num_syntax_edits": 26
+    },
+    {
+      "id": "test-04",
+      "split": "test",
+      "seed": 55,
+      "original_sha256": "95932104adcb034ab7dd5245876b69a07b2cdf57cb5da50958ca16041ae93d65",
+      "output_sha256": "d05eb187ff6515bb98167cf8cf486a38e57ed6c7ee991d62e6e04918c90e8521",
+      "text": "A public library gives a lift to a book simply by making it harder to find. Look at a shelf, find the width of a thumb, and guess where it would've been. For a while, you have the pleasant certainty that someone in the same district, and possibly someone you once shared an umbrella with, also wanted the advice of a guy who in 1938 wrote about apple trees. You can book it at the counter. The next morning you may find that you now know a great deal more about him than a reader who could have carried the book away at once.\n\nThere are people who don't borrow a book that their friends recommended in case they meet the friend before reading it. The library will solve this for her. Nobody need know what was asked for or whether it actually arrived. It will also go discreetly back into the hands of the librarian if his reader gives up after the introduction. It can take many years to realize what is the talent in a friend.\n\nThe datesheet was once a small document in its own right. There were several hands in it if the book was old too, some impressions running everywhere and one almost always so blurry that it needed to be carried to the window. I used to start there before I read the book. It had something to do with looking for company, although I would have been annoyed if the library had assembled the previous readers to chat about pruning. The consolation was to be able to sit alone in a room with evidence that someone had already done it.",
+      "elapsed_seconds": 55.21424392300014,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.9765475988388062,
+          "forward_entailment": 0.9978641867637634,
+          "reverse_entailment": 0.9975282549858093,
+          "max_contradiction": 5.6361470342380926e-05
+        },
+        {
+          "bge": 0.9896258115768433,
+          "forward_entailment": 0.9976824522018433,
+          "reverse_entailment": 0.9982346296310425,
+          "max_contradiction": 5.135404353495687e-05
+        },
+        {
+          "bge": 0.9306960105895996,
+          "forward_entailment": 0.997785210609436,
+          "reverse_entailment": 0.9972798824310303,
+          "max_contradiction": 6.796797970309854e-05
+        }
+      ],
+      "num_edited": 14,
+      "num_syntax_edits": 18
+    },
+    {
+      "id": "test-05",
+      "split": "test",
+      "seed": 56,
+      "original_sha256": "3601e17cbb74e30cc1ccbcd513750c6198c372e8e1c47540a9c9e1b8d7030f1d",
+      "output_sha256": "8ef737b16eee5032766a6b169c0a7f706189fdfbc07c92510c989d2aa3c71a28",
+      "text": "A company that built a railway station in a growing city could buy a place with a good approach to taxis or a space with a reasonable approach to trains. At Euston, where the London and Birmingham Railway reached its London terminus in 1837, the railway was already close to the northern boundary of the built-up city. The room was big enough to design a booking office and station yards. The journey to the train still required a change in levels and a passing through a place ruled by the company's servants.\n\nThe portico at the entrance was outstanding enough to carry out some of the work of the address. A man running a cab had no real interest in whether the masonry was part of the train shed. He did need his driver to know where to stop. After the company attracted him to the yard, the company still had to determine what to do with the luggage and when the own men would take control. The habits passengers encountered at other stations were among the traits a new station on another line could take for granted.\n\nStories of the old station jump around from the construction of the arch to the arguments about its demolition in the 1960s. But it leaves over a century during which it was possible for a person to go under it every working day and scarcely look up. The railway had become part of the city in the practical sense that it had regular users with their own ideas on the fastest way in. A gate of such size remained useful to someone to arrive the first time. It was chiefly to someone who was late every Wednesday, an indication of how much ground remained to cover.",
+      "elapsed_seconds": 60.035589366000295,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.9779171943664551,
+          "forward_entailment": 0.9980353713035583,
+          "reverse_entailment": 0.9983440637588501,
+          "max_contradiction": 5.819812940899283e-05
+        },
+        {
+          "bge": 0.9739554524421692,
+          "forward_entailment": 0.9977626800537109,
+          "reverse_entailment": 0.9978589415550232,
+          "max_contradiction": 0.00010532182932365686
+        },
+        {
+          "bge": 0.9708970189094543,
+          "forward_entailment": 0.9969022870063782,
+          "reverse_entailment": 0.9975239634513855,
+          "max_contradiction": 7.94820734881796e-05
+        }
+      ],
+      "num_edited": 12,
+      "num_syntax_edits": 18
+    },
+    {
+      "id": "test-06",
+      "split": "test",
+      "seed": 57,
+      "original_sha256": "c117172711347b1f6fe9357afaf8bc4d3311656fa3ca77b2a19fcc70a20d7670",
+      "output_sha256": "1967ef9e4c771a3a2a77f795cac53ddb043920566bf7bd283893ebceb354f7fe",
+      "text": "At the close of the sale the drawing was among the unsold objects. A woman in a velvet collar was reading a letter, with one foot on a hassock. There was no suggestion of a room beyond what you could tell from two legs of chair. Dwyer had sold better designs for a shilling. He kept this one behind the desk, attracted by the care that had gone into the woman’s right shoe.\n\nTwo months later, a man in a collar came far too clean for the road to ask for it. His hat had left a red mark on his forehead. He turned to ask if the drawing was signed and rubbed his thumb over the stain in the lower part, where someone had washed off a name and a small paper with him. He did not ask how he knew it was there.\n\nDwyer turned the drawing round. In the back there was a number with blue ink. Although they seemed to have been written in different hands, it matched the number on a thin strip of card in the man’s wallet. The man took out his purse. Dwyer secured the drawing and found himself writing the price on the brown paper with a very blunt pencil, so he needed to press twice.\n\nOn his way home, he stopped in the pub and asked if the new landlord knew the woman who had roost in the house before. She went to see her sister, called the landlord, but you can try her son at the station. Dwyer took the beer and went home. In the hall was an umbrella stand with a hassock beside it. It was a long dent over the ceiling, where his wife rested her feet.",
+      "elapsed_seconds": 61.776549110999895,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.9849836826324463,
+          "forward_entailment": 0.9982330799102783,
+          "reverse_entailment": 0.9983581900596619,
+          "max_contradiction": 5.640836025122553e-05
+        },
+        {
+          "bge": 0.9747645854949951,
+          "forward_entailment": 0.9961812496185303,
+          "reverse_entailment": 0.9976824522018433,
+          "max_contradiction": 0.00011193680256837979
+        },
+        {
+          "bge": 0.9849152565002441,
+          "forward_entailment": 0.9977060556411743,
+          "reverse_entailment": 0.9979575872421265,
+          "max_contradiction": 7.705072493990883e-05
+        },
+        {
+          "bge": 0.9844551682472229,
+          "forward_entailment": 0.9345510601997375,
+          "reverse_entailment": 0.995215892791748,
+          "max_contradiction": 0.011051501147449017
+        }
+      ],
+      "num_edited": 15,
+      "num_syntax_edits": 20
+    },
+    {
+      "id": "test-07",
+      "split": "test",
+      "seed": 58,
+      "original_sha256": "4cfc1438dac3b96b13df630f65a1b8fc201ae3e99082067714be3616830f408b",
+      "output_sha256": "e5268fe6853b9914462a17b7c2a09cede87200659e037b8a032b5bdaeaca86b2",
+      "text": "The inland road took me because there was an open stall on the turning road. Owner sold postcards and had a cake beneath a wire cover. The postcards marked the coast, though both of us and the cake had already arrived about four miles from it. Almost all the maps were from a red fishing boat placed diagonally against the harbour wall. Every time a man took a card out of the shelf, another identical card was forward to replace it.\n\nThe route followed a narrow stream through ground, where small round pieces of soil spread between the reeds. There were flat rocks every few hundred feet over the water. On each side there was a green track big enough to place one foot in front of the other. One cyclist caught up while I was standing on one of them. He nodded seriously, lifted the front wheel over the handlebar and brought the bike on the rear wheel without stepping into the current. It was a wonderful piece of work. We both looked down to see if he left a trail that would tell us how he did it.\n\nAfter the village, the road was abruptly spreading. The new surface was so light that it seemed to be full of water from the hill and I could see the cyclist gradually ascending it. I sat down on a concrete bench and ate a piece of the cake of the stand holder. The sea was now nine miles from it by road. The air released from it was still salty enough to dry the bicycle spokes and, in the next village, I found a red boat that leaned on a hangar with a yellow pump inside.",
+      "elapsed_seconds": 57.105744548000075,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.9784529209136963,
+          "forward_entailment": 0.9980868101119995,
+          "reverse_entailment": 0.9982896447181702,
+          "max_contradiction": 7.470862328773364e-05
+        },
+        {
+          "bge": 0.9408380389213562,
+          "forward_entailment": 0.9978787899017334,
+          "reverse_entailment": 0.9976460337638855,
+          "max_contradiction": 8.461857942165807e-05
+        },
+        {
+          "bge": 0.966356098651886,
+          "forward_entailment": 0.9979713559150696,
+          "reverse_entailment": 0.9980000853538513,
+          "max_contradiction": 5.8178080507786945e-05
+        }
+      ],
+      "num_edited": 11,
+      "num_syntax_edits": 27
+    },
+    {
+      "id": "test-08",
+      "split": "test",
+      "seed": 59,
+      "original_sha256": "ac67186d7149258bdb2ecd3ae86073c07984cf5180c0d2fc2b4848c684dbe04c",
+      "output_sha256": "ec264739ecc3af3cdb25b07d22faec3c204b39ce2c6a4072db836edee76bfb81",
+      "text": "I learned to set type one winter from a guy who had part of his forefinger missing. He was the caretaker in my school and learned how to set up a type - iframe for envelope labels that the office never seemed to have enough of. It was my job to help him during his last period on Friday when the call for football took every other boy of my age out of the building. When I was 13 years old, no good at football and relieved to be somewhere where the ink smells?\n\nHe kept an old sheet pinned on a post with a grid of letters. I wanted to place the words in the grid directly down under the letters, which meant a lot of moving back and forth. He pulled the lattice away and gave me a dirty piece of paper with the address in big letters. He said 'First I was to read a little way ahead and then to try to work out the sounds of the letters in my head. It took a few weeks to really grasp what he meant. Even later, I could never remember if the first letter I put in the composition staff was an n or a u.\n\nThere was an afternoon in March when he went out to get a grocery delivery and let me finish an entire address. I locked the frame and pulled a proof, and the first line came out of the slope like a road going to the mountains. Besides, I decided to fold it and place it in my bag, while I still had time. In the end, I took a second print and carved a mark on its upper corner, putting both prints on the stone for him to find.",
+      "elapsed_seconds": 59.68087725899977,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.9053615927696228,
+          "forward_entailment": 0.9978148937225342,
+          "reverse_entailment": 0.9980415105819702,
+          "max_contradiction": 5.296191375236958e-05
+        },
+        {
+          "bge": 0.9522882699966431,
+          "forward_entailment": 0.9979352951049805,
+          "reverse_entailment": 0.9981219172477722,
+          "max_contradiction": 8.205425547203049e-05
+        },
+        {
+          "bge": 0.9544935822486877,
+          "forward_entailment": 0.9968973398208618,
+          "reverse_entailment": 0.9980936646461487,
+          "max_contradiction": 0.00016815784329082817
+        }
+      ],
+      "num_edited": 14,
+      "num_syntax_edits": 23
+    },
+    {
+      "id": "test-09",
+      "split": "test",
+      "seed": 60,
+      "original_sha256": "57c3a75f0f95e30df64f52020d0b2e74597d2cea9ff5c7f487fe624a02ebe372",
+      "output_sha256": "0ca346faf9ede45f1f10f330015be6f2dc5085d4975e1126f7254cb7926aad0b",
+      "text": "A receipt can stay for months in a jacket pocket, without it weighing enough to make its whereabouts known. When you finally see it, the shopping list often fades. It can be said almost so much by the shape of the paper and which pocket it was made of. The one who folded without the rubber band was probably the book shop. The one who turned very carefully from the inside out to read was definitely the day he had to buy an extra set of keys.\n\nThe person who invents a better way to preserve records should get to spend some time with one of these deleted slips. How often do we need to know where we spend four pounds? How often could we remember the afternoon, given the words bottle, 500 ml? A record should yield information that someone needs, but it may also be the only piece of the day that has stayed while the rest has pulled out of place. It doesn't take much. A friend's account of a walk may begin with having to buy an umbrella.\n\nUntil recently my tailor offered me such a small slip! I would have lost it every time if he hadn't folded it in the ticket pocket of the pants before I left. The slip bore a quantity and a price. Once I spotted the suit one month later in an older suit I was bringing to a funeral, and remembered having put it on in his back bedroom while builders next door were making loud noise. I put that slip back. It had been an ordinary morning for both him and the builders. At the funeral, I knew exactly where I should hit the thumb to find it.",
+      "elapsed_seconds": 56.3408628039997,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.9661858081817627,
+          "forward_entailment": 0.9962313771247864,
+          "reverse_entailment": 0.9963878393173218,
+          "max_contradiction": 0.00011916211224161088
+        },
+        {
+          "bge": 0.9687547087669373,
+          "forward_entailment": 0.9978097081184387,
+          "reverse_entailment": 0.9953896999359131,
+          "max_contradiction": 8.98722792044282e-05
+        },
+        {
+          "bge": 0.9813600182533264,
+          "forward_entailment": 0.9982008934020996,
+          "reverse_entailment": 0.9980385899543762,
+          "max_contradiction": 5.818978388560936e-05
+        }
+      ],
+      "num_edited": 16,
+      "num_syntax_edits": 23
+    },
+    {
+      "id": "test-10",
+      "split": "test",
+      "seed": 61,
+      "original_sha256": "d2a5cb7fe054d39c80817fe5217afa7247aee10c12f53f2488d849e30109de7c",
+      "output_sha256": "b0444f437128e24d041bcfafd184678a1f4440255f33a83be1bd7e90137d4685",
+      "text": "A telegraphic cable came to a place where an office could be erected near the water and where the line could be kept on earth to someone willing to pay for a message. At Porthcurno, on the coast of Cornwall, this meant that cables reaching Britain from abroad came ashore in a bay with a small settlement behind it. While the person who handled it sat in a room a short stroll from the beach, a message could go further. The arrangement depended on labour at both ends of the cable and at intermediate stations, many of them farther from the people whose affairs they carried.\n\nWhat moved through an office of this kind was easily confused with what appeared on its equipment. A note on a tape was readable for someone with the right training, but the sender and the eventual recipient needed a note in a language they could recognize. Work came in at all hours. One operator learned to see where a message went and began the next before he had any interest in what either operator said. The paperwork had to be kept in mind quite independently of the personal matters that he described.\n\nThe building became a training centre as well as a station. A stranger sent there had to learn the circuits and procedures for delivering a message and could be sent abroad after learning. Consequently the station could take commuters in about the same direction as the traffic they handled. The difference was how long it took to get to the other side. A man who left London for an overseas office could arrange to travel ahead and tell the news about his goal of traveling.",
+      "elapsed_seconds": 60.91867616699983,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.9856072664260864,
+          "forward_entailment": 0.997655987739563,
+          "reverse_entailment": 0.9972708821296692,
+          "max_contradiction": 7.701711729168892e-05
+        },
+        {
+          "bge": 0.9762322306632996,
+          "forward_entailment": 0.9974811673164368,
+          "reverse_entailment": 0.9958282113075256,
+          "max_contradiction": 0.0001963856047950685
+        },
+        {
+          "bge": 0.9597775340080261,
+          "forward_entailment": 0.022715143859386444,
+          "reverse_entailment": 0.9928174018859863,
+          "max_contradiction": 6.160863267723471e-05
+        }
+      ],
+      "num_edited": 17,
+      "num_syntax_edits": 21
+    }
+  ],
+  "editorial_review": {
+    "method": "Qualitative model review (one model reviewer; no independent human ratings).",
+    "rubric": {
+      "fluency": "Pass if the full output reads as fluent, natural English. Fail for clear grammatical, coherence, or idiomatic defects.",
+      "meaning_preservation": "Pass if no clear factual, relational, or propositional change is evident compared with the source. Fail for a clearly changed or lost claim, action, or relationship."
+    },
+    "revision": "b6dd99f650ae750b82ef4d43ea979c04e9c6a59c",
+    "corpus_sha256": "c919f1af74604f565d5dcd4ffe7a66ae324482db1966efd12b1e2732b86e0fd9",
+    "status": "complete",
+    "summary": {
+      "dev": {
+        "n": 10,
+        "fluency": {
+          "pass": 0,
+          "fail": 10
+        },
+        "meaning_preservation": {
+          "pass": 0,
+          "fail": 10
+        }
+      },
+      "test": {
+        "n": 10,
+        "fluency": {
+          "pass": 0,
+          "fail": 10
+        },
+        "meaning_preservation": {
+          "pass": 0,
+          "fail": 10
+        }
+      },
+      "full": {
+        "n": 20,
+        "fluency": {
+          "pass": 0,
+          "fail": 20
+        },
+        "meaning_preservation": {
+          "pass": 0,
+          "fail": 20
+        }
+      }
+    },
+    "rows": [
+      {
+        "id": "dev-01",
+        "split": "dev",
+        "original_sha256": "3fe8328ace45c4232254856d24c4139e74224feb11552d7b31f43e9e0439a205",
+        "output_sha256": "425141c7cec9a3684f16c4c08aa80576473a3e37981cc0afc8594afa63788ab4",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "The sentence “Anita ran her knuckle down the small flap And then bending” changes coordination and leaves “bending” without a finite verb."
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "The “quick hand” becomes “quick shorthand,” and the drawing’s bins become one “garbage can.”"
+        }
+      },
+      {
+        "id": "dev-02",
+        "split": "dev",
+        "original_sha256": "67a95eb148a8e6d65ac87e2b2c0d684b80526651411812bf36688b7daa50f76b",
+        "output_sha256": "ac9f7ff4396d9e016d2a67c3dc0218c362055bb9ed42cabc69720f0fad8886b5",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "“She pointed behind me to the building behind me” repeats the directional phrase; “then out of her” has no intelligible referent."
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "The narrator wheels the bicycle in the source and says “I cycled” in the rewrite."
+        }
+      },
+      {
+        "id": "dev-03",
+        "split": "dev",
+        "original_sha256": "2ce4085689316f9b62c7ed04228a6d641a3133a3f5d12e8c839c5eae2b5fa648",
+        "output_sha256": "aa832b9b2ea8ff58759039cf172c69de68164bd75ade6ac447c8ad14cc996686",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "“He was upside-down on a saucer between the phone” gives the cup a human pronoun and misuses “between.”"
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "The club game “whist” becomes “whistle,” and a “bag of tea” becomes a “tea bag.”"
+        }
+      },
+      {
+        "id": "dev-04",
+        "split": "dev",
+        "original_sha256": "c9b8949ee340327d3adecca867b987c4d6567ce6477f2512a41365d5f6e987bc",
+        "output_sha256": "9e96513ca8f49cf1fcd9daa030af1cf178c844c22b9765e2d8c0970d61a1ef51",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "“It's a great advice” uses an ungrammatical article; “enough people to eat” disrupts the dinner idiom."
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "The opening of the second paragraph replaces giving away things “we don't use” with getting rid of stuff “we don't own.”"
+        }
+      },
+      {
+        "id": "dev-05",
+        "split": "dev",
+        "original_sha256": "3d4f86a4339d5cd7f404f00e1091df173ff654cd14299bcf5a40f3f7acd57ee5",
+        "output_sha256": "2a3132a9129bd938024893e6b04afc70447c902401c5ae23a90187f31635b436",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "“The person who carried a package down the high street had to allow the walk” drops the required “for.”"
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "The railway “opened” in 1863 in the source, whereas the rewrite says it “was constructed” in 1863. The freight comparison also changes “per pound” to “per ton.”"
+        }
+      },
+      {
+        "id": "dev-06",
+        "split": "dev",
+        "original_sha256": "93f65791cd5bab1e4fafbac8536b9bb0639adc01d20ca7c8bb4788f4c88a339c",
+        "output_sha256": "32ffc9572cfe7197b499e572f60c1662992301a8584b101ad1899fe434281874",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "“She was shut down with a clipboard” is incoherent in context, and “too big to care for it on the carpet” makes the activity hard to recover."
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "The narrator’s arrival by car (“had driven down”) disappears, and checking whether the windows opened becomes checking “the opened windows.”"
+        }
+      },
+      {
+        "id": "dev-07",
+        "split": "dev",
+        "original_sha256": "07a2b4915531b07adfc0b40fea19e68d4cc6d10b46850d8fa2b8a52a7fcd6d21",
+        "output_sha256": "de18051934a9aca197a55d68770e6c80f6ae9fc8f67311ef70794ccbd505ea3b",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "“When it was half a hand in white” is unclear and “He had a band of paint” misassigns the pronoun for the post."
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "The narrator can see the gangway from the bakery in the source and can instead find the roll “on the gangway” in the rewrite."
+        }
+      },
+      {
+        "id": "dev-08",
+        "split": "dev",
+        "original_sha256": "0faa3929cb988619a7be0adbca9b581023422adff9899415e23830a6fabee922",
+        "output_sha256": "780db97788abed3188415e1fabc896ee09e6c3a3f2bacd67b4094e888ab07a27",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "“It held against it the old wire and looked at me” gives the father’s action to an inanimate pronoun."
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "“The job could have waited” becomes “The job could have continued,” and the two steps for sorting staples become “especially all the loose and bent ones.”"
+        }
+      },
+      {
+        "id": "dev-09",
+        "split": "dev",
+        "original_sha256": "1a0de741afbb0dacf7d4b746cfd0433344287e33c8c1a161ec638f478dfdfdfe",
+        "output_sha256": "e8847b67de17e1e31e86a6194e71bc920c672fca87262af7e31ffd09f3cdae61",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "“She wiped off the dust with her sleeve the numbers display” has a misplaced object phrase."
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "The source says repairers “don't expect you to know” how the radio works, while the rewrite says “They don't want you to understand” it. It also assigns handing back repairs to the customers."
+        }
+      },
+      {
+        "id": "dev-10",
+        "split": "dev",
+        "original_sha256": "b92f4b1b70fd704b12d00cb25ee415db564edf2f0b7f54bb5c9b6f8cb8bef89e",
+        "output_sha256": "52c2cb6a53513019ab0dfc1b74b63e783509e1dd2f3f47a2dc05097a962a8e59",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "“With two cups on some wells saved time” has no grammatical subject; the fountain is also referred to as “He.”"
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "The rules governing “for how long” a person could stop become rules about “how far,” and troughs are renamed “basins” in the association's installation claim."
+        }
+      },
+      {
+        "id": "test-01",
+        "split": "test",
+        "original_sha256": "3773b2b11d882b5d0204186208127b845cb786fe57f3f2b8e7b9270d70f872f6",
+        "output_sha256": "13e23c2be94d99a9b349564d595eaf0cdf342ff478d69981bce40dd9866b376c",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "“Joe realized the small breath-taking afterwards” has an unidiomatic noun phrase and obscures the recognition."
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "Five velvet “jackets” become five velvet “sleeves,” and Mrs. Kemp pushes her “eyes” to the end of her nose instead of her spectacles."
+        }
+      },
+      {
+        "id": "test-02",
+        "split": "test",
+        "original_sha256": "a890bd9cd31d3dbfa9efee0b39ec104d2583ec058c7e7f947e892bfbd964e85b",
+        "output_sha256": "43f2962ecff9ef15a1001e3977e6968e06ee27caad58533bbb8881db3f6ddb7b",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "“We found a series of low steps, each large enough to put both feet on, carried a cup” has broken clause structure; “eat it straight from the flask” is also unnatural for tea."
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "The woman “asked how the light was” in the source and “told me how the light was” in the rewrite."
+        }
+      },
+      {
+        "id": "test-03",
+        "split": "test",
+        "original_sha256": "a6edbfa5e87f6b754c68079e4143e4035471b520b4828a15512d5d4a18f12848",
+        "output_sha256": "4b772603dea961f1f2590184ec159027abe4a5f11407b57f1c2dedc27d0b9639",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "“In July I could have ridden the bus … but in July my mom insists” repeats the time marker and switches tense; “a window that gave a brick wall” drops the needed preposition."
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "The grandmother’s “regular ward” becomes an “ordinary neighborhood,” and a visit before the transfer becomes “I took her the morning she was transferred.”"
+        }
+      },
+      {
+        "id": "test-04",
+        "split": "test",
+        "original_sha256": "95932104adcb034ab7dd5245876b69a07b2cdf57cb5da50958ca16041ae93d65",
+        "output_sha256": "d05eb187ff6515bb98167cf8cf486a38e57ed6c7ee991d62e6e04918c90e8521",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "“The library will solve this for her” shifts from the preceding plural “people” to an unintroduced singular woman; “what is the talent in a friend” is unidiomatic."
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "The date slip’s stamp impressions originally run “sideways”; the rewrite says they run “everywhere,” losing the specific physical observation."
+        }
+      },
+      {
+        "id": "test-05",
+        "split": "test",
+        "original_sha256": "3601e17cbb74e30cc1ccbcd513750c6198c372e8e1c47540a9c9e1b8d7030f1d",
+        "output_sha256": "8ef737b16eee5032766a6b169c0a7f706189fdfbc07c92510c989d2aa3c71a28",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "“When the own men would take control” is ungrammatical, and “useful to someone to arrive the first time” is awkward."
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "The space to lay out a station becomes a claim about the dimensions of “The room”; a passenger “directing a cab” becomes “A man running a cab.”"
+        }
+      },
+      {
+        "id": "test-06",
+        "split": "test",
+        "original_sha256": "c117172711347b1f6fe9357afaf8bc4d3311656fa3ca77b2a19fcc70a20d7670",
+        "output_sha256": "1967ef9e4c771a3a2a77f795cac53ddb043920566bf7bd283893ebceb354f7fe",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "“The woman who had roost in the house before” uses the wrong word and verb form, and “a small paper with him” makes the effect of washing off the signature hard to follow."
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "The dent is originally across the hassock’s cover; the rewrite puts it “over the ceiling,” changing the physical clue."
+        }
+      },
+      {
+        "id": "test-07",
+        "split": "test",
+        "original_sha256": "4cfc1438dac3b96b13df630f65a1b8fc201ae3e99082067714be3616830f408b",
+        "output_sha256": "e5268fe6853b9914462a17b7c2a09cede87200659e037b8a032b5bdaeaca86b2",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "“The inland road took me because” reverses the subject and object, and “another identical card was forward” breaks the motion idiom."
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "The “cards” showing a fishing boat become “maps … from a red fishing boat,” and sitting beside a bench becomes sitting on it."
+        }
+      },
+      {
+        "id": "test-08",
+        "split": "test",
+        "original_sha256": "ac67186d7149258bdb2ecd3ae86073c07984cf5180c0d2fc2b4848c684dbe04c",
+        "output_sha256": "ec264739ecc3af3cdb25b07d22faec3c204b39ce2c6a4072db836edee76bfb81",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "“When I was 13 years old, no good at football and relieved to be somewhere where the ink smells?” is a fragment with a question mark."
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "The caretaker recommends hearing the sounds of “words,” which becomes the sounds of “letters.” Wanting to hide the proof becomes deciding to put it in the bag."
+        }
+      },
+      {
+        "id": "test-09",
+        "split": "test",
+        "original_sha256": "57c3a75f0f95e30df64f52020d0b2e74597d2cea9ff5c7f487fe624a02ebe372",
+        "output_sha256": "0ca346faf9ede45f1f10f330015be6f2dc5085d4975e1126f7254cb7926aad0b",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "“It can be said almost so much” and “where I should hit the thumb” are unnatural and obscure the intended readings."
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "Finding the receipt “months later” becomes spotting “the suit one month later in an older suit,” changing both the object and the timing."
+        }
+      },
+      {
+        "id": "test-10",
+        "split": "test",
+        "original_sha256": "d2a5cb7fe054d39c80817fe5217afa7247aee10c12f53f2488d849e30109de7c",
+        "output_sha256": "b0444f437128e24d041bcfafd184678a1f4440255f33a83be1bd7e90137d4685",
+        "fluency": {
+          "verdict": "fail",
+          "evidence": "“The line could be kept on earth to someone” and “tell the news about his goal of traveling” are unnatural and obscure the telegraph operations."
+        },
+        "meaning_preservation": {
+          "verdict": "fail",
+          "evidence": "The original says a message could travel ahead to confirm the employee’s journey; the rewrite says the employee himself could “arrange to travel ahead.”"
+        }
+      }
+    ]
+  },
+  "operational_verification": {
+    "health": {
+      "status": "ready",
+      "error": null,
+      "hostname": "Lucy",
+      "device": "cpu",
+      "gpu_name": null,
+      "torch_version": "2.14.0+rocm10.2.0",
+      "hip_version": "7.17.26434",
+      "preset": "human_first",
+      "busy": false
+    },
+    "listener": "0.0.0.0:8000",
+    "pytest_result": "27 passed, 0 failures, 0 skips",
+    "pytest_cases": [
+      "tests/test_paraphraser.py::test_locks_protect_entities_negations_and_epistemics",
+      "tests/test_paraphraser.py::test_locks_protect_discourse_connectors",
+      "tests/test_paraphraser.py::test_topic_nouns_locked_when_repeated",
+      "tests/test_paraphraser.py::test_audit_hard_locks_detects_all_violation_types",
+      "tests/test_paraphraser.py::test_audit_distinguishes_apostrophes_from_single_quotes['-']",
+      "tests/test_paraphraser.py::test_audit_distinguishes_apostrophes_from_single_quotes[\\u2018-\\u2019]",
+      "tests/test_paraphraser.py::test_paraphrase_rolls_back_edits_inside_a_cross_sentence_quote",
+      "tests/test_paraphraser.py::test_rule_syntax_proposals_discourse_phrase_and_clause_reorder",
+      "tests/test_paraphraser.py::test_paraphrase_keeps_paragraph_separators_outside_rewrites[  First sentence.\\n\\nSecond sentence.\\t\\n-2]",
+      "tests/test_paraphraser.py::test_paraphrase_keeps_paragraph_separators_outside_rewrites[first fragment\\r\\n \\r\\nsecond fragment-2]",
+      "tests/test_paraphraser.py::test_paraphrase_keeps_paragraph_separators_outside_rewrites[\\t\\n \\n-0]",
+      "tests/test_paraphraser.py::test_end_to_end_paraphrase_preserves_meaning_and_ppl_band",
+      "tests/test_paraphraser.py::test_semantic_lock_rejects_loose_swaps_and_pos_mismatches",
+      "tests/test_paraphraser.py::test_ppl_and_ripple_scorer",
+      "tests/test_paraphraser.py::test_epistemic_sentence_not_corrupted",
+      "tests/test_paraphraser.py::test_kirchenbauer_watermark_generate_and_detect",
+      "tests/test_paraphraser.py::test_synthid_text_watermark_generate_and_detect",
+      "tests/test_paraphraser.py::test_cli_json_and_diagnose_modes",
+      "tests/test_paraphraser.py::test_ai_tell_removal_and_true_lock_preservation",
+      "tests/test_server.py::test_index_and_cors",
+      "tests/test_server.py::test_health_during_startup",
+      "tests/test_server.py::test_validation_does_not_call_model",
+      "tests/test_server.py::test_paraphrase_returns_stats_and_isolates_overrides",
+      "tests/test_server.py::test_startup_error",
+      "tests/test_server.py::test_inference_error_restores_configuration",
+      "tests/test_server.py::test_concurrent_requests_use_one_worker",
+      "tests/test_server.py::test_cli_applies_environment_and_explicit_flags"
+    ],
+    "gpu_successful_runs": 0,
+    "gpu_note": "No warm GPU timing or stability verdict. Explicit GPU initialization failed. Opening /dev/kfd and /dev/dri/renderD128 returned EACCES; their seat ACLs granted access to gdm-greeter. No system configuration or PyTorch changes were made."
+  }
+}

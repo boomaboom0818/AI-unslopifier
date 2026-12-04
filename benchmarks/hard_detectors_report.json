@@ -1,0 +1,3013 @@
+{
+  "version": 1,
+  "split": "all",
+  "device": "cpu",
+  "batch_size": 1,
+  "precision": "float32",
+  "inputs": {
+    "corpus": {
+      "file": "benchmarks/hard_eval_corpus.json",
+      "sha256": "c919f1af74604f565d5dcd4ffe7a66ae324482db1966efd12b1e2732b86e0fd9"
+    },
+    "calibration": {
+      "file": "/tmp/lowstakes-hard/calibration.json",
+      "sha256": "bf22ebf02ee2d097a4fc34051b36832ca818b76046d4fe6a7d187e531acd4470"
+    },
+    "baseline": {
+      "file": "benchmarks/hard_detectors_baseline.json",
+      "sha256": "6c057afef4d7f2206c93bda03cbb3ce9d32f9456ba6fd07e1cb280108164dc0d"
+    },
+    "quality": {
+      "file": "benchmarks/provenance/hard_ui_quality.json",
+      "sha256": "6873fed96972da140ba53c5a118f8e30f27f0f6c3b67655697dd9cd11570e055"
+    }
+  },
+  "requested_detectors": [
+    "desklib",
+    "radar",
+    "roberta-large",
+    "fast-detectgpt"
+  ],
+  "complete": true,
+  "counts": {
+    "raw": 20,
+    "human": 15,
+    "calibration": 200,
+    "baseline": 20
+  },
+  "documents": {
+    "raw": [
+      {
+        "id": "dev-01",
+        "genre": "fiction",
+        "split": "dev",
+        "style": {
+          "word_count": 274,
+          "sentence_count": 22,
+          "words_per_sentence": 12.454545454545455,
+          "sent_len_std": 6.2430126230506895,
+          "ttr": 0.5802919708029197,
+          "surp_std": 2.7634339332580566
+        }
+      },
+      {
+        "id": "dev-02",
+        "genre": "travel",
+        "split": "dev",
+        "style": {
+          "word_count": 301,
+          "sentence_count": 16,
+          "words_per_sentence": 18.8125,
+          "sent_len_std": 7.046441921281974,
+          "ttr": 0.5581395348837209,
+          "surp_std": 2.708193302154541
+        }
+      },
+      {
+        "id": "dev-03",
+        "genre": "memoir",
+        "split": "dev",
+        "style": {
+          "word_count": 294,
+          "sentence_count": 19,
+          "words_per_sentence": 15.473684210526315,
+          "sent_len_std": 8.744131391682872,
+          "ttr": 0.5816326530612245,
+          "surp_std": 2.840897798538208
+        }
+      },
+      {
+        "id": "dev-04",
+        "genre": "essay",
+        "split": "dev",
+        "style": {
+          "word_count": 275,
+          "sentence_count": 17,
+          "words_per_sentence": 16.176470588235293,
+          "sent_len_std": 8.368254397477388,
+          "ttr": 0.5709090909090909,
+          "surp_std": 2.4914939403533936
+        }
+      },
+      {
+        "id": "dev-05",
+        "genre": "history",
+        "split": "dev",
+        "style": {
+          "word_count": 264,
+          "sentence_count": 13,
+          "words_per_sentence": 20.307692307692307,
+          "sent_len_std": 9.538461538461538,
+          "ttr": 0.5946969696969697,
+          "surp_std": 2.880904197692871
+        }
+      },
+      {
+        "id": "dev-06",
+        "genre": "fiction",
+        "split": "dev",
+        "style": {
+          "word_count": 278,
+          "sentence_count": 19,
+          "words_per_sentence": 14.631578947368421,
+          "sent_len_std": 6.33462104807499,
+          "ttr": 0.5755395683453237,
+          "surp_std": 2.7276501655578613
+        }
+      },
+      {
+        "id": "dev-07",
+        "genre": "travel",
+        "split": "dev",
+        "style": {
+          "word_count": 284,
+          "sentence_count": 18,
+          "words_per_sentence": 15.777777777777779,
+          "sent_len_std": 7.3903507325848405,
+          "ttr": 0.5316901408450704,
+          "surp_std": 2.676368236541748
+        }
+      },
+      {
+        "id": "dev-08",
+        "genre": "memoir",
+        "split": "dev",
+        "style": {
+          "word_count": 284,
+          "sentence_count": 17,
+          "words_per_sentence": 16.705882352941178,
+          "sent_len_std": 7.48146498615748,
+          "ttr": 0.5950704225352113,
+          "surp_std": 2.6218981742858887
+        }
+      },
+      {
+        "id": "dev-09",
+        "genre": "essay",
+        "split": "dev",
+        "style": {
+          "word_count": 276,
+          "sentence_count": 14,
+          "words_per_sentence": 19.714285714285715,
+          "sent_len_std": 9.467452300446224,
+          "ttr": 0.5652173913043478,
+          "surp_std": 2.575155735015869
+        }
+      },
+      {
+        "id": "dev-10",
+        "genre": "history",
+        "split": "dev",
+        "style": {
+          "word_count": 283,
+          "sentence_count": 15,
+          "words_per_sentence": 18.866666666666667,
+          "sent_len_std": 7.62335592475883,
+          "ttr": 0.5547703180212014,
+          "surp_std": 2.762359619140625
+        }
+      },
+      {
+        "id": "test-01",
+        "genre": "fiction",
+        "split": "test",
+        "style": {
+          "word_count": 282,
+          "sentence_count": 21,
+          "words_per_sentence": 13.428571428571429,
+          "sent_len_std": 7.371576225911373,
+          "ttr": 0.5921985815602837,
+          "surp_std": 2.8572051525115967
+        }
+      },
+      {
+        "id": "test-02",
+        "genre": "travel",
+        "split": "test",
+        "style": {
+          "word_count": 290,
+          "sentence_count": 17,
+          "words_per_sentence": 17.058823529411764,
+          "sent_len_std": 8.794855369411035,
+          "ttr": 0.5413793103448276,
+          "surp_std": 2.8135526180267334
+        }
+      },
+      {
+        "id": "test-03",
+        "genre": "memoir",
+        "split": "test",
+        "style": {
+          "word_count": 309,
+          "sentence_count": 16,
+          "words_per_sentence": 19.3125,
+          "sent_len_std": 6.714897151111103,
+          "ttr": 0.5436893203883495,
+          "surp_std": 2.4545087814331055
+        }
+      },
+      {
+        "id": "test-04",
+        "genre": "essay",
+        "split": "test",
+        "style": {
+          "word_count": 286,
+          "sentence_count": 15,
+          "words_per_sentence": 19.066666666666666,
+          "sent_len_std": 9.19758422389029,
+          "ttr": 0.5769230769230769,
+          "surp_std": 2.705427408218384
+        }
+      },
+      {
+        "id": "test-05",
+        "genre": "history",
+        "split": "test",
+        "style": {
+          "word_count": 296,
+          "sentence_count": 14,
+          "words_per_sentence": 21.142857142857142,
+          "sent_len_std": 5.950475885616723,
+          "ttr": 0.5608108108108109,
+          "surp_std": 2.858860969543457
+        }
+      },
+      {
+        "id": "test-06",
+        "genre": "fiction",
+        "split": "test",
+        "style": {
+          "word_count": 293,
+          "sentence_count": 19,
+          "words_per_sentence": 15.421052631578947,
+          "sent_len_std": 8.113119910456177,
+          "ttr": 0.5733788395904437,
+          "surp_std": 2.7095298767089844
+        }
+      },
+      {
+        "id": "test-07",
+        "genre": "travel",
+        "split": "test",
+        "style": {
+          "word_count": 281,
+          "sentence_count": 17,
+          "words_per_sentence": 16.529411764705884,
+          "sent_len_std": 7.228356310261475,
+          "ttr": 0.5836298932384342,
+          "surp_std": 2.769855260848999
+        }
+      },
+      {
+        "id": "test-08",
+        "genre": "memoir",
+        "split": "test",
+        "style": {
+          "word_count": 293,
+          "sentence_count": 14,
+          "words_per_sentence": 20.928571428571427,
+          "sent_len_std": 5.417752376800413,
+          "ttr": 0.5426621160409556,
+          "surp_std": 2.72556734085083
+        }
+      },
+      {
+        "id": "test-09",
+        "genre": "essay",
+        "split": "test",
+        "style": {
+          "word_count": 283,
+          "sentence_count": 17,
+          "words_per_sentence": 16.647058823529413,
+          "sent_len_std": 8.963594187670797,
+          "ttr": 0.5936395759717314,
+          "surp_std": 2.7498273849487305
+        }
+      },
+      {
+        "id": "test-10",
+        "genre": "history",
+        "split": "test",
+        "style": {
+          "word_count": 285,
+          "sentence_count": 14,
+          "words_per_sentence": 20.357142857142858,
+          "sent_len_std": 6.965292967452911,
+          "ttr": 0.5684210526315789,
+          "surp_std": 2.6616547107696533
+        }
+      }
+    ],
+    "human": [
+      {
+        "id": "human-01",
+        "genre": "fiction",
+        "style": {
+          "word_count": 302,
+          "sentence_count": 16,
+          "words_per_sentence": 18.875,
+          "sent_len_std": 12.297738613257318,
+          "ttr": 0.6059602649006622,
+          "surp_std": 2.9249236583709717
+        }
+      },
+      {
+        "id": "human-02",
+        "genre": "fiction",
+        "style": {
+          "word_count": 303,
+          "sentence_count": 18,
+          "words_per_sentence": 16.833333333333332,
+          "sent_len_std": 14.434718948116418,
+          "ttr": 0.594059405940594,
+          "surp_std": 2.887925148010254
+        }
+      },
+      {
+        "id": "human-03",
+        "genre": "fiction",
+        "style": {
+          "word_count": 311,
+          "sentence_count": 16,
+          "words_per_sentence": 19.4375,
+          "sent_len_std": 9.055169448994315,
+          "ttr": 0.5916398713826366,
+          "surp_std": 2.81937313079834
+        }
+      },
+      {
+        "id": "human-04",
+        "genre": "travel",
+        "style": {
+          "word_count": 328,
+          "sentence_count": 18,
+          "words_per_sentence": 18.22222222222222,
+          "sent_len_std": 7.663445378009058,
+          "ttr": 0.5945121951219512,
+          "surp_std": 2.8690037727355957
+        }
+      },
+      {
+        "id": "human-05",
+        "genre": "travel",
+        "style": {
+          "word_count": 295,
+          "sentence_count": 12,
+          "words_per_sentence": 24.583333333333332,
+          "sent_len_std": 13.653194579373071,
+          "ttr": 0.5898305084745763,
+          "surp_std": 2.984863042831421
+        }
+      },
+      {
+        "id": "human-06",
+        "genre": "travel",
+        "style": {
+          "word_count": 346,
+          "sentence_count": 15,
+          "words_per_sentence": 23.066666666666666,
+          "sent_len_std": 6.697926710723418,
+          "ttr": 0.6040462427745664,
+          "surp_std": 2.9475879669189453
+        }
+      },
+      {
+        "id": "human-07",
+        "genre": "history",
+        "style": {
+          "word_count": 349,
+          "sentence_count": 10,
+          "words_per_sentence": 34.9,
+          "sent_len_std": 15.082771628583389,
+          "ttr": 0.5358166189111748,
+          "surp_std": 3.0435171127319336
+        }
+      },
+      {
+        "id": "human-08",
+        "genre": "history",
+        "style": {
+          "word_count": 259,
+          "sentence_count": 11,
+          "words_per_sentence": 23.545454545454547,
+          "sent_len_std": 7.94713940945976,
+          "ttr": 0.6177606177606177,
+          "surp_std": 3.117830276489258
+        }
+      },
+      {
+        "id": "human-09",
+        "genre": "history",
+        "style": {
+          "word_count": 290,
+          "sentence_count": 10,
+          "words_per_sentence": 29,
+          "sent_len_std": 14.219704638282751,
+          "ttr": 0.5620689655172414,
+          "surp_std": 2.9818060398101807
+        }
+      },
+      {
+        "id": "human-10",
+        "genre": "memoir",
+        "style": {
+          "word_count": 371,
+          "sentence_count": 18,
+          "words_per_sentence": 20.61111111111111,
+          "sent_len_std": 11.513947526991817,
+          "ttr": 0.522911051212938,
+          "surp_std": 2.9618282318115234
+        }
+      },
+      {
+        "id": "human-11",
+        "genre": "memoir",
+        "style": {
+          "word_count": 284,
+          "sentence_count": 17,
+          "words_per_sentence": 16.705882352941178,
+          "sent_len_std": 9.163641107065486,
+          "ttr": 0.5528169014084507,
+          "surp_std": 2.8371527194976807
+        }
+      },
+      {
+        "id": "human-12",
+        "genre": "memoir",
+        "style": {
+          "word_count": 376,
+          "sentence_count": 21,
+          "words_per_sentence": 17.904761904761905,
+          "sent_len_std": 10.605051635018375,
+          "ttr": 0.5106382978723404,
+          "surp_std": 2.764854669570923
+        }
+      },
+      {
+        "id": "human-13",
+        "genre": "essay",
+        "style": {
+          "word_count": 316,
+          "sentence_count": 13,
+          "words_per_sentence": 24.307692307692307,
+          "sent_len_std": 14.984015151459625,
+          "ttr": 0.5,
+          "surp_std": 3.0193748474121094
+        }
+      },
+      {
+        "id": "human-14",
+        "genre": "essay",
+        "style": {
+          "word_count": 304,
+          "sentence_count": 20,
+          "words_per_sentence": 15.2,
+          "sent_len_std": 6.297618597533515,
+          "ttr": 0.5756578947368421,
+          "surp_std": 3.08115816116333
+        }
+      },
+      {
+        "id": "human-15",
+        "genre": "essay",
+        "style": {
+          "word_count": 308,
+          "sentence_count": 16,
+          "words_per_sentence": 19.25,
+          "sent_len_std": 16.905990062696713,
+          "ttr": 0.512987012987013,
+          "surp_std": 3.148404598236084
+        }
+      }
+    ],
+    "baseline": [
+      {
+        "id": "dev-01",
+        "genre": "fiction",
+        "split": "dev",
+        "style": {
+          "word_count": 275,
+          "sentence_count": 22,
+          "words_per_sentence": 12.5,
+          "sent_len_std": 6.301154295408537,
+          "ttr": 0.5927272727272728,
+          "surp_std": 2.920161485671997
+        }
+      },
+      {
+        "id": "dev-02",
+        "genre": "travel",
+        "split": "dev",
+        "style": {
+          "word_count": 299,
+          "sentence_count": 15,
+          "words_per_sentence": 19.933333333333334,
+          "sent_len_std": 8.233805654468386,
+          "ttr": 0.5518394648829431,
+          "surp_std": 2.7502124309539795
+        }
+      },
+      {
+        "id": "dev-03",
+        "genre": "memoir",
+        "split": "dev",
+        "style": {
+          "word_count": 291,
+          "sentence_count": 18,
+          "words_per_sentence": 16.166666666666668,
+          "sent_len_std": 9.001543077593851,
+          "ttr": 0.584192439862543,
+          "surp_std": 2.8818790912628174
+        }
+      },
+      {
+        "id": "dev-04",
+        "genre": "essay",
+        "split": "dev",
+        "style": {
+          "word_count": 270,
+          "sentence_count": 16,
+          "words_per_sentence": 16.875,
+          "sent_len_std": 8.644904568588366,
+          "ttr": 0.6037037037037037,
+          "surp_std": 2.6216824054718018
+        }
+      },
+      {
+        "id": "dev-05",
+        "genre": "history",
+        "split": "dev",
+        "style": {
+          "word_count": 268,
+          "sentence_count": 12,
+          "words_per_sentence": 22.333333333333332,
+          "sent_len_std": 10.094002619817815,
+          "ttr": 0.585820895522388,
+          "surp_std": 2.8832085132598877
+        }
+      },
+      {
+        "id": "dev-06",
+        "genre": "fiction",
+        "split": "dev",
+        "style": {
+          "word_count": 288,
+          "sentence_count": 18,
+          "words_per_sentence": 16,
+          "sent_len_std": 7.32575365861197,
+          "ttr": 0.5451388888888888,
+          "surp_std": 2.877772569656372
+        }
+      },
+      {
+        "id": "dev-07",
+        "genre": "travel",
+        "split": "dev",
+        "style": {
+          "word_count": 282,
+          "sentence_count": 18,
+          "words_per_sentence": 15.666666666666666,
+          "sent_len_std": 7.356025496904637,
+          "ttr": 0.5319148936170213,
+          "surp_std": 2.6626853942871094
+        }
+      },
+      {
+        "id": "dev-08",
+        "genre": "memoir",
+        "split": "dev",
+        "style": {
+          "word_count": 284,
+          "sentence_count": 15,
+          "words_per_sentence": 18.933333333333334,
+          "sent_len_std": 8.233805654468386,
+          "ttr": 0.5845070422535211,
+          "surp_std": 2.6820552349090576
+        }
+      },
+      {
+        "id": "dev-09",
+        "genre": "essay",
+        "split": "dev",
+        "style": {
+          "word_count": 269,
+          "sentence_count": 13,
+          "words_per_sentence": 20.692307692307693,
+          "sent_len_std": 13.181482439010448,
+          "ttr": 0.5762081784386617,
+          "surp_std": 2.793452024459839
+        }
+      },
+      {
+        "id": "dev-10",
+        "genre": "history",
+        "split": "dev",
+        "style": {
+          "word_count": 282,
+          "sentence_count": 13,
+          "words_per_sentence": 21.692307692307693,
+          "sent_len_std": 7.558842151715845,
+          "ttr": 0.5425531914893617,
+          "surp_std": 2.8371741771698
+        }
+      },
+      {
+        "id": "test-01",
+        "genre": "fiction",
+        "split": "test",
+        "style": {
+          "word_count": 278,
+          "sentence_count": 18,
+          "words_per_sentence": 15.444444444444445,
+          "sent_len_std": 7.896709738325072,
+          "ttr": 0.5899280575539568,
+          "surp_std": 2.869333267211914
+        }
+      },
+      {
+        "id": "test-02",
+        "genre": "travel",
+        "split": "test",
+        "style": {
+          "word_count": 296,
+          "sentence_count": 14,
+          "words_per_sentence": 21.142857142857142,
+          "sent_len_std": 9.605483128008137,
+          "ttr": 0.5506756756756757,
+          "surp_std": 2.801682472229004
+        }
+      },
+      {
+        "id": "test-03",
+        "genre": "memoir",
+        "split": "test",
+        "style": {
+          "word_count": 306,
+          "sentence_count": 14,
+          "words_per_sentence": 21.857142857142858,
+          "sent_len_std": 9.90567761334841,
+          "ttr": 0.5490196078431373,
+          "surp_std": 2.5179383754730225
+        }
+      },
+      {
+        "id": "test-04",
+        "genre": "essay",
+        "split": "test",
+        "style": {
+          "word_count": 279,
+          "sentence_count": 14,
+          "words_per_sentence": 19.928571428571427,
+          "sent_len_std": 8.7542992353495,
+          "ttr": 0.5734767025089605,
+          "surp_std": 2.745048761367798
+        }
+      },
+      {
+        "id": "test-05",
+        "genre": "history",
+        "split": "test",
+        "style": {
+          "word_count": 294,
+          "sentence_count": 12,
+          "words_per_sentence": 24.5,
+          "sent_len_std": 9.776672917374977,
+          "ttr": 0.564625850340136,
+          "surp_std": 2.98722505569458
+        }
+      },
+      {
+        "id": "test-06",
+        "genre": "fiction",
+        "split": "test",
+        "style": {
+          "word_count": 291,
+          "sentence_count": 18,
+          "words_per_sentence": 16.166666666666668,
+          "sent_len_std": 10.631452289211374,
+          "ttr": 0.5670103092783505,
+          "surp_std": 2.813263416290283
+        }
+      },
+      {
+        "id": "test-07",
+        "genre": "travel",
+        "split": "test",
+        "style": {
+          "word_count": 287,
+          "sentence_count": 15,
+          "words_per_sentence": 19.133333333333333,
+          "sent_len_std": 8.531249745624741,
+          "ttr": 0.5818815331010453,
+          "surp_std": 2.873887300491333
+        }
+      },
+      {
+        "id": "test-08",
+        "genre": "memoir",
+        "split": "test",
+        "style": {
+          "word_count": 300,
+          "sentence_count": 12,
+          "words_per_sentence": 25,
+          "sent_len_std": 8.897565210026093,
+          "ttr": 0.55,
+          "surp_std": 2.826754331588745
+        }
+      },
+      {
+        "id": "test-09",
+        "genre": "essay",
+        "split": "test",
+        "style": {
+          "word_count": 289,
+          "sentence_count": 17,
+          "words_per_sentence": 17,
+          "sent_len_std": 11.018700681381738,
+          "ttr": 0.6020761245674741,
+          "surp_std": 2.8337550163269043
+        }
+      },
+      {
+        "id": "test-10",
+        "genre": "history",
+        "split": "test",
+        "style": {
+          "word_count": 283,
+          "sentence_count": 13,
+          "words_per_sentence": 21.76923076923077,
+          "sent_len_std": 6.840533561666372,
+          "ttr": 0.5547703180212014,
+          "surp_std": 2.702808141708374
+        }
+      }
+    ]
+  },
+  "detectors": {
+    "desklib": {
+      "model": {
+        "model": "desklib/ai-text-detector-v1.01",
+        "revision": "5fdea974cd4287c61674951ec78803aa274e2fb7",
+        "max_tokens": 768,
+        "score": "AI logit"
+      },
+      "metrics": {
+        "decision_rule": "score >= threshold",
+        "threshold": 0.0,
+        "human_fpr": {
+          "n": 15,
+          "flagged": 0,
+          "rate": 0.0
+        },
+        "probability_threshold": 0.5,
+        "raw": {
+          "auroc_against_human": 0.6433333333333333,
+          "tpr": {
+            "n": 20,
+            "flagged": 0,
+            "rate": 0.0
+          },
+          "mean_ai_probability": 0.020371247758625265
+        },
+        "baseline": {
+          "auroc_against_human": 0.7833333333333333,
+          "tpr": {
+            "n": 20,
+            "flagged": 0,
+            "rate": 0.0
+          },
+          "mean_ai_probability": 0.0777215151265427
+        },
+        "human": {
+          "mean_ai_probability": 0.019446962878708823
+        }
+      },
+      "scores": {
+        "raw": {
+          "dev-01": -3.3208987712860107,
+          "dev-02": -4.610754489898682,
+          "dev-03": -5.0537943840026855,
+          "dev-04": -2.125454902648926,
+          "dev-05": -3.4182212352752686,
+          "dev-06": -4.356326580047607,
+          "dev-07": -3.799872398376465,
+          "dev-08": -4.579761981964111,
+          "dev-09": -5.230658054351807,
+          "dev-10": -3.869058847427368,
+          "test-01": -2.7423205375671387,
+          "test-02": -5.706343173980713,
+          "test-03": -4.3947367668151855,
+          "test-04": -5.254699230194092,
+          "test-05": -3.6223251819610596,
+          "test-06": -4.701681613922119,
+          "test-07": -5.628678798675537,
+          "test-08": -4.7258405685424805,
+          "test-09": -5.337393760681152,
+          "test-10": -4.245628833770752
+        },
+        "human": {
+          "human-01": -3.531069755554199,
+          "human-02": -2.1751434803009033,
+          "human-03": -2.3799166679382324,
+          "human-04": -4.686420440673828,
+          "human-05": -5.8428215980529785,
+          "human-06": -3.638617992401123,
+          "human-07": -5.618499279022217,
+          "human-08": -5.041331768035889,
+          "human-09": -6.567253589630127,
+          "human-10": -5.5730109214782715,
+          "human-11": -4.295407772064209,
+          "human-12": -4.664889335632324,
+          "human-13": -7.63758659362793,
+          "human-14": -8.609884262084961,
+          "human-15": -8.396658897399902
+        },
+        "baseline": {
+          "dev-01": -4.478026866912842,
+          "dev-02": -2.746807813644409,
+          "dev-03": -3.975813865661621,
+          "dev-04": -0.5292894244194031,
+          "dev-05": -0.9380690455436707,
+          "dev-06": -3.8877828121185303,
+          "dev-07": -4.282443046569824,
+          "dev-08": -3.890997886657715,
+          "dev-09": -3.8546202182769775,
+          "dev-10": -1.0583878755569458,
+          "test-01": -1.544945478439331,
+          "test-02": -3.793605327606201,
+          "test-03": -2.669832944869995,
+          "test-04": -3.594802141189575,
+          "test-05": -2.4420230388641357,
+          "test-06": -4.133909702301025,
+          "test-07": -6.3410162925720215,
+          "test-08": -5.196353912353516,
+          "test-09": -3.2581050395965576,
+          "test-10": -2.9229989051818848
+        }
+      },
+      "metrics_by_split": {
+        "dev": {
+          "decision_rule": "score >= threshold",
+          "threshold": 0.0,
+          "human_fpr": {
+            "n": 15,
+            "flagged": 0,
+            "rate": 0.0
+          },
+          "probability_threshold": 0.5,
+          "raw": {
+            "auroc_against_human": 0.7133333333333334,
+            "tpr": {
+              "n": 10,
+              "flagged": 0,
+              "rate": 0.0
+            },
+            "mean_ai_probability": 0.025990294913335384
+          },
+          "baseline": {
+            "auroc_against_human": 0.82,
+            "tpr": {
+              "n": 10,
+              "flagged": 0,
+              "rate": 0.0
+            },
+            "mean_ai_probability": 0.10739632385070809
+          },
+          "human": {
+            "mean_ai_probability": 0.019446962878708823
+          }
+        },
+        "test": {
+          "decision_rule": "score >= threshold",
+          "threshold": 0.0,
+          "human_fpr": {
+            "n": 15,
+            "flagged": 0,
+            "rate": 0.0
+          },
+          "probability_threshold": 0.5,
+          "raw": {
+            "auroc_against_human": 0.5733333333333334,
+            "tpr": {
+              "n": 10,
+              "flagged": 0,
+              "rate": 0.0
+            },
+            "mean_ai_probability": 0.01475220060391515
+          },
+          "baseline": {
+            "auroc_against_human": 0.7466666666666667,
+            "tpr": {
+              "n": 10,
+              "flagged": 0,
+              "rate": 0.0
+            },
+            "mean_ai_probability": 0.048046706402377314
+          },
+          "human": {
+            "mean_ai_probability": 0.019446962878708823
+          }
+        }
+      }
+    },
+    "radar": {
+      "model": {
+        "model": "TrustSafeAI/RADAR-Vicuna-7B",
+        "revision": "4ff1f23a69a36aa1df47b0933be6279f1b896c9b",
+        "max_tokens": 512,
+        "score": "AI minus human logit"
+      },
+      "metrics": {
+        "decision_rule": "score >= threshold",
+        "threshold": 0.0,
+        "human_fpr": {
+          "n": 15,
+          "flagged": 0,
+          "rate": 0.0
+        },
+        "probability_threshold": 0.5,
+        "raw": {
+          "auroc_against_human": 0.36,
+          "tpr": {
+            "n": 20,
+            "flagged": 0,
+            "rate": 0.0
+          },
+          "mean_ai_probability": 0.013287456275465195
+        },
+        "baseline": {
+          "auroc_against_human": 0.5766666666666667,
+          "tpr": {
+            "n": 20,
+            "flagged": 0,
+            "rate": 0.0
+          },
+          "mean_ai_probability": 0.02418294858350814
+        },
+        "human": {
+          "mean_ai_probability": 0.012223954881046207
+        }
+      },
+      "scores": {
+        "raw": {
+          "dev-01": -4.068984031677246,
+          "dev-02": -4.567661285400391,
+          "dev-03": -5.313978672027588,
+          "dev-04": -4.5929718017578125,
+          "dev-05": -5.184490203857422,
+          "dev-06": -1.9900323152542114,
+          "dev-07": -5.430629730224609,
+          "dev-08": -5.660923957824707,
+          "dev-09": -4.34411096572876,
+          "dev-10": -5.541010856628418,
+          "test-01": -4.013872146606445,
+          "test-02": -5.3121747970581055,
+          "test-03": -5.674442291259766,
+          "test-04": -4.552818298339844,
+          "test-05": -5.522944450378418,
+          "test-06": -4.414899826049805,
+          "test-07": -4.952588081359863,
+          "test-08": -5.194638252258301,
+          "test-09": -5.285058975219727,
+          "test-10": -5.689665794372559
+        },
+        "human": {
+          "human-01": -3.2814478874206543,
+          "human-02": -3.5723934173583984,
+          "human-03": -4.8565239906311035,
+          "human-04": -5.209057807922363,
+          "human-05": -5.050337314605713,
+          "human-06": -5.088134288787842,
+          "human-07": -4.90092658996582,
+          "human-08": -3.762380599975586,
+          "human-09": -5.2350311279296875,
+          "human-10": -4.228723049163818,
+          "human-11": -5.470505714416504,
+          "human-12": -5.52766752243042,
+          "human-13": -4.4049177169799805,
+          "human-14": -4.797355651855469,
+          "human-15": -4.117652416229248
+        },
+        "baseline": {
+          "dev-01": -2.798797607421875,
+          "dev-02": -4.328249454498291,
+          "dev-03": -4.47735071182251,
+          "dev-04": -4.970170021057129,
+          "dev-05": -4.688131332397461,
+          "dev-06": -1.262926697731018,
+          "dev-07": -5.126951217651367,
+          "dev-08": -5.459755897521973,
+          "dev-09": -4.3657636642456055,
+          "dev-10": -4.491321086883545,
+          "test-01": -4.524184226989746,
+          "test-02": -5.075572967529297,
+          "test-03": -5.0808916091918945,
+          "test-04": -4.005692958831787,
+          "test-05": -3.9821677207946777,
+          "test-06": -3.292414665222168,
+          "test-07": -4.618559837341309,
+          "test-08": -4.9998393058776855,
+          "test-09": -4.1191606521606445,
+          "test-10": -5.4755377769470215
+        }
+      },
+      "metrics_by_split": {
+        "dev": {
+          "decision_rule": "score >= threshold",
+          "threshold": 0.0,
+          "human_fpr": {
+            "n": 15,
+            "flagged": 0,
+            "rate": 0.0
+          },
+          "probability_threshold": 0.5,
+          "raw": {
+            "auroc_against_human": 0.42,
+            "tpr": {
+              "n": 10,
+              "flagged": 0,
+              "rate": 0.0
+            },
+            "mean_ai_probability": 0.01923798086508179
+          },
+          "baseline": {
+            "auroc_against_human": 0.5933333333333334,
+            "tpr": {
+              "n": 10,
+              "flagged": 0,
+              "rate": 0.0
+            },
+            "mean_ai_probability": 0.035189179849917145
+          },
+          "human": {
+            "mean_ai_probability": 0.012223954881046207
+          }
+        },
+        "test": {
+          "decision_rule": "score >= threshold",
+          "threshold": 0.0,
+          "human_fpr": {
+            "n": 15,
+            "flagged": 0,
+            "rate": 0.0
+          },
+          "probability_threshold": 0.5,
+          "raw": {
+            "auroc_against_human": 0.3,
+            "tpr": {
+              "n": 10,
+              "flagged": 0,
+              "rate": 0.0
+            },
+            "mean_ai_probability": 0.007336931685848602
+          },
+          "baseline": {
+            "auroc_against_human": 0.56,
+            "tpr": {
+              "n": 10,
+              "flagged": 0,
+              "rate": 0.0
+            },
+            "mean_ai_probability": 0.013176717317099134
+          },
+          "human": {
+            "mean_ai_probability": 0.012223954881046207
+          }
+        }
+      }
+    },
+    "roberta-large": {
+      "model": {
+        "model": "openai-community/roberta-large-openai-detector",
+        "revision": "38f3e0ccf205e9c4e0b38ae9d75ec948141bf832",
+        "max_tokens": 512,
+        "score": "Fake minus real logit"
+      },
+      "metrics": {
+        "decision_rule": "score >= threshold",
+        "threshold": 0.0,
+        "human_fpr": {
+          "n": 15,
+          "flagged": 0,
+          "rate": 0.0
+        },
+        "probability_threshold": 0.5,
+        "raw": {
+          "auroc_against_human": 0.48,
+          "tpr": {
+            "n": 20,
+            "flagged": 1,
+            "rate": 0.05
+          },
+          "mean_ai_probability": 0.07246220086423685
+        },
+        "baseline": {
+          "auroc_against_human": 0.9533333333333334,
+          "tpr": {
+            "n": 20,
+            "flagged": 13,
+            "rate": 0.65
+          },
+          "mean_ai_probability": 0.5848437943141133
+        },
+        "human": {
+          "mean_ai_probability": 0.03432650534455771
+        }
+      },
+      "scores": {
+        "raw": {
+          "dev-01": -0.17121493816375732,
+          "dev-02": -5.262019157409668,
+          "dev-03": -4.057239532470703,
+          "dev-04": -2.2640652656555176,
+          "dev-05": -7.373392581939697,
+          "dev-06": -6.473855018615723,
+          "dev-07": -7.056901931762695,
+          "dev-08": -7.502556800842285,
+          "dev-09": -6.127741813659668,
+          "dev-10": -5.009937763214111,
+          "test-01": -5.365833759307861,
+          "test-02": -5.944509983062744,
+          "test-03": -6.921302318572998,
+          "test-04": -3.273489475250244,
+          "test-05": 1.3232609033584595,
+          "test-06": -6.32717227935791,
+          "test-07": -5.576825141906738,
+          "test-08": -5.678936004638672,
+          "test-09": -7.506726264953613,
+          "test-10": -3.929201602935791
+        },
+        "human": {
+          "human-01": -6.790212631225586,
+          "human-02": -6.731391906738281,
+          "human-03": -7.673763275146484,
+          "human-04": -4.474567413330078,
+          "human-05": -6.47509765625,
+          "human-06": -2.0457706451416016,
+          "human-07": -1.2155402898788452,
+          "human-08": -2.89443302154541,
+          "human-09": -5.150501251220703,
+          "human-10": -6.149055480957031,
+          "human-11": -6.65995979309082,
+          "human-12": -7.295127868652344,
+          "human-13": -3.9648804664611816,
+          "human-14": -2.6748995780944824,
+          "human-15": -4.5229597091674805
+        },
+        "baseline": {
+          "dev-01": 3.722991466522217,
+          "dev-02": 0.9895920753479004,
+          "dev-03": 3.5996131896972656,
+          "dev-04": 0.4465392827987671,
+          "dev-05": -1.4800021648406982,
+          "dev-06": 3.9169936180114746,
+          "dev-07": -3.8830246925354004,
+          "dev-08": -4.596316337585449,
+          "dev-09": -0.6508467793464661,
+          "dev-10": 2.9714059829711914,
+          "test-01": -1.3830032348632812,
+          "test-02": -0.5514119267463684,
+          "test-03": -1.5928759574890137,
+          "test-04": 2.3396410942077637,
+          "test-05": 7.08936882019043,
+          "test-06": 0.18011552095413208,
+          "test-07": 0.256748765707016,
+          "test-08": 0.06536415219306946,
+          "test-09": 0.6684896349906921,
+          "test-10": 4.222410202026367
+        }
+      },
+      "metrics_by_split": {
+        "dev": {
+          "decision_rule": "score >= threshold",
+          "threshold": 0.0,
+          "human_fpr": {
+            "n": 15,
+            "flagged": 0,
+            "rate": 0.0
+          },
+          "probability_threshold": 0.5,
+          "raw": {
+            "auroc_against_human": 0.4666666666666667,
+            "tpr": {
+              "n": 10,
+              "flagged": 0,
+              "rate": 0.0
+            },
+            "mean_ai_probability": 0.05859884839431136
+          },
+          "baseline": {
+            "auroc_against_human": 0.92,
+            "tpr": {
+              "n": 10,
+              "flagged": 6,
+              "rate": 0.6
+            },
+            "mean_ai_probability": 0.5778764964535513
+          },
+          "human": {
+            "mean_ai_probability": 0.03432650534455771
+          }
+        },
+        "test": {
+          "decision_rule": "score >= threshold",
+          "threshold": 0.0,
+          "human_fpr": {
+            "n": 15,
+            "flagged": 0,
+            "rate": 0.0
+          },
+          "probability_threshold": 0.5,
+          "raw": {
+            "auroc_against_human": 0.49333333333333335,
+            "tpr": {
+              "n": 10,
+              "flagged": 1,
+              "rate": 0.1
+            },
+            "mean_ai_probability": 0.08632555333416234
+          },
+          "baseline": {
+            "auroc_against_human": 0.9866666666666667,
+            "tpr": {
+              "n": 10,
+              "flagged": 7,
+              "rate": 0.7
+            },
+            "mean_ai_probability": 0.5918110921746752
+          },
+          "human": {
+            "mean_ai_probability": 0.03432650534455771
+          }
+        }
+      }
+    },
+    "fast-detectgpt": {
+      "model": {
+        "model": "gpt2",
+        "revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+        "max_tokens": 1024,
+        "score": "Fast-DetectGPT analytic discrepancy with shared GPT-2 surrogate"
+      },
+      "metrics": {
+        "decision_rule": "score > threshold",
+        "threshold": 4.135066509246826,
+        "human_fpr": {
+          "n": 15,
+          "flagged": 0,
+          "rate": 0.0
+        },
+        "target_calibration_fpr": 0.01,
+        "calibration_fpr": {
+          "n": 200,
+          "flagged": 2,
+          "rate": 0.01
+        },
+        "raw": {
+          "auroc_against_human": 0.3333333333333333,
+          "tpr": {
+            "n": 20,
+            "flagged": 0,
+            "rate": 0.0
+          }
+        },
+        "baseline": {
+          "auroc_against_human": 0.23333333333333334,
+          "tpr": {
+            "n": 20,
+            "flagged": 0,
+            "rate": 0.0
+          }
+        }
+      },
+      "scores": {
+        "raw": {
+          "dev-01": 0.37154054641723633,
+          "dev-02": 1.6384226083755493,
+          "dev-03": 0.33901000022888184,
+          "dev-04": 2.152754306793213,
+          "dev-05": 0.28552860021591187,
+          "dev-06": 1.2246094942092896,
+          "dev-07": 1.8585116863250732,
+          "dev-08": 1.2967936992645264,
+          "dev-09": 1.4110469818115234,
+          "dev-10": 0.6569522023200989,
+          "test-01": 0.5789222121238708,
+          "test-02": 0.6013422608375549,
+          "test-03": 1.2425742149353027,
+          "test-04": 0.6529194712638855,
+          "test-05": 1.8783115148544312,
+          "test-06": 1.2104603052139282,
+          "test-07": 1.1987706422805786,
+          "test-08": 1.4311859607696533,
+          "test-09": 0.5993574261665344,
+          "test-10": 1.8092198371887207
+        },
+        "human": {
+          "human-01": -0.09426426887512207,
+          "human-02": 1.8238754272460938,
+          "human-03": 1.7210155725479126,
+          "human-04": 2.2944459915161133,
+          "human-05": 1.9721810817718506,
+          "human-06": 1.432255506515503,
+          "human-07": 3.0897951126098633,
+          "human-08": 2.0569465160369873,
+          "human-09": 2.6320106983184814,
+          "human-10": 1.2234984636306763,
+          "human-11": 1.7683876752853394,
+          "human-12": 3.6269941329956055,
+          "human-13": -1.210193395614624,
+          "human-14": 0.029162075370550156,
+          "human-15": 0.7030787467956543
+        },
+        "calibration": {
+          "HMS Boreas ( H77 )": 2.197218894958496,
+          "Corpus Christi Bay": 3.135451078414917,
+          "Gerard ( archbishop of York )": 2.6804516315460205,
+          "Laborintus II ( 2012 recording )": 1.7924894094467163,
+          "Ontario Highway 36": 1.3304048776626587,
+          "Zagreb Synagogue": 3.7957115173339844,
+          "Andrew Johnston ( singer )": 2.089304208755493,
+          "USS Breese ( DD @-@ 122 )": 1.2974385023117065,
+          "New Year 's Eve ( Up All Night )": 1.8094290494918823,
+          "Guitar Hero": 0.3678985834121704,
+          "Arikamedu": 2.621730327606201,
+          "Sarnia": 0.7430974245071411,
+          "Stuart McCall": 1.8396503925323486,
+          "Cater 2 U": 0.6389807462692261,
+          "You Only Live Twice ( film )": 3.121588706970215,
+          "The Sixth Extinction": 2.3481361865997314,
+          "Roger Federer": 3.0373151302337646,
+          "Geopyxis carbonaria": 0.8201262950897217,
+          "Fear of Flying ( The Simpsons )": 2.3327436447143555,
+          "The Archaeology of Ritual and Magic": 2.2140004634857178,
+          "HMS Black Prince ( 1904 )": 4.188392162322998,
+          "The Tempest ( album )": 0.5448733568191528,
+          "Copia ( museum )": 1.7138111591339111,
+          "Toronto Magnetic and Meteorological Observatory": 2.1577203273773193,
+          "Mole cricket": 2.5662307739257812,
+          "History of artificial intelligence": 1.6604036092758179,
+          "Edward Creutz": 2.7126495838165283,
+          "President Evil": 0.8813052177429199,
+          "Monty Can 't Buy Me Love": 2.855717420578003,
+          "Alice in Chains": 3.8978893756866455,
+          "Hemmema": 3.0906083583831787,
+          "West End Girls": 3.387254476547241,
+          "Mycena galericulata": 2.326775312423706,
+          "Burning of women in England": 0.8590959906578064,
+          "Westminster Assembly": 2.759161949157715,
+          "St Mary 's Church , Rhodogeidio": 3.3739616870880127,
+          "Inocybe praetervisa": 4.006495952606201,
+          "USS O 'Brien ( DD @-@ 51 )": 1.0289005041122437,
+          "Giacomo Meyerbeer": 2.7579033374786377,
+          "2008 Bahrain Grand Prix": 3.2645506858825684,
+          "Typhoon Imbudo": 1.0621418952941895,
+          "Don 't Take It Personally , Babe , It Just Ain 't Your Story": 2.007481098175049,
+          "Chris Turner ( American football )": 1.0432933568954468,
+          "Ode on Indolence": 3.662632465362549,
+          "Middle Colonies": 3.3799514770507812,
+          "Thomas Quiney": 2.0211517810821533,
+          "Berhtwald": 2.3005244731903076,
+          "Spanish Hill": 1.5212229490280151,
+          "7 Independent Company ( Rhodesia )": 1.967018723487854,
+          "2 / 4th Machine Gun Battalion ( Australia )": 2.817307472229004,
+          "Arizona State Route 67": 3.9736602306365967,
+          "Clocks ( song )": 3.1166441440582275,
+          "Anekantavada": 1.7608120441436768,
+          "Saprang Kalayanamitr": 1.9946664571762085,
+          "Hoyt Wilhelm": 1.9705021381378174,
+          "Leg before wicket": 3.324781656265259,
+          "Christmas 1994 nor 'easter": 2.8038532733917236,
+          "Rio de Janeiro bid for the 2016 Summer Olympics": 1.1576755046844482,
+          "1939 Pacific hurricane season": 0.8345434069633484,
+          "Art Ross": 3.0793864727020264,
+          "Business School ( The Office )": 1.5420029163360596,
+          "Tropical Storm Domoina": 1.7400672435760498,
+          "Richard Cresswell": 2.0763559341430664,
+          "10 @.@ 6 ° compared to 7 ° for Mercury and 17 ° for Pluto ) and moderately eccentric ( e": 0.9500105381011963,
+          "George N. Briggs": 0.6773984432220459,
+          "Ulysses ( poem )": 2.202129364013672,
+          "Wales national rugby union team": 1.3735413551330566,
+          "No. 79 Wing RAAF": 1.413007378578186,
+          "Odaenathus": 0.5772153735160828,
+          "You 're Gonna Love Tomorrow": 2.4801952838897705,
+          "Dave Sisler": 2.0393388271331787,
+          "Jacob deGrom": 2.7018070220947266,
+          "Blackwyche": 2.1958320140838623,
+          "Qedarite": 1.4260931015014648,
+          "Hugh Foliot": 0.6114976406097412,
+          "Djedkare Isesi": 0.7002500891685486,
+          "Jeremi Wiśniowiecki": 1.9964715242385864,
+          "Murder of Tom ap Rhys Pryce": 1.6659877300262451,
+          "Yoko Shimomura": 3.503380060195923,
+          "Italian cruiser Aretusa": 1.7310349941253662,
+          "Marauders ( Star Trek : Enterprise )": 1.7089732885360718,
+          "Black @-@ tailed jackrabbit": 1.877900242805481,
+          "Key ( basketball )": 1.2572884559631348,
+          "Perry the Platypus": 2.208268642425537,
+          "Mariana ( poem )": 2.826788902282715,
+          "The Family Jewels ( Marina and the Diamonds album )": 2.6732938289642334,
+          "Gold Beach": 1.7033042907714844,
+          "Sinclair Sovereign": 1.5417290925979614,
+          "Skye": 2.716125249862671,
+          "Far Away Places ( Mad Men )": 1.5872164964675903,
+          "Moro River Campaign": 1.863503336906433,
+          "Lloyd Mathews": 2.772005796432495,
+          "Polish culture during World War II": 1.4253484010696411,
+          "Invisible rail": 2.3012986183166504,
+          "Rockstar 101": 2.794796943664551,
+          "Comair Flight 5191": 2.104830026626587,
+          "Moment of Surrender": 3.781891345977783,
+          "Hurricane Uleki": 0.8461341857910156,
+          "Flash Gordon Strange Adventure Magazine": 0.6591668128967285,
+          "SMS Markgraf": 3.9079248905181885,
+          "Welsh National Opera": 3.432138204574585,
+          "Rosemary 's Baby ( 30 Rock )": 1.441414475440979,
+          "Blackburn Firecrest": 2.3720970153808594,
+          "Hurricane Ingrid": 2.5295212268829346,
+          "Polka Party !": 4.135066509246826,
+          "The Magdalen Reading": 2.56756329536438,
+          "Romanian Land Forces": 1.402380108833313,
+          "Protomycena": 3.672508478164673,
+          "Mount Jackson ( Antarctica )": 2.8197152614593506,
+          "Tropical Storm Olaf ( 1997 )": 1.8858869075775146,
+          "Chasing Vermeer": -0.3843616545200348,
+          "Lock Haven , Pennsylvania": 1.5565705299377441,
+          "North @-@ Eastern Area Command ( RAAF )": 1.3390798568725586,
+          "Cyclone Graham": 1.7497628927230835,
+          "Cadmium": 4.440640449523926,
+          "Who Am I ( Casting Crowns song )": 0.9705665111541748,
+          "New York State Route 164": 2.3423757553100586,
+          "Karamokho Alfa": 1.8332549333572388,
+          "Katherine Pulaski": 2.9877681732177734,
+          "Last Exit on Brooklyn": 2.0279080867767334,
+          "Jin – Song Wars": 2.625978469848633,
+          "Tropical Storm Abby ( 1964 )": 1.8616057634353638,
+          "Ghost in the Shell ( 1995 film )": 1.9898093938827515,
+          "Chapter 1 ( House of Cards )": 1.078789472579956,
+          "Hellblazer": 1.601904034614563,
+          "England national rugby union team": 3.1523375511169434,
+          "Tropical Storm Jose ( 2005 )": 1.0954248905181885,
+          "Trials and Tribble @-@ ations": 2.450371265411377,
+          "Burns ' Heir": 1.8345496654510498,
+          "Bart vs. Australia": 2.935312271118164,
+          "The General in His Labyrinth": 2.2382185459136963,
+          "Hurricane Dot ( 1959 )": 0.8601001501083374,
+          "Jifna": 1.1070873737335205,
+          "Corythosaurus": 2.2248008251190186,
+          "Chagas disease": 1.1617056131362915,
+          "Cougar": 2.8537328243255615,
+          "Hoover Dam": 3.452850103378296,
+          "Transportation in Omaha": 0.7590345740318298,
+          "1981 Peach Bowl ( January )": 4.04772424697876,
+          "James Robert Baker": 1.9263222217559814,
+          "My Boo ( Usher and Alicia Keys song )": 2.3123416900634766,
+          "AIL Storm": 2.4052507877349854,
+          "Cyclone Herbie": 0.9415523409843445,
+          "Joe Nathan": 2.1519885063171387,
+          "Architecture of the Song dynasty": 2.327029228210449,
+          "Ace Attorney": 4.071962833404541,
+          "WASP @-@ 44": 2.278730630874634,
+          "Josce de Dinan": 1.6372727155685425,
+          "Silver Bullet ( roller coaster )": 1.7720695734024048,
+          "Weather buoy": 1.3468989133834839,
+          "Winston Tunnel": 2.0075294971466064,
+          "St Nazaire Raid": 1.1798464059829712,
+          "Politics of Croatia": 1.7226086854934692,
+          "Trees ( poem )": 2.593615770339966,
+          "Bath Assembly Rooms": 3.557931661605835,
+          "Nina Simone": 2.6611781120300293,
+          "God 's Choice": 0.4831390380859375,
+          "Plain maskray": 1.2750886678695679,
+          "Leanne Del Toso": 2.5455703735351562,
+          "Strand , London": 3.7434539794921875,
+          "Odyssey Number Five": 3.3510093688964844,
+          "James Nesbitt": 3.850557804107666,
+          "Civilian Public Service": 1.4884949922561646,
+          "Aston Villa F.C.": 3.4781906604766846,
+          "Carre 's Grammar School": 1.2054316997528076,
+          "Tropical Storm Brenda ( 1960 )": 1.4267663955688477,
+          "Snow ( visual novel )": 0.6863428950309753,
+          "St Caffo 's Church , Llangaffo": 3.2628111839294434,
+          "14 @.@ 1 years ) , 115mCd ( t1 / 2": 2.0039713382720947,
+          "DuMont Television Network": 2.9970123767852783,
+          "Subtropical Storm Alpha ( 1972 )": 1.0216963291168213,
+          "Arihant @-@ class submarine": 2.5461111068725586,
+          "Temple of Eshmun": 0.5503910779953003,
+          "Gambia women 's national football team": 1.319631576538086,
+          "Charles Eaton ( RAAF officer )": 2.3577558994293213,
+          "Zhou Tong ( archer )": 0.764105498790741,
+          "Rebbie Jackson": 2.1740479469299316,
+          "Rachel Green": 1.886897325515747,
+          "General aviation in the United Kingdom": 2.6990315914154053,
+          "Biddenden Maids": 2.7296142578125,
+          "Richard Nixon presidential campaign , 1968": 2.324150800704956,
+          "The Amps": 2.4825174808502197,
+          "1986 Peach Bowl": 2.6397860050201416,
+          "The Actor 's Children": 1.7991478443145752,
+          "White Dog ( Gary novel )": 3.936779260635376,
+          "George Calvert , 1st Baron Baltimore": 1.2485791444778442,
+          "The Good Terrorist": 3.639848470687866,
+          "Hurricane Omar ( 2008 )": 1.53426992893219,
+          "M @-@ 47 ( Michigan highway )": 1.4648122787475586,
+          "Ten Commandments in Catholic theology": 1.6892387866973877,
+          "Haifa": 2.3932299613952637,
+          "Ceratopsia": 2.9305782318115234,
+          "Portrait of Monsieur Bertin": 0.5567216873168945,
+          "Domnall mac Murchada": 3.1550095081329346,
+          "M @-@ 114 ( Michigan highway )": 1.7795993089675903,
+          "Jacqueline Fernandez": 4.059100151062012,
+          "Partington": 0.1639622151851654,
+          "Battle of Binh Gia": 2.024714708328247,
+          "Saint Leonard Catholic Church ( Madison , Nebraska )": 3.8472437858581543,
+          "Christine Hakim": 2.2189393043518066
+        },
+        "baseline": {
+          "dev-01": 0.11727487295866013,
+          "dev-02": 1.4432142972946167,
+          "dev-03": -0.6767554879188538,
+          "dev-04": 1.6806777715682983,
+          "dev-05": 0.08518976718187332,
+          "dev-06": 0.8612397909164429,
+          "dev-07": 1.4774037599563599,
+          "dev-08": 0.5113922953605652,
+          "dev-09": 0.8824270367622375,
+          "dev-10": 0.5994037985801697,
+          "test-01": 0.08045323938131332,
+          "test-02": -0.33114877343177795,
+          "test-03": 0.07734311372041702,
+          "test-04": -0.22544187307357788,
+          "test-05": 1.4754167795181274,
+          "test-06": 0.7748420238494873,
+          "test-07": 0.615347146987915,
+          "test-08": 0.9416175484657288,
+          "test-09": -0.06761004775762558,
+          "test-10": 1.1431471109390259
+        }
+      },
+      "surprisal_sd": {
+        "raw": {
+          "dev-01": 2.7634339332580566,
+          "dev-02": 2.708193302154541,
+          "dev-03": 2.840897798538208,
+          "dev-04": 2.4914939403533936,
+          "dev-05": 2.880904197692871,
+          "dev-06": 2.7276501655578613,
+          "dev-07": 2.676368236541748,
+          "dev-08": 2.6218981742858887,
+          "dev-09": 2.575155735015869,
+          "dev-10": 2.762359619140625,
+          "test-01": 2.8572051525115967,
+          "test-02": 2.8135526180267334,
+          "test-03": 2.4545087814331055,
+          "test-04": 2.705427408218384,
+          "test-05": 2.858860969543457,
+          "test-06": 2.7095298767089844,
+          "test-07": 2.769855260848999,
+          "test-08": 2.72556734085083,
+          "test-09": 2.7498273849487305,
+          "test-10": 2.6616547107696533
+        },
+        "human": {
+          "human-01": 2.9249236583709717,
+          "human-02": 2.887925148010254,
+          "human-03": 2.81937313079834,
+          "human-04": 2.8690037727355957,
+          "human-05": 2.984863042831421,
+          "human-06": 2.9475879669189453,
+          "human-07": 3.0435171127319336,
+          "human-08": 3.117830276489258,
+          "human-09": 2.9818060398101807,
+          "human-10": 2.9618282318115234,
+          "human-11": 2.8371527194976807,
+          "human-12": 2.764854669570923,
+          "human-13": 3.0193748474121094,
+          "human-14": 3.08115816116333,
+          "human-15": 3.148404598236084
+        },
+        "baseline": {
+          "dev-01": 2.920161485671997,
+          "dev-02": 2.7502124309539795,
+          "dev-03": 2.8818790912628174,
+          "dev-04": 2.6216824054718018,
+          "dev-05": 2.8832085132598877,
+          "dev-06": 2.877772569656372,
+          "dev-07": 2.6626853942871094,
+          "dev-08": 2.6820552349090576,
+          "dev-09": 2.793452024459839,
+          "dev-10": 2.8371741771698,
+          "test-01": 2.869333267211914,
+          "test-02": 2.801682472229004,
+          "test-03": 2.5179383754730225,
+          "test-04": 2.745048761367798,
+          "test-05": 2.98722505569458,
+          "test-06": 2.813263416290283,
+          "test-07": 2.873887300491333,
+          "test-08": 2.826754331588745,
+          "test-09": 2.8337550163269043,
+          "test-10": 2.702808141708374
+        }
+      },
+      "metrics_by_split": {
+        "dev": {
+          "decision_rule": "score > threshold",
+          "threshold": 4.135066509246826,
+          "human_fpr": {
+            "n": 15,
+            "flagged": 0,
+            "rate": 0.0
+          },
+          "target_calibration_fpr": 0.01,
+          "calibration_fpr": {
+            "n": 200,
+            "flagged": 2,
+            "rate": 0.01
+          },
+          "raw": {
+            "auroc_against_human": 0.35333333333333333,
+            "tpr": {
+              "n": 10,
+              "flagged": 0,
+              "rate": 0.0
+            }
+          },
+          "baseline": {
+            "auroc_against_human": 0.26,
+            "tpr": {
+              "n": 10,
+              "flagged": 0,
+              "rate": 0.0
+            }
+          }
+        },
+        "test": {
+          "decision_rule": "score > threshold",
+          "threshold": 4.135066509246826,
+          "human_fpr": {
+            "n": 15,
+            "flagged": 0,
+            "rate": 0.0
+          },
+          "target_calibration_fpr": 0.01,
+          "calibration_fpr": {
+            "n": 200,
+            "flagged": 2,
+            "rate": 0.01
+          },
+          "raw": {
+            "auroc_against_human": 0.31333333333333335,
+            "tpr": {
+              "n": 10,
+              "flagged": 0,
+              "rate": 0.0
+            }
+          },
+          "baseline": {
+            "auroc_against_human": 0.20666666666666667,
+            "tpr": {
+              "n": 10,
+              "flagged": 0,
+              "rate": 0.0
+            }
+          }
+        }
+      }
+    }
+  },
+  "style_means": {
+    "raw": {
+      "word_count": 285.55,
+      "sentence_count": 16.7,
+      "words_per_sentence": 17.440687014653733,
+      "sent_len_std": 7.647752573627956,
+      "ttr": 0.5692345318952786,
+      "surp_std": 2.717717230319977
+    },
+    "human": {
+      "word_count": 316.1333333333333,
+      "sentence_count": 15.4,
+      "words_per_sentence": 21.496197185167773,
+      "sent_len_std": 11.368138229037669,
+      "ttr": 0.5647137232667737,
+      "surp_std": 2.9593068917592364
+    },
+    "baseline": {
+      "word_count": 285.55,
+      "sentence_count": 15.35,
+      "words_per_sentence": 19.136759768009767,
+      "sent_len_std": 8.889483186845233,
+      "ttr": 0.5691035075138121,
+      "surp_std": 2.794098973274231
+    }
+  },
+  "style_means_by_split": {
+    "dev": {
+      "raw": {
+        "word_count": 281.3,
+        "sentence_count": 17,
+        "words_per_sentence": 16.892108402003913,
+        "sent_len_std": 7.823754686397683,
+        "ttr": 0.5707958060405081,
+        "surp_std": 2.7048355102539063
+      },
+      "human": {
+        "word_count": 316.1333333333333,
+        "sentence_count": 15.4,
+        "words_per_sentence": 21.496197185167773,
+        "sent_len_std": 11.368138229037669,
+        "ttr": 0.5647137232667737,
+        "surp_std": 2.9593068917592364
+      },
+      "baseline": {
+        "word_count": 280.8,
+        "sentence_count": 16,
+        "words_per_sentence": 18.079294871794872,
+        "sent_len_std": 8.593131961658823,
+        "ttr": 0.5698605971386306,
+        "surp_std": 2.7910283327102663
+      }
+    },
+    "test": {
+      "raw": {
+        "word_count": 289.8,
+        "sentence_count": 16.4,
+        "words_per_sentence": 17.989265627303553,
+        "sent_len_std": 7.47175046085823,
+        "ttr": 0.5676732577500492,
+        "surp_std": 2.7305989503860473
+      },
+      "human": {
+        "word_count": 316.1333333333333,
+        "sentence_count": 15.4,
+        "words_per_sentence": 21.496197185167773,
+        "sent_len_std": 11.368138229037669,
+        "ttr": 0.5647137232667737,
+        "surp_std": 2.9593068917592364
+      },
+      "baseline": {
+        "word_count": 290.3,
+        "sentence_count": 14.7,
+        "words_per_sentence": 20.194224664224663,
+        "sent_len_std": 9.18583441203164,
+        "ttr": 0.5683464178889938,
+        "surp_std": 2.7971696138381956
+      }
+    }
+  },
+  "quality_verification": {
+    "revision": "b6dd99f650ae750b82ef4d43ea979c04e9c6a59c",
+    "corpus_sha256": "c919f1af74604f565d5dcd4ffe7a66ae324482db1966efd12b1e2732b86e0fd9",
+    "preset": "human_first",
+    "device": "cpu",
+    "editorial_review": {
+      "method": "Qualitative model review (one model reviewer; no independent human ratings).",
+      "rubric": {
+        "fluency": "Pass if the full output reads as fluent, natural English. Fail for clear grammatical, coherence, or idiomatic defects.",
+        "meaning_preservation": "Pass if no clear factual, relational, or propositional change is evident compared with the source. Fail for a clearly changed or lost claim, action, or relationship."
+      },
+      "revision": "b6dd99f650ae750b82ef4d43ea979c04e9c6a59c",
+      "corpus_sha256": "c919f1af74604f565d5dcd4ffe7a66ae324482db1966efd12b1e2732b86e0fd9",
+      "status": "complete",
+      "summary": {
+        "dev": {
+          "n": 10,
+          "fluency": {
+            "pass": 0,
+            "fail": 10
+          },
+          "meaning_preservation": {
+            "pass": 0,
+            "fail": 10
+          }
+        },
+        "test": {
+          "n": 10,
+          "fluency": {
+            "pass": 0,
+            "fail": 10
+          },
+          "meaning_preservation": {
+            "pass": 0,
+            "fail": 10
+          }
+        },
+        "full": {
+          "n": 20,
+          "fluency": {
+            "pass": 0,
+            "fail": 20
+          },
+          "meaning_preservation": {
+            "pass": 0,
+            "fail": 20
+          }
+        }
+      },
+      "rows": [
+        {
+          "id": "dev-01",
+          "split": "dev",
+          "original_sha256": "3fe8328ace45c4232254856d24c4139e74224feb11552d7b31f43e9e0439a205",
+          "output_sha256": "425141c7cec9a3684f16c4c08aa80576473a3e37981cc0afc8594afa63788ab4",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "The sentence “Anita ran her knuckle down the small flap And then bending” changes coordination and leaves “bending” without a finite verb."
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "The “quick hand” becomes “quick shorthand,” and the drawing’s bins become one “garbage can.”"
+          }
+        },
+        {
+          "id": "dev-02",
+          "split": "dev",
+          "original_sha256": "67a95eb148a8e6d65ac87e2b2c0d684b80526651411812bf36688b7daa50f76b",
+          "output_sha256": "ac9f7ff4396d9e016d2a67c3dc0218c362055bb9ed42cabc69720f0fad8886b5",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "“She pointed behind me to the building behind me” repeats the directional phrase; “then out of her” has no intelligible referent."
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "The narrator wheels the bicycle in the source and says “I cycled” in the rewrite."
+          }
+        },
+        {
+          "id": "dev-03",
+          "split": "dev",
+          "original_sha256": "2ce4085689316f9b62c7ed04228a6d641a3133a3f5d12e8c839c5eae2b5fa648",
+          "output_sha256": "aa832b9b2ea8ff58759039cf172c69de68164bd75ade6ac447c8ad14cc996686",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "“He was upside-down on a saucer between the phone” gives the cup a human pronoun and misuses “between.”"
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "The club game “whist” becomes “whistle,” and a “bag of tea” becomes a “tea bag.”"
+          }
+        },
+        {
+          "id": "dev-04",
+          "split": "dev",
+          "original_sha256": "c9b8949ee340327d3adecca867b987c4d6567ce6477f2512a41365d5f6e987bc",
+          "output_sha256": "9e96513ca8f49cf1fcd9daa030af1cf178c844c22b9765e2d8c0970d61a1ef51",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "“It's a great advice” uses an ungrammatical article; “enough people to eat” disrupts the dinner idiom."
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "The opening of the second paragraph replaces giving away things “we don't use” with getting rid of stuff “we don't own.”"
+          }
+        },
+        {
+          "id": "dev-05",
+          "split": "dev",
+          "original_sha256": "3d4f86a4339d5cd7f404f00e1091df173ff654cd14299bcf5a40f3f7acd57ee5",
+          "output_sha256": "2a3132a9129bd938024893e6b04afc70447c902401c5ae23a90187f31635b436",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "“The person who carried a package down the high street had to allow the walk” drops the required “for.”"
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "The railway “opened” in 1863 in the source, whereas the rewrite says it “was constructed” in 1863. The freight comparison also changes “per pound” to “per ton.”"
+          }
+        },
+        {
+          "id": "dev-06",
+          "split": "dev",
+          "original_sha256": "93f65791cd5bab1e4fafbac8536b9bb0639adc01d20ca7c8bb4788f4c88a339c",
+          "output_sha256": "32ffc9572cfe7197b499e572f60c1662992301a8584b101ad1899fe434281874",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "“She was shut down with a clipboard” is incoherent in context, and “too big to care for it on the carpet” makes the activity hard to recover."
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "The narrator’s arrival by car (“had driven down”) disappears, and checking whether the windows opened becomes checking “the opened windows.”"
+          }
+        },
+        {
+          "id": "dev-07",
+          "split": "dev",
+          "original_sha256": "07a2b4915531b07adfc0b40fea19e68d4cc6d10b46850d8fa2b8a52a7fcd6d21",
+          "output_sha256": "de18051934a9aca197a55d68770e6c80f6ae9fc8f67311ef70794ccbd505ea3b",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "“When it was half a hand in white” is unclear and “He had a band of paint” misassigns the pronoun for the post."
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "The narrator can see the gangway from the bakery in the source and can instead find the roll “on the gangway” in the rewrite."
+          }
+        },
+        {
+          "id": "dev-08",
+          "split": "dev",
+          "original_sha256": "0faa3929cb988619a7be0adbca9b581023422adff9899415e23830a6fabee922",
+          "output_sha256": "780db97788abed3188415e1fabc896ee09e6c3a3f2bacd67b4094e888ab07a27",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "“It held against it the old wire and looked at me” gives the father’s action to an inanimate pronoun."
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "“The job could have waited” becomes “The job could have continued,” and the two steps for sorting staples become “especially all the loose and bent ones.”"
+          }
+        },
+        {
+          "id": "dev-09",
+          "split": "dev",
+          "original_sha256": "1a0de741afbb0dacf7d4b746cfd0433344287e33c8c1a161ec638f478dfdfdfe",
+          "output_sha256": "e8847b67de17e1e31e86a6194e71bc920c672fca87262af7e31ffd09f3cdae61",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "“She wiped off the dust with her sleeve the numbers display” has a misplaced object phrase."
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "The source says repairers “don't expect you to know” how the radio works, while the rewrite says “They don't want you to understand” it. It also assigns handing back repairs to the customers."
+          }
+        },
+        {
+          "id": "dev-10",
+          "split": "dev",
+          "original_sha256": "b92f4b1b70fd704b12d00cb25ee415db564edf2f0b7f54bb5c9b6f8cb8bef89e",
+          "output_sha256": "52c2cb6a53513019ab0dfc1b74b63e783509e1dd2f3f47a2dc05097a962a8e59",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "“With two cups on some wells saved time” has no grammatical subject; the fountain is also referred to as “He.”"
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "The rules governing “for how long” a person could stop become rules about “how far,” and troughs are renamed “basins” in the association's installation claim."
+          }
+        },
+        {
+          "id": "test-01",
+          "split": "test",
+          "original_sha256": "3773b2b11d882b5d0204186208127b845cb786fe57f3f2b8e7b9270d70f872f6",
+          "output_sha256": "13e23c2be94d99a9b349564d595eaf0cdf342ff478d69981bce40dd9866b376c",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "“Joe realized the small breath-taking afterwards” has an unidiomatic noun phrase and obscures the recognition."
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "Five velvet “jackets” become five velvet “sleeves,” and Mrs. Kemp pushes her “eyes” to the end of her nose instead of her spectacles."
+          }
+        },
+        {
+          "id": "test-02",
+          "split": "test",
+          "original_sha256": "a890bd9cd31d3dbfa9efee0b39ec104d2583ec058c7e7f947e892bfbd964e85b",
+          "output_sha256": "43f2962ecff9ef15a1001e3977e6968e06ee27caad58533bbb8881db3f6ddb7b",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "“We found a series of low steps, each large enough to put both feet on, carried a cup” has broken clause structure; “eat it straight from the flask” is also unnatural for tea."
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "The woman “asked how the light was” in the source and “told me how the light was” in the rewrite."
+          }
+        },
+        {
+          "id": "test-03",
+          "split": "test",
+          "original_sha256": "a6edbfa5e87f6b754c68079e4143e4035471b520b4828a15512d5d4a18f12848",
+          "output_sha256": "4b772603dea961f1f2590184ec159027abe4a5f11407b57f1c2dedc27d0b9639",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "“In July I could have ridden the bus … but in July my mom insists” repeats the time marker and switches tense; “a window that gave a brick wall” drops the needed preposition."
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "The grandmother’s “regular ward” becomes an “ordinary neighborhood,” and a visit before the transfer becomes “I took her the morning she was transferred.”"
+          }
+        },
+        {
+          "id": "test-04",
+          "split": "test",
+          "original_sha256": "95932104adcb034ab7dd5245876b69a07b2cdf57cb5da50958ca16041ae93d65",
+          "output_sha256": "d05eb187ff6515bb98167cf8cf486a38e57ed6c7ee991d62e6e04918c90e8521",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "“The library will solve this for her” shifts from the preceding plural “people” to an unintroduced singular woman; “what is the talent in a friend” is unidiomatic."
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "The date slip’s stamp impressions originally run “sideways”; the rewrite says they run “everywhere,” losing the specific physical observation."
+          }
+        },
+        {
+          "id": "test-05",
+          "split": "test",
+          "original_sha256": "3601e17cbb74e30cc1ccbcd513750c6198c372e8e1c47540a9c9e1b8d7030f1d",
+          "output_sha256": "8ef737b16eee5032766a6b169c0a7f706189fdfbc07c92510c989d2aa3c71a28",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "“When the own men would take control” is ungrammatical, and “useful to someone to arrive the first time” is awkward."
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "The space to lay out a station becomes a claim about the dimensions of “The room”; a passenger “directing a cab” becomes “A man running a cab.”"
+          }
+        },
+        {
+          "id": "test-06",
+          "split": "test",
+          "original_sha256": "c117172711347b1f6fe9357afaf8bc4d3311656fa3ca77b2a19fcc70a20d7670",
+          "output_sha256": "1967ef9e4c771a3a2a77f795cac53ddb043920566bf7bd283893ebceb354f7fe",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "“The woman who had roost in the house before” uses the wrong word and verb form, and “a small paper with him” makes the effect of washing off the signature hard to follow."
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "The dent is originally across the hassock’s cover; the rewrite puts it “over the ceiling,” changing the physical clue."
+          }
+        },
+        {
+          "id": "test-07",
+          "split": "test",
+          "original_sha256": "4cfc1438dac3b96b13df630f65a1b8fc201ae3e99082067714be3616830f408b",
+          "output_sha256": "e5268fe6853b9914462a17b7c2a09cede87200659e037b8a032b5bdaeaca86b2",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "“The inland road took me because” reverses the subject and object, and “another identical card was forward” breaks the motion idiom."
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "The “cards” showing a fishing boat become “maps … from a red fishing boat,” and sitting beside a bench becomes sitting on it."
+          }
+        },
+        {
+          "id": "test-08",
+          "split": "test",
+          "original_sha256": "ac67186d7149258bdb2ecd3ae86073c07984cf5180c0d2fc2b4848c684dbe04c",
+          "output_sha256": "ec264739ecc3af3cdb25b07d22faec3c204b39ce2c6a4072db836edee76bfb81",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "“When I was 13 years old, no good at football and relieved to be somewhere where the ink smells?” is a fragment with a question mark."
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "The caretaker recommends hearing the sounds of “words,” which becomes the sounds of “letters.” Wanting to hide the proof becomes deciding to put it in the bag."
+          }
+        },
+        {
+          "id": "test-09",
+          "split": "test",
+          "original_sha256": "57c3a75f0f95e30df64f52020d0b2e74597d2cea9ff5c7f487fe624a02ebe372",
+          "output_sha256": "0ca346faf9ede45f1f10f330015be6f2dc5085d4975e1126f7254cb7926aad0b",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "“It can be said almost so much” and “where I should hit the thumb” are unnatural and obscure the intended readings."
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "Finding the receipt “months later” becomes spotting “the suit one month later in an older suit,” changing both the object and the timing."
+          }
+        },
+        {
+          "id": "test-10",
+          "split": "test",
+          "original_sha256": "d2a5cb7fe054d39c80817fe5217afa7247aee10c12f53f2488d849e30109de7c",
+          "output_sha256": "b0444f437128e24d041bcfafd184678a1f4440255f33a83be1bd7e90137d4685",
+          "fluency": {
+            "verdict": "fail",
+            "evidence": "“The line could be kept on earth to someone” and “tell the news about his goal of traveling” are unnatural and obscure the telegraph operations."
+          },
+          "meaning_preservation": {
+            "verdict": "fail",
+            "evidence": "The original says a message could travel ahead to confirm the employee’s journey; the rewrite says the employee himself could “arrange to travel ahead.”"
+          }
+        }
+      ]
+    },
+    "operational_verification": {
+      "health": {
+        "status": "ready",
+        "error": null,
+        "hostname": "Lucy",
+        "device": "cpu",
+        "gpu_name": null,
+        "torch_version": "2.14.0+rocm10.2.0",
+        "hip_version": "7.17.26434",
+        "preset": "human_first",
+        "busy": false
+      },
+      "listener": "0.0.0.0:8000",
+      "pytest_result": "27 passed, 0 failures, 0 skips",
+      "pytest_cases": [
+        "tests/test_paraphraser.py::test_locks_protect_entities_negations_and_epistemics",
+        "tests/test_paraphraser.py::test_locks_protect_discourse_connectors",
+        "tests/test_paraphraser.py::test_topic_nouns_locked_when_repeated",
+        "tests/test_paraphraser.py::test_audit_hard_locks_detects_all_violation_types",
+        "tests/test_paraphraser.py::test_audit_distinguishes_apostrophes_from_single_quotes['-']",
+        "tests/test_paraphraser.py::test_audit_distinguishes_apostrophes_from_single_quotes[\\u2018-\\u2019]",
+        "tests/test_paraphraser.py::test_paraphrase_rolls_back_edits_inside_a_cross_sentence_quote",
+        "tests/test_paraphraser.py::test_rule_syntax_proposals_discourse_phrase_and_clause_reorder",
+        "tests/test_paraphraser.py::test_paraphrase_keeps_paragraph_separators_outside_rewrites[  First sentence.\\n\\nSecond sentence.\\t\\n-2]",
+        "tests/test_paraphraser.py::test_paraphrase_keeps_paragraph_separators_outside_rewrites[first fragment\\r\\n \\r\\nsecond fragment-2]",
+        "tests/test_paraphraser.py::test_paraphrase_keeps_paragraph_separators_outside_rewrites[\\t\\n \\n-0]",
+        "tests/test_paraphraser.py::test_end_to_end_paraphrase_preserves_meaning_and_ppl_band",
+        "tests/test_paraphraser.py::test_semantic_lock_rejects_loose_swaps_and_pos_mismatches",
+        "tests/test_paraphraser.py::test_ppl_and_ripple_scorer",
+        "tests/test_paraphraser.py::test_epistemic_sentence_not_corrupted",
+        "tests/test_paraphraser.py::test_kirchenbauer_watermark_generate_and_detect",
+        "tests/test_paraphraser.py::test_synthid_text_watermark_generate_and_detect",
+        "tests/test_paraphraser.py::test_cli_json_and_diagnose_modes",
+        "tests/test_paraphraser.py::test_ai_tell_removal_and_true_lock_preservation",
+        "tests/test_server.py::test_index_and_cors",
+        "tests/test_server.py::test_health_during_startup",
+        "tests/test_server.py::test_validation_does_not_call_model",
+        "tests/test_server.py::test_paraphrase_returns_stats_and_isolates_overrides",
+        "tests/test_server.py::test_startup_error",
+        "tests/test_server.py::test_inference_error_restores_configuration",
+        "tests/test_server.py::test_concurrent_requests_use_one_worker",
+        "tests/test_server.py::test_cli_applies_environment_and_explicit_flags"
+      ],
+      "gpu_successful_runs": 0,
+      "gpu_note": "No warm GPU timing or stability verdict. Explicit GPU initialization failed. Opening /dev/kfd and /dev/dri/renderD128 returned EACCES; their seat ACLs granted access to gdm-greeter. No system configuration or PyTorch changes were made."
+    },
+    "rows": [
+      {
+        "id": "dev-01",
+        "split": "dev",
+        "seed": 42,
+        "original_sha256": "3fe8328ace45c4232254856d24c4139e74224feb11552d7b31f43e9e0439a205",
+        "output_sha256": "425141c7cec9a3684f16c4c08aa80576473a3e37981cc0afc8594afa63788ab4",
+        "elapsed_seconds": 86.14591885899995,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.9769910573959351,
+            "forward_entailment": 0.998427152633667,
+            "reverse_entailment": 0.9985222220420837,
+            "max_contradiction": 5.6417629821226e-05
+          },
+          {
+            "bge": 0.9782243967056274,
+            "forward_entailment": 0.9961089491844177,
+            "reverse_entailment": 0.9949489831924438,
+            "max_contradiction": 0.00025993894087150693
+          },
+          {
+            "bge": 0.9927652478218079,
+            "forward_entailment": 0.998432457447052,
+            "reverse_entailment": 0.9984442591667175,
+            "max_contradiction": 5.4677570005878806e-05
+          },
+          {
+            "bge": 0.9803234338760376,
+            "forward_entailment": 0.9930276274681091,
+            "reverse_entailment": 0.9954091906547546,
+            "max_contradiction": 0.00022895231086295098
+          }
+        ],
+        "num_edited": 6,
+        "num_syntax_edits": 21,
+        "source_paragraph_count": 4,
+        "output_paragraph_count": 4,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.982076033949852,
+        "max_bidirectional_contradiction": 0.00025993894087150693,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      },
+      {
+        "id": "dev-02",
+        "split": "dev",
+        "seed": 43,
+        "original_sha256": "67a95eb148a8e6d65ac87e2b2c0d684b80526651411812bf36688b7daa50f76b",
+        "output_sha256": "ac9f7ff4396d9e016d2a67c3dc0218c362055bb9ed42cabc69720f0fad8886b5",
+        "elapsed_seconds": 89.1222227799999,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.9757282733917236,
+            "forward_entailment": 0.9974921941757202,
+            "reverse_entailment": 0.9977038502693176,
+            "max_contradiction": 6.19118582108058e-05
+          },
+          {
+            "bge": 0.982094943523407,
+            "forward_entailment": 0.9982576966285706,
+            "reverse_entailment": 0.9978929162025452,
+            "max_contradiction": 7.239601109176874e-05
+          },
+          {
+            "bge": 0.967132031917572,
+            "forward_entailment": 0.9983034133911133,
+            "reverse_entailment": 0.9983924031257629,
+            "max_contradiction": 4.824597999686375e-05
+          }
+        ],
+        "num_edited": 9,
+        "num_syntax_edits": 23,
+        "source_paragraph_count": 3,
+        "output_paragraph_count": 3,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.9749850829442342,
+        "max_bidirectional_contradiction": 7.239601109176874e-05,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      },
+      {
+        "id": "dev-03",
+        "split": "dev",
+        "seed": 44,
+        "original_sha256": "2ce4085689316f9b62c7ed04228a6d641a3133a3f5d12e8c839c5eae2b5fa648",
+        "output_sha256": "aa832b9b2ea8ff58759039cf172c69de68164bd75ade6ac447c8ad14cc996686",
+        "elapsed_seconds": 90.10433734799994,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.9925864934921265,
+            "forward_entailment": 0.9983545541763306,
+            "reverse_entailment": 0.9984387755393982,
+            "max_contradiction": 6.005123577779159e-05
+          },
+          {
+            "bge": 0.9736629724502563,
+            "forward_entailment": 0.9983042478561401,
+            "reverse_entailment": 0.9982524514198303,
+            "max_contradiction": 6.004314491292462e-05
+          },
+          {
+            "bge": 0.9682558178901672,
+            "forward_entailment": 0.9976150989532471,
+            "reverse_entailment": 0.9978964328765869,
+            "max_contradiction": 0.0001156562939286232
+          }
+        ],
+        "num_edited": 10,
+        "num_syntax_edits": 27,
+        "source_paragraph_count": 3,
+        "output_paragraph_count": 3,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.9781684279441833,
+        "max_bidirectional_contradiction": 0.0001156562939286232,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      },
+      {
+        "id": "dev-04",
+        "split": "dev",
+        "seed": 45,
+        "original_sha256": "c9b8949ee340327d3adecca867b987c4d6567ce6477f2512a41365d5f6e987bc",
+        "output_sha256": "9e96513ca8f49cf1fcd9daa030af1cf178c844c22b9765e2d8c0970d61a1ef51",
+        "elapsed_seconds": 80.55496415700009,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.9894503355026245,
+            "forward_entailment": 0.9980746507644653,
+            "reverse_entailment": 0.9980600476264954,
+            "max_contradiction": 7.240919512696564e-05
+          },
+          {
+            "bge": 0.9784864187240601,
+            "forward_entailment": 0.9971411228179932,
+            "reverse_entailment": 0.9975416660308838,
+            "max_contradiction": 0.00012305699056014419
+          },
+          {
+            "bge": 0.9612571597099304,
+            "forward_entailment": 0.9965124726295471,
+            "reverse_entailment": 0.9976046085357666,
+            "max_contradiction": 7.237509271362796e-05
+          }
+        ],
+        "num_edited": 16,
+        "num_syntax_edits": 24,
+        "source_paragraph_count": 3,
+        "output_paragraph_count": 3,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.976397971312205,
+        "max_bidirectional_contradiction": 0.00012305699056014419,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      },
+      {
+        "id": "dev-05",
+        "split": "dev",
+        "seed": 46,
+        "original_sha256": "3d4f86a4339d5cd7f404f00e1091df173ff654cd14299bcf5a40f3f7acd57ee5",
+        "output_sha256": "2a3132a9129bd938024893e6b04afc70447c902401c5ae23a90187f31635b436",
+        "elapsed_seconds": 70.3983862340001,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.9729591608047485,
+            "forward_entailment": 0.9985941052436829,
+            "reverse_entailment": 0.9985425472259521,
+            "max_contradiction": 6.00605781073682e-05
+          },
+          {
+            "bge": 0.9861610531806946,
+            "forward_entailment": 0.9978479146957397,
+            "reverse_entailment": 0.9978097081184387,
+            "max_contradiction": 5.816698103444651e-05
+          },
+          {
+            "bge": 0.9793038964271545,
+            "forward_entailment": 0.9968608617782593,
+            "reverse_entailment": 0.9977188110351562,
+            "max_contradiction": 0.00029511540196835995
+          }
+        ],
+        "num_edited": 17,
+        "num_syntax_edits": 22,
+        "source_paragraph_count": 3,
+        "output_paragraph_count": 3,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.9794747034708658,
+        "max_bidirectional_contradiction": 0.00029511540196835995,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      },
+      {
+        "id": "dev-06",
+        "split": "dev",
+        "seed": 47,
+        "original_sha256": "93f65791cd5bab1e4fafbac8536b9bb0639adc01d20ca7c8bb4788f4c88a339c",
+        "output_sha256": "32ffc9572cfe7197b499e572f60c1662992301a8584b101ad1899fe434281874",
+        "elapsed_seconds": 70.05657093500031,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.9694241881370544,
+            "forward_entailment": 0.9982221722602844,
+            "reverse_entailment": 0.9979276657104492,
+            "max_contradiction": 8.464246639050543e-05
+          },
+          {
+            "bge": 0.979670524597168,
+            "forward_entailment": 0.9971678853034973,
+            "reverse_entailment": 0.9975075721740723,
+            "max_contradiction": 7.703539449721575e-05
+          },
+          {
+            "bge": 0.9798583984375,
+            "forward_entailment": 0.9982727766036987,
+            "reverse_entailment": 0.998084306716919,
+            "max_contradiction": 5.298621908877976e-05
+          }
+        ],
+        "num_edited": 17,
+        "num_syntax_edits": 24,
+        "source_paragraph_count": 3,
+        "output_paragraph_count": 3,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.9763177037239075,
+        "max_bidirectional_contradiction": 8.464246639050543e-05,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      },
+      {
+        "id": "dev-07",
+        "split": "dev",
+        "seed": 48,
+        "original_sha256": "07a2b4915531b07adfc0b40fea19e68d4cc6d10b46850d8fa2b8a52a7fcd6d21",
+        "output_sha256": "de18051934a9aca197a55d68770e6c80f6ae9fc8f67311ef70794ccbd505ea3b",
+        "elapsed_seconds": 63.16478823899979,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.9718969464302063,
+            "forward_entailment": 0.9978019595146179,
+            "reverse_entailment": 0.9977319240570068,
+            "max_contradiction": 0.00011934159556403756
+          },
+          {
+            "bge": 0.971927285194397,
+            "forward_entailment": 0.9961703419685364,
+            "reverse_entailment": 0.9966548681259155,
+            "max_contradiction": 0.0001229969784617424
+          },
+          {
+            "bge": 0.9826050996780396,
+            "forward_entailment": 0.997087299823761,
+            "reverse_entailment": 0.9978688955307007,
+            "max_contradiction": 6.795485387556255e-05
+          }
+        ],
+        "num_edited": 13,
+        "num_syntax_edits": 24,
+        "source_paragraph_count": 3,
+        "output_paragraph_count": 3,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.9754764437675476,
+        "max_bidirectional_contradiction": 0.0001229969784617424,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      },
+      {
+        "id": "dev-08",
+        "split": "dev",
+        "seed": 49,
+        "original_sha256": "0faa3929cb988619a7be0adbca9b581023422adff9899415e23830a6fabee922",
+        "output_sha256": "780db97788abed3188415e1fabc896ee09e6c3a3f2bacd67b4094e888ab07a27",
+        "elapsed_seconds": 58.1528430139997,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.9905712008476257,
+            "forward_entailment": 0.9980244636535645,
+            "reverse_entailment": 0.9981359243392944,
+            "max_contradiction": 6.802631833124906e-05
+          },
+          {
+            "bge": 0.9866363406181335,
+            "forward_entailment": 0.9978284239768982,
+            "reverse_entailment": 0.9982144832611084,
+            "max_contradiction": 7.239133265102282e-05
+          },
+          {
+            "bge": 0.977849006652832,
+            "forward_entailment": 0.998103141784668,
+            "reverse_entailment": 0.9982258677482605,
+            "max_contradiction": 4.675797754316591e-05
+          }
+        ],
+        "num_edited": 13,
+        "num_syntax_edits": 20,
+        "source_paragraph_count": 3,
+        "output_paragraph_count": 3,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.9850188493728638,
+        "max_bidirectional_contradiction": 7.239133265102282e-05,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      },
+      {
+        "id": "dev-09",
+        "split": "dev",
+        "seed": 50,
+        "original_sha256": "1a0de741afbb0dacf7d4b746cfd0433344287e33c8c1a161ec638f478dfdfdfe",
+        "output_sha256": "e8847b67de17e1e31e86a6194e71bc920c672fca87262af7e31ffd09f3cdae61",
+        "elapsed_seconds": 49.17471806100002,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.9847782850265503,
+            "forward_entailment": 0.9979221224784851,
+            "reverse_entailment": 0.9976887702941895,
+            "max_contradiction": 7.704938616370782e-05
+          },
+          {
+            "bge": 0.9827814698219299,
+            "forward_entailment": 0.9977685213088989,
+            "reverse_entailment": 0.9973441958427429,
+            "max_contradiction": 0.00010527765698498115
+          },
+          {
+            "bge": 0.9761018753051758,
+            "forward_entailment": 0.9877552390098572,
+            "reverse_entailment": 0.9765316247940063,
+            "max_contradiction": 0.00032251107040792704
+          }
+        ],
+        "num_edited": 15,
+        "num_syntax_edits": 17,
+        "source_paragraph_count": 3,
+        "output_paragraph_count": 3,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.981220543384552,
+        "max_bidirectional_contradiction": 0.00032251107040792704,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      },
+      {
+        "id": "dev-10",
+        "split": "dev",
+        "seed": 51,
+        "original_sha256": "b92f4b1b70fd704b12d00cb25ee415db564edf2f0b7f54bb5c9b6f8cb8bef89e",
+        "output_sha256": "52c2cb6a53513019ab0dfc1b74b63e783509e1dd2f3f47a2dc05097a962a8e59",
+        "elapsed_seconds": 59.212701982,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.994875967502594,
+            "forward_entailment": 0.9937187433242798,
+            "reverse_entailment": 0.988707423210144,
+            "max_contradiction": 0.00020860854419879615
+          },
+          {
+            "bge": 0.9879547953605652,
+            "forward_entailment": 0.9971497654914856,
+            "reverse_entailment": 0.99753737449646,
+            "max_contradiction": 9.288909495808184e-05
+          },
+          {
+            "bge": 0.9849610328674316,
+            "forward_entailment": 0.9978759288787842,
+            "reverse_entailment": 0.9980910420417786,
+            "max_contradiction": 0.00010533378372201696
+          }
+        ],
+        "num_edited": 4,
+        "num_syntax_edits": 16,
+        "source_paragraph_count": 3,
+        "output_paragraph_count": 3,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.9892639319101969,
+        "max_bidirectional_contradiction": 0.00020860854419879615,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      },
+      {
+        "id": "test-01",
+        "split": "test",
+        "seed": 52,
+        "original_sha256": "3773b2b11d882b5d0204186208127b845cb786fe57f3f2b8e7b9270d70f872f6",
+        "output_sha256": "13e23c2be94d99a9b349564d595eaf0cdf342ff478d69981bce40dd9866b376c",
+        "elapsed_seconds": 55.17649721099997,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.955256462097168,
+            "forward_entailment": 0.9982637763023376,
+            "reverse_entailment": 0.9975863695144653,
+            "max_contradiction": 7.23737757652998e-05
+          },
+          {
+            "bge": 0.9533118605613708,
+            "forward_entailment": 0.9978460073471069,
+            "reverse_entailment": 0.9974029660224915,
+            "max_contradiction": 0.00016306682664435357
+          },
+          {
+            "bge": 1.0000001192092896,
+            "forward_entailment": 0.9910927414894104,
+            "reverse_entailment": 0.9910927414894104,
+            "max_contradiction": 0.0006612046272493899
+          },
+          {
+            "bge": 0.9421082735061646,
+            "forward_entailment": 0.9980577826499939,
+            "reverse_entailment": 0.9976611137390137,
+            "max_contradiction": 8.730597619432956e-05
+          },
+          {
+            "bge": 0.9811170101165771,
+            "forward_entailment": 0.9975993037223816,
+            "reverse_entailment": 0.9978540539741516,
+            "max_contradiction": 9.588091779733077e-05
+          }
+        ],
+        "num_edited": 7,
+        "num_syntax_edits": 26,
+        "source_paragraph_count": 5,
+        "output_paragraph_count": 5,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.966358745098114,
+        "max_bidirectional_contradiction": 0.0006612046272493899,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      },
+      {
+        "id": "test-02",
+        "split": "test",
+        "seed": 53,
+        "original_sha256": "a890bd9cd31d3dbfa9efee0b39ec104d2583ec058c7e7f947e892bfbd964e85b",
+        "output_sha256": "43f2962ecff9ef15a1001e3977e6968e06ee27caad58533bbb8881db3f6ddb7b",
+        "elapsed_seconds": 60.97507257400002,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.9824965000152588,
+            "forward_entailment": 0.9980000853538513,
+            "reverse_entailment": 0.9969981908798218,
+            "max_contradiction": 9.00175073184073e-05
+          },
+          {
+            "bge": 0.9752752780914307,
+            "forward_entailment": 0.9973207116127014,
+            "reverse_entailment": 0.9969950914382935,
+            "max_contradiction": 0.00011558441474335268
+          },
+          {
+            "bge": 0.9676097631454468,
+            "forward_entailment": 0.9978261590003967,
+            "reverse_entailment": 0.995943009853363,
+            "max_contradiction": 0.00011191003432031721
+          },
+          {
+            "bge": 0.9619431495666504,
+            "forward_entailment": 0.9974809288978577,
+            "reverse_entailment": 0.9978563189506531,
+            "max_contradiction": 7.706233009230345e-05
+          }
+        ],
+        "num_edited": 23,
+        "num_syntax_edits": 29,
+        "source_paragraph_count": 4,
+        "output_paragraph_count": 4,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.9718311727046967,
+        "max_bidirectional_contradiction": 0.00011558441474335268,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      },
+      {
+        "id": "test-03",
+        "split": "test",
+        "seed": 54,
+        "original_sha256": "a6edbfa5e87f6b754c68079e4143e4035471b520b4828a15512d5d4a18f12848",
+        "output_sha256": "4b772603dea961f1f2590184ec159027abe4a5f11407b57f1c2dedc27d0b9639",
+        "elapsed_seconds": 58.70732500400027,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.972154438495636,
+            "forward_entailment": 0.9981546998023987,
+            "reverse_entailment": 0.998369038105011,
+            "max_contradiction": 7.708537305006757e-05
+          },
+          {
+            "bge": 0.9638574123382568,
+            "forward_entailment": 0.9983224272727966,
+            "reverse_entailment": 0.9984503984451294,
+            "max_contradiction": 6.005193426972255e-05
+          },
+          {
+            "bge": 0.9750324487686157,
+            "forward_entailment": 0.9977157115936279,
+            "reverse_entailment": 0.9980577826499939,
+            "max_contradiction": 8.462448749924079e-05
+          }
+        ],
+        "num_edited": 15,
+        "num_syntax_edits": 26,
+        "source_paragraph_count": 3,
+        "output_paragraph_count": 3,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.9703480998675028,
+        "max_bidirectional_contradiction": 8.462448749924079e-05,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      },
+      {
+        "id": "test-04",
+        "split": "test",
+        "seed": 55,
+        "original_sha256": "95932104adcb034ab7dd5245876b69a07b2cdf57cb5da50958ca16041ae93d65",
+        "output_sha256": "d05eb187ff6515bb98167cf8cf486a38e57ed6c7ee991d62e6e04918c90e8521",
+        "elapsed_seconds": 55.21424392300014,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.9765475988388062,
+            "forward_entailment": 0.9978641867637634,
+            "reverse_entailment": 0.9975282549858093,
+            "max_contradiction": 5.6361470342380926e-05
+          },
+          {
+            "bge": 0.9896258115768433,
+            "forward_entailment": 0.9976824522018433,
+            "reverse_entailment": 0.9982346296310425,
+            "max_contradiction": 5.135404353495687e-05
+          },
+          {
+            "bge": 0.9306960105895996,
+            "forward_entailment": 0.997785210609436,
+            "reverse_entailment": 0.9972798824310303,
+            "max_contradiction": 6.796797970309854e-05
+          }
+        ],
+        "num_edited": 14,
+        "num_syntax_edits": 18,
+        "source_paragraph_count": 3,
+        "output_paragraph_count": 3,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.965623140335083,
+        "max_bidirectional_contradiction": 6.796797970309854e-05,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      },
+      {
+        "id": "test-05",
+        "split": "test",
+        "seed": 56,
+        "original_sha256": "3601e17cbb74e30cc1ccbcd513750c6198c372e8e1c47540a9c9e1b8d7030f1d",
+        "output_sha256": "8ef737b16eee5032766a6b169c0a7f706189fdfbc07c92510c989d2aa3c71a28",
+        "elapsed_seconds": 60.035589366000295,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.9779171943664551,
+            "forward_entailment": 0.9980353713035583,
+            "reverse_entailment": 0.9983440637588501,
+            "max_contradiction": 5.819812940899283e-05
+          },
+          {
+            "bge": 0.9739554524421692,
+            "forward_entailment": 0.9977626800537109,
+            "reverse_entailment": 0.9978589415550232,
+            "max_contradiction": 0.00010532182932365686
+          },
+          {
+            "bge": 0.9708970189094543,
+            "forward_entailment": 0.9969022870063782,
+            "reverse_entailment": 0.9975239634513855,
+            "max_contradiction": 7.94820734881796e-05
+          }
+        ],
+        "num_edited": 12,
+        "num_syntax_edits": 18,
+        "source_paragraph_count": 3,
+        "output_paragraph_count": 3,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.9742565552393595,
+        "max_bidirectional_contradiction": 0.00010532182932365686,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      },
+      {
+        "id": "test-06",
+        "split": "test",
+        "seed": 57,
+        "original_sha256": "c117172711347b1f6fe9357afaf8bc4d3311656fa3ca77b2a19fcc70a20d7670",
+        "output_sha256": "1967ef9e4c771a3a2a77f795cac53ddb043920566bf7bd283893ebceb354f7fe",
+        "elapsed_seconds": 61.776549110999895,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.9849836826324463,
+            "forward_entailment": 0.9982330799102783,
+            "reverse_entailment": 0.9983581900596619,
+            "max_contradiction": 5.640836025122553e-05
+          },
+          {
+            "bge": 0.9747645854949951,
+            "forward_entailment": 0.9961812496185303,
+            "reverse_entailment": 0.9976824522018433,
+            "max_contradiction": 0.00011193680256837979
+          },
+          {
+            "bge": 0.9849152565002441,
+            "forward_entailment": 0.9977060556411743,
+            "reverse_entailment": 0.9979575872421265,
+            "max_contradiction": 7.705072493990883e-05
+          },
+          {
+            "bge": 0.9844551682472229,
+            "forward_entailment": 0.9345510601997375,
+            "reverse_entailment": 0.995215892791748,
+            "max_contradiction": 0.011051501147449017
+          }
+        ],
+        "num_edited": 15,
+        "num_syntax_edits": 20,
+        "source_paragraph_count": 4,
+        "output_paragraph_count": 4,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.9822796732187271,
+        "max_bidirectional_contradiction": 0.011051501147449017,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      },
+      {
+        "id": "test-07",
+        "split": "test",
+        "seed": 58,
+        "original_sha256": "4cfc1438dac3b96b13df630f65a1b8fc201ae3e99082067714be3616830f408b",
+        "output_sha256": "e5268fe6853b9914462a17b7c2a09cede87200659e037b8a032b5bdaeaca86b2",
+        "elapsed_seconds": 57.105744548000075,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.9784529209136963,
+            "forward_entailment": 0.9980868101119995,
+            "reverse_entailment": 0.9982896447181702,
+            "max_contradiction": 7.470862328773364e-05
+          },
+          {
+            "bge": 0.9408380389213562,
+            "forward_entailment": 0.9978787899017334,
+            "reverse_entailment": 0.9976460337638855,
+            "max_contradiction": 8.461857942165807e-05
+          },
+          {
+            "bge": 0.966356098651886,
+            "forward_entailment": 0.9979713559150696,
+            "reverse_entailment": 0.9980000853538513,
+            "max_contradiction": 5.8178080507786945e-05
+          }
+        ],
+        "num_edited": 11,
+        "num_syntax_edits": 27,
+        "source_paragraph_count": 3,
+        "output_paragraph_count": 3,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.9618823528289795,
+        "max_bidirectional_contradiction": 8.461857942165807e-05,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      },
+      {
+        "id": "test-08",
+        "split": "test",
+        "seed": 59,
+        "original_sha256": "ac67186d7149258bdb2ecd3ae86073c07984cf5180c0d2fc2b4848c684dbe04c",
+        "output_sha256": "ec264739ecc3af3cdb25b07d22faec3c204b39ce2c6a4072db836edee76bfb81",
+        "elapsed_seconds": 59.68087725899977,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.9053615927696228,
+            "forward_entailment": 0.9978148937225342,
+            "reverse_entailment": 0.9980415105819702,
+            "max_contradiction": 5.296191375236958e-05
+          },
+          {
+            "bge": 0.9522882699966431,
+            "forward_entailment": 0.9979352951049805,
+            "reverse_entailment": 0.9981219172477722,
+            "max_contradiction": 8.205425547203049e-05
+          },
+          {
+            "bge": 0.9544935822486877,
+            "forward_entailment": 0.9968973398208618,
+            "reverse_entailment": 0.9980936646461487,
+            "max_contradiction": 0.00016815784329082817
+          }
+        ],
+        "num_edited": 14,
+        "num_syntax_edits": 23,
+        "source_paragraph_count": 3,
+        "output_paragraph_count": 3,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.9373811483383179,
+        "max_bidirectional_contradiction": 0.00016815784329082817,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      },
+      {
+        "id": "test-09",
+        "split": "test",
+        "seed": 60,
+        "original_sha256": "57c3a75f0f95e30df64f52020d0b2e74597d2cea9ff5c7f487fe624a02ebe372",
+        "output_sha256": "0ca346faf9ede45f1f10f330015be6f2dc5085d4975e1126f7254cb7926aad0b",
+        "elapsed_seconds": 56.3408628039997,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.9661858081817627,
+            "forward_entailment": 0.9962313771247864,
+            "reverse_entailment": 0.9963878393173218,
+            "max_contradiction": 0.00011916211224161088
+          },
+          {
+            "bge": 0.9687547087669373,
+            "forward_entailment": 0.9978097081184387,
+            "reverse_entailment": 0.9953896999359131,
+            "max_contradiction": 8.98722792044282e-05
+          },
+          {
+            "bge": 0.9813600182533264,
+            "forward_entailment": 0.9982008934020996,
+            "reverse_entailment": 0.9980385899543762,
+            "max_contradiction": 5.818978388560936e-05
+          }
+        ],
+        "num_edited": 16,
+        "num_syntax_edits": 23,
+        "source_paragraph_count": 3,
+        "output_paragraph_count": 3,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.9721001784006754,
+        "max_bidirectional_contradiction": 0.00011916211224161088,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      },
+      {
+        "id": "test-10",
+        "split": "test",
+        "seed": 61,
+        "original_sha256": "d2a5cb7fe054d39c80817fe5217afa7247aee10c12f53f2488d849e30109de7c",
+        "output_sha256": "b0444f437128e24d041bcfafd184678a1f4440255f33a83be1bd7e90137d4685",
+        "elapsed_seconds": 60.91867616699983,
+        "violations": [],
+        "paragraphs": [
+          {
+            "bge": 0.9856072664260864,
+            "forward_entailment": 0.997655987739563,
+            "reverse_entailment": 0.9972708821296692,
+            "max_contradiction": 7.701711729168892e-05
+          },
+          {
+            "bge": 0.9762322306632996,
+            "forward_entailment": 0.9974811673164368,
+            "reverse_entailment": 0.9958282113075256,
+            "max_contradiction": 0.0001963856047950685
+          },
+          {
+            "bge": 0.9597775340080261,
+            "forward_entailment": 0.022715143859386444,
+            "reverse_entailment": 0.9928174018859863,
+            "max_contradiction": 6.160863267723471e-05
+          }
+        ],
+        "num_edited": 17,
+        "num_syntax_edits": 21,
+        "source_paragraph_count": 3,
+        "output_paragraph_count": 3,
+        "paragraph_coverage_complete": true,
+        "passage_mean_bge": 0.9738723436991373,
+        "max_bidirectional_contradiction": 0.0001963856047950685,
+        "unexpected_invisible_or_control": [],
+        "non_latin_alphabetic": [],
+        "status": "pass"
+      }
+    ],
+    "aggregates": {
+      "dev": {
+        "expected_passages": 10,
+        "audited_passages": 10,
+        "passages_with_full_paragraph_coverage": 10,
+        "passages_passed": 10,
+        "passages_failed": 0,
+        "passages_unverified": 0,
+        "paragraph_pairs_scored": 31,
+        "source_paragraphs": 31,
+        "passages_with_lock_violations": 0,
+        "lock_violations": 0,
+        "mean_bge": 0.9799121002997121,
+        "min_passage_mean_bge": 0.9749850829442342,
+        "passages_below_080": 0,
+        "max_bidirectional_contradiction": 0.00032251107040792704,
+        "pairs_above_005": 0,
+        "passages_with_invisible_or_control": 0,
+        "passages_with_non_latin_alphabetic": 0,
+        "median_seconds": 70.2274785845002,
+        "total_seconds": 716.0874516089998
+      },
+      "test": {
+        "expected_passages": 10,
+        "audited_passages": 10,
+        "passages_with_full_paragraph_coverage": 10,
+        "passages_passed": 10,
+        "passages_failed": 0,
+        "passages_unverified": 0,
+        "paragraph_pairs_scored": 34,
+        "source_paragraphs": 34,
+        "passages_with_lock_violations": 0,
+        "lock_violations": 0,
+        "mean_bge": 0.9680773107444539,
+        "min_passage_mean_bge": 0.9373811483383179,
+        "passages_below_080": 0,
+        "max_bidirectional_contradiction": 0.011051501147449017,
+        "pairs_above_005": 0,
+        "passages_with_invisible_or_control": 0,
+        "passages_with_non_latin_alphabetic": 0,
+        "median_seconds": 59.19410113150002,
+        "total_seconds": 585.931437967
+      },
+      "full": {
+        "expected_passages": 20,
+        "audited_passages": 20,
+        "passages_with_full_paragraph_coverage": 20,
+        "passages_passed": 20,
+        "passages_failed": 0,
+        "passages_unverified": 0,
+        "paragraph_pairs_scored": 65,
+        "source_paragraphs": 65,
+        "passages_with_lock_violations": 0,
+        "lock_violations": 0,
+        "mean_bge": 0.9737215949938848,
+        "min_passage_mean_bge": 0.9373811483383179,
+        "passages_below_080": 0,
+        "max_bidirectional_contradiction": 0.011051501147449017,
+        "pairs_above_005": 0,
+        "passages_with_invisible_or_control": 0,
+        "passages_with_non_latin_alphabetic": 0,
+        "median_seconds": 60.47713276650006,
+        "total_seconds": 1302.0188895759998
+      }
+    }
+  }
+}
