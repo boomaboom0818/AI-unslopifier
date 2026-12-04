@@ -10,7 +10,6 @@ import time
 from pathlib import Path
 
 if os.path.exists("/dev/kfd"):
-    os.environ.setdefault("HSA_OVERRIDE_GFX_VERSION", "11.0.2")
     os.environ.setdefault("HSA_ENABLE_SDMA", "0")
 
 import torch
