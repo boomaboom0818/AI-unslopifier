@@ -1,0 +1,291 @@
+{
+  "source_commit": "41c49667e4a1e6ec0b8021260654533c8cd98793",
+  "preset": "human_first",
+  "torch_version": "2.14.0+rocm10.2.0",
+  "device": "cpu",
+  "corpus_sha256": "c919f1af74604f565d5dcd4ffe7a66ae324482db1966efd12b1e2732b86e0fd9",
+  "rows": [
+    {
+      "id": "dev-01",
+      "split": "dev",
+      "seed": 42,
+      "text": "In September, the optician had moved away, but the letter box was still bright from years of service. Every other bit of brass on Palmer Street had gone green. Anita ran her knuckle down the small flap And then bending to check whether it was right through the door. She could see the opposite kerb.\n\n\"You'll want the back,\" said a voice. It belonged to a boy who was sitting on the threshold of the next building and ate an orange with a spoon. They put things through there since the guy went.\"\n\nThere was no way through the passage without walking under the laundry. Anita let the wet corner of a shirt go across her forehead. Behind the shop stood three bins and a low door she knew from the year she broke her glasses. The optician went out without his apron and sent her in to wait for her father. The waiting room clock had been three hours slow. She had believed it all afternoon.\n\nAn envelope had caught itself in the hinge, just above the ground. Anita had been sent for a brown one with a crease down the middle. This one was blue, written in quick shorthand with her own name, that she couldn't place. It said please turn over in the corner where the stamp would go. She did. Someone had drawn a little diagram of the shop, the bins, and another door at the end of the yard where she remembered only a wall. She looked up. There was the wall. There, hanging over him and apparently lost in the dry shirts, was a small flight of iron steps.",
+      "source_sha256": "3fe8328ace45c4232254856d24c4139e74224feb11552d7b31f43e9e0439a205",
+      "elapsed_seconds": 59.53562593100003,
+      "words": 274,
+      "violations": [
+        "quote_altered:\"They put things through there since the man went.\""
+      ],
+      "paragraphs": [
+        {
+          "bge": 0.9836288690567017,
+          "forward_entailment": 0.998416543006897,
+          "reverse_entailment": 0.9985129237174988,
+          "max_contradiction": 5.468133167596534e-05
+        },
+        {
+          "bge": 0.9697226285934448,
+          "forward_entailment": 0.9966548681259155,
+          "reverse_entailment": 0.9958463311195374,
+          "max_contradiction": 0.00020905518613290042
+        },
+        {
+          "bge": 0.9934356808662415,
+          "forward_entailment": 0.9978673458099365,
+          "reverse_entailment": 0.9980650544166565,
+          "max_contradiction": 8.204958430724218e-05
+        },
+        {
+          "bge": 0.9883968830108643,
+          "forward_entailment": 0.992905855178833,
+          "reverse_entailment": 0.9963351488113403,
+          "max_contradiction": 0.0002985734899993986
+        }
+      ]
+    },
+    {
+      "id": "dev-02",
+      "split": "dev",
+      "seed": 43,
+      "text": "In the station yard a lady was selling persimmons out of a shallow wooden drawer. The drawer showed holes where the handles had been, and a tea towel set along its bottom. I waited while she counted my change in one hand, then out of her and wondered where I could rent a bike. She pointed behind me to the building behind me. The hire shop had no sign and the man inside was washing one shoe in a basin.\n\nI wanted to drive along the lake It took me the best part of an hour to reach a point where I could see water. A wall was built of warped tiles, their glazed sides turned on, and then an abandoned hotel with hammocks that were still stretched along the fence. In a hole in the wall I set foot and saw a chain of white floats, all tilted by the current. A horse had eaten the grass down to the stones. There I ate both persimmons and folded the paper of the Barrow woman into the smallest square I could create with sticky fingers.By late afternoon the road had begun to climb and the water had disappeared again. I rode on the bike the last half mile, after a row of low greenhouses whose plastic shells kept filling up with wind. On the other side of the climb, it was cold enough that I had to pull my hands out of the holes on my sleeves to run the brakes. The hotel turned out to have another entrance up there, and someone had put a clean tablecloth on a table in the front window. I thought about stopping. I had no light for the bike, so I rode the last of the daylight to get back down.",
+      "source_sha256": "67a95eb148a8e6d65ac87e2b2c0d684b80526651411812bf36688b7daa50f76b",
+      "elapsed_seconds": 70.26937944899998,
+      "words": 301,
+      "violations": [
+        "quote_altered:'s paper into the smallest square I could manage with sticky fingers.\n\nBy late afternoon the road had begun to climb and the water had disappeared again. I wheeled the bicycle the last half mile, past a row of low greenhouses whose plastic skins kept filling with wind. On the other side of the rise it was cold enough that I had to take my hands out of the holes in my sleeves to work the brakes. The hotel turned out to have another entrance up there, and someone had put a clean tablecloth on a table in the front window. I thought about stopping. I hadn'"
+      ],
+      "paragraphs": []
+    },
+    {
+      "id": "dev-03",
+      "split": "dev",
+      "seed": 44,
+      "text": "Behind the service hatch at the social club, my aunt had a number of cups for people they had earned by going there longer than anyone could remember. They were ordinary cups. Nobody got a name on any one of them. On the first Tuesday I was sent a list and I should learn it before the Whist players arrived. Mr. Howard had the thick white one, Elsie had china, and if you gave Fred anything with flowers on it, somebody would have to tell him about the time he was in the navy.\n\nI was fourteen and thought I already understood the job. There are nineteen names on the list, I said, but only 18 hooks. My aunt gave me the scissors and asked me to cut open a new bag of tea. I needed an answer and didn't cut the bag all the way. When I tipped it, the tea tipped sideways in the sink. We needed to remove the garbage trap and scrape it off with a fork.It was nearly nine when I found the nineteenth cup. It was upside-down on a saucer beside the telephone, with four two-pound coins underneath. At a small table where no one had been all night while my aunt placed milk in the refrigerator, I took it to the end of the hall. I put my money on the saucer. A man tapped me on the elbow and pointed across the street to the lit window of the flat above the butcher's. After that Tuesday I carried the cup over every week. The woman who lived there would open the door before I managed to reach the landing and ask me how many people came to listen to the whists.",
+      "source_sha256": "2ce4085689316f9b62c7ed04228a6d641a3133a3f5d12e8c839c5eae2b5fa648",
+      "elapsed_seconds": 91.05920418899996,
+      "words": 293,
+      "violations": [
+        "quote_altered:'t cut the bag all the way. When I tipped it, the tea shot sideways into the sink. We had to take the waste trap off and scrape it out with a fork.\n\nIt was almost nine when I found the nineteenth cup. It was upside down on a saucer beside the telephone, with four two-pound coins underneath. While my aunt put the milk in the fridge I took it down to the end of the room, to a small table where no one had been all evening. I put the money in the saucer. A man tapped me on the elbow and pointed across the street to the lit window of the flat above the butcher'"
+      ],
+      "paragraphs": []
+    },
+    {
+      "id": "dev-04",
+      "split": "dev",
+      "seed": 45,
+      "text": "A wooden spoon lasts in a kitchen for years because no one has thought of a clever way to remember when it has worn out. Its bowl goes black, its handle splits a little at the end, and you find it harder and harder to scrape an omelette out of a pan. You reach for it anyway. Then set a new wooden spoon beside it. For a while you have twice as many spoons and only use one.We're supposed to get rid of stuff we don't own. This is a great tip for coat sizes in the wrong size, especially when someone else can wear it. It's harder to apply to the spoon. It is being saved for a wedding cake you may never make, or for the day you have enough people to dinner to need two pans of eggs. The old one could break tomorrow. At a certain point all these practical explanations give way to the frank admission that a new thing in a drawer is still a small pleasure, even when the drawer is shut.\n\nTo see how long the enjoyment extends, try to borrow a spoon from a neighbor. You're gonna enjoy taking it back. They'll ask you what you've done with it and you've forgotten what was ordinary. This is a very cheap way to get customers to admire your soup. It also leaves an empty place in the drawer that would be absurd to rush to fill up. The next time you open it, the old spoon might sit at an angle, as a spoon will do with little room to spare.",
+      "source_sha256": "c9b8949ee340327d3adecca867b987c4d6567ce6477f2512a41365d5f6e987bc",
+      "elapsed_seconds": 78.20128015199998,
+      "words": 275,
+      "violations": [
+        "quote_altered:'t use. This is good advice for a coat in the wrong size, particularly if someone else can wear it. It is harder to apply to the spoon. It is being saved for a wedding cake you may never make, or for the day you have enough people to dinner to need two pans of eggs. The old one could break tomorrow. At a certain point all these practical explanations give way to the frank admission that a new thing in a drawer is still a small pleasure, even when the drawer is shut.\n\nTo see how far the pleasure extends, try borrowing a spoon from a neighbour. You will enjoy taking it back. They will ask what you made with it and you'"
+      ],
+      "paragraphs": []
+    },
+    {
+      "id": "dev-05",
+      "split": "dev",
+      "seed": 46,
+      "text": "When the railway in Bishop Waltham was constructed in 1863, the terminus was under the old market town. The person who carried a package down the high street had to allow the walk as well as the train. What the railway promised was a link to Botley where passengers could reach the line to Fareham or Eastleigh. The branch was short, even if its distance was less than when everything beyond the city went by road.The branch also made a difference to goods that could wait. A consignment of bricks would never bring in the revenue per pound that a sack of delicate fruit might, and it made no sense to transport bricks an extra mile by wagon when a truck could be pulled near the site. The station's location has therefore made something of a virtue of its distance from shops. A horse coming from a works south of town had no business ascending a hill just to get down it again.\n\nPassenger services ended in 1932. Freight transport lasted for decades, which meant that the building lost one of its public uses long before the line itself ended. In the life of the station there had been an unpleasant distance where a resident could post a letter and see plausibly how the bag went into a railway line and still had to make the same journey on a road. The passenger timetable is taken out of the story and the line is left for another generation of serving the town. The freight receipts are removed from it and much of the railroad history of this generation disappears.",
+      "source_sha256": "3d4f86a4339d5cd7f404f00e1091df173ff654cd14299bcf5a40f3f7acd57ee5",
+      "elapsed_seconds": 74.183514908,
+      "words": 266,
+      "violations": [
+        "quote_altered:'s Waltham in 1863, the terminus stood below the old market town. Anyone carrying a parcel down from the High Street had to allow for the walk as well as the train. What the railway offered was a connection at Botley, where passengers could join the line towards Fareham or Eastleigh. The branch was a short one, though distance counted for less than it had when everything beyond the town went by road.\n\nThe branch also made a difference to goods that could wait. A consignment of bricks would never bring in the money per pound that a sack of delicate fruit might, and it made no sense to carry bricks an extra mile by wagon if a truck could be loaded near the yard. The station'"
+      ],
+      "paragraphs": []
+    },
+    {
+      "id": "dev-06",
+      "split": "dev",
+      "seed": 47,
+      "text": "The bedroom that the agent called the third room contained a desk and a half closet. Nina asked what happened to the other half. Though it might have broader significance for the street generally, the agent made a move with his hand that she understood to indicate a skip. She was shut down with a clipboard and was planning to write all the measurements in one place. The agent looked over her shoulder and waited for her to give up a figure.Her brother had told her to check that the windows opened. The sash of the small room had been painted in a closed form. When she released it, a thin line of white paint had been detached from the threshold. Beyond the glass there was a paved courtyard with three types of concrete. A small chair stood on its side under the drain. She could hear a washing machine through one of the open windows and a man laughing with almost exactly the sound her father used to make when he lost at cards.\n\nThe agent went down to get a call. Nina took the clipboard into the doorway. Someone had marked the height of a child on the frame above and above, until the baby was too high for him to hesitate a little on the carpet. There was another mark high above the rest, drawn by freehand. By his side, in pencil, was the word Dad. She placed the clipboard down, and poked her thumbnail into the small groove in the wood. The mark had been made before the final coat of paint. The agent had informed her that the house was newly decorated, and so she planned to ask him who did it.",
+      "source_sha256": "93f65791cd5bab1e4fafbac8536b9bb0639adc01d20ca7c8bb4788f4c88a339c",
+      "elapsed_seconds": 100.55306866800004,
+      "words": 278,
+      "violations": [],
+      "paragraphs": []
+    },
+    {
+      "id": "dev-07",
+      "split": "dev",
+      "seed": 48,
+      "text": "Two timetables were made in a frame at the end of the quay, one printed and one in blue ink. The printed schedule showed a crossing at 3:20. The handwritten version said the boat would go when the tide would, which was less clear than I anticipated. There was a bakery close enough to the water to get a roll that I could still find on the gangway. I went twice. Between visits, the gangway lay so steeply against the stones that the very end of it was under water.\n\nAn elderly woman had been waiting since before I arrived. She sat on a folding stool with shopping bags between her legs and held her hat on her lap when the wind was beating her. I asked if the boat would turn up before four. She pointed to a pole near the fuel shed and said look at the white part. He had a band of paint about as long as my forearm. Water came through a seam in the quay and covered it from below, and when there was half a hand's breadth of white left the skipper came out of the bakery.\n\nI stayed outside at the crossing. Behind the islands I had made from the land were names I had taken from the map, without any clue what separated them. On the far side it was cloudier. At the landing, the woman put her hat on so that she would have a hand for each bag. I held the loose end of her folding stool while she went out. The road to the village was so steep that I could see the white band again before I reached the summit.",
+      "source_sha256": "07a2b4915531b07adfc0b40fea19e68d4cc6d10b46850d8fa2b8a52a7fcd6d21",
+      "elapsed_seconds": 66.19483583499982,
+      "words": 285,
+      "violations": [],
+      "paragraphs": [
+        {
+          "bge": 0.9718969464302063,
+          "forward_entailment": 0.9978019595146179,
+          "reverse_entailment": 0.9977319240570068,
+          "max_contradiction": 0.00011934159556403756
+        },
+        {
+          "bge": 0.9854594469070435,
+          "forward_entailment": 0.9948670864105225,
+          "reverse_entailment": 0.9958400726318359,
+          "max_contradiction": 0.00018448938499204814
+        },
+        {
+          "bge": 0.9834349155426025,
+          "forward_entailment": 0.9969000816345215,
+          "reverse_entailment": 0.9978526830673218,
+          "max_contradiction": 7.232398638734594e-05
+        }
+      ]
+    },
+    {
+      "id": "dev-08",
+      "split": "dev",
+      "seed": 49,
+      "text": "My father had his arm in a sling when he taught me to put up a fence. The job could have continued but a dog had got out through our garden, and the neighbors on the opposite corner had started shutting their kitchen door during the day. We inherited the old wire along with the house. I knew how to work it over the head of a nail to save myself getting to the gate. The dog solved a similar problem with his nose.There were three useable posts in the shed and an old tin full of staples. My father put aside every fifth staple, especially all the loose and bent ones. I thought he was making some point about thrift. It turned out that the can had rusted under and he was hitting the staples in a saucer a few at a time so that the bottom did not collapse. I carried it up the garden with both hands anyway. He had offered me the saucer out of his own lunch cup.I had the first stake remounted so far that the top was level to my knee. He held the old wire against it, looked at me and said, How high is that dog? I was trying to raise the stake when our neighbour came out with a mattock. He had seen us from the kitchen and searched for ten minutes if we were the kind of people who felt insulted when they were helped. We worked till the light went. The fence is now long gone, but on rainy days you can still trace the line we made, because the ground there becomes darker than the rest of the garden.",
+      "source_sha256": "0faa3929cb988619a7be0adbca9b581023422adff9899415e23830a6fabee922",
+      "elapsed_seconds": 62.116460454999924,
+      "words": 284,
+      "violations": [],
+      "paragraphs": []
+    },
+    {
+      "id": "dev-09",
+      "split": "dev",
+      "seed": 50,
+      "text": "It's awkward to leave a radio with someone who may take it apart while you watch. You see what button is loose and you can ask them how bad the crack was yesterday, but at the minute the case is open, it becomes clear how many words your account consists of for the sound. For a minute or two, what you'd really like is to have the machine back together so you can demonstrate what's wrong with it.\n\nThe person who dismantles it wants to hear your story. How long has it been doing this? Does it happen with batteries? They do not expect you to understand how it works. When you leave, they expect you to know if you leave it plugged in. The bench is quite high and there is nowhere to put your elbows, so you have to stand there and really think about the plug. This is probably the first time someone has asked you to account for all the years you have spent in the company of a transistor radio.In repair coffee people return a thing that works or give you a piece of paper with the name of a part that might eventually make it work. This can be an uncomfortably public way of learning that you are fond of your possessions. Last month a woman carried in a kitchen scale with a cracked lid and informed three people at the sign-in desk that she could easily afford a replacement. She went to the bench and wiped the dust from the number display with her sleeves before she let him see.",
+      "source_sha256": "1a0de741afbb0dacf7d4b746cfd0433344287e33c8c1a161ec638f478dfdfdfe",
+      "elapsed_seconds": 58.503560964000144,
+      "words": 275,
+      "violations": [],
+      "paragraphs": []
+    },
+    {
+      "id": "dev-10",
+      "split": "dev",
+      "seed": 51,
+      "text": "The fountains that began appearing in London streets in 1859 placed drinking water in a place that already had rules about who might stop and how far. The person in a shop with business could enter it. A person looking to draw water might queue, hold a vessel, or lift a cup when someone else let go of it. The first fountain from the association behind the scheme was set in the wall of St Sepulchre's churchyard, beside Newgate Street. He provided another reason to stop in an occupied place.A visitor who only looks at the architecture could lose the point of the chain that held the drinking cup. The cup had to be hung where someone short could grab it without falling even further than the basin when let down. There would be no attendant to retrieve it. A fountain seen from across the street might be a beautiful fountain, but the cup was the one that needed to understand how to use a new user. Having two cups on some fountains saved time and required one to remain in use if the other was to be removed.Finally, the association installed water troughs and fountains. Approaching a trough with a horse pulling a cart made different demands on the street from crossing it with a cup in mind. There had to be room at the kerb for the horse's head and the cart behind it, and room for other drivers to pass. Surviving troughs of now often have flowers in them. In use, they were transporting water to a height that gives a good estimate of the amount of the city displaced at the rate of an animal to drink.",
+      "source_sha256": "b92f4b1b70fd704b12d00cb25ee415db564edf2f0b7f54bb5c9b6f8cb8bef89e",
+      "elapsed_seconds": 64.68942479099996,
+      "words": 284,
+      "violations": [
+        "quote_altered:'s churchyard, beside Newgate Street. It furnished another reason to stop in a busy place.\n\nA visitor looking only at the architecture could miss the point of the chain which held the drinking cup. The cup had to hang where someone short could reach it, without falling much farther than the basin when let down. There would be no attendant to retrieve it. A fountain seen from across the road might be a handsome work in stone, but the cup was the part that a new user had to know how to operate. Keeping two cups on some fountains saved time and let one remain in use if the other had to be replaced.\n\nThe association eventually installed troughs as well as fountains. Approaching a trough with a horse pulling a cart made different demands on the street from crossing it with a cup in mind. There had to be room at the kerb for the horse'"
+      ],
+      "paragraphs": []
+    },
+    {
+      "id": "test-01",
+      "split": "test",
+      "seed": 52,
+      "text": "In the box with costumes there were five velvet sleeves and the sleeve of a sixth. Joe had been sent out to count them for insurance, which gave no direction for a sleeve. He turned over the cardboard cover to look for an old inventory. On his underside, someone drew a large pencil arrow. The arrow pointed towards the back wall of the warehouse, although it might have pointed to the door anyway if it had lifted the lid in the opposite direction.He took the sleeve upstairs. Mrs. Kemp was making a cup of tea between the windows of the dress circle, where she could see if anybody came into the theatre. She had hard square eyes, which she put at the end of her nose to examine the sleeve.“Good,” she said. “Can you take it down to Number Six and see what they say?”\n\nNumber Six was locked. It had a round fan above the door, black with dirt on top, and a pencil lying on the carpet outside. Joe dropped down to pick up the pencil. There was a scent of orange peel and hot wire.Inside the room a man said he would only need another minute. Although the door was wide enough to hold most of the orchestra together on a Saturday night, his voice was surprisingly clear. Joe stood up and felt the end of the sleeve slide through his fingers. He raised his free hand to knock. At that instant, the man coughed on the other side of the door, and Joe immediately saw his lilty breath. I'd been waiting three weeks for that guy to return his phone call.",
+      "source_sha256": "3773b2b11d882b5d0204186208127b845cb786fe57f3f2b8e7b9270d70f872f6",
+      "elapsed_seconds": 63.690015915000004,
+      "words": 282,
+      "violations": [
+        "quote_altered:'d lifted the lid in the opposite direction.\n\nHe took the sleeve upstairs. Mrs. Kemp was making a cup of tea between the windows of the dress circle, where she could see if anybody came into the theatre. She had hard, square spectacles which she pushed to the end of her nose in order to inspect the sleeve.\n\n“Good,” she said. “Can you take it down to Number Six and see what they say?”\n\nNumber Six was locked. It had a round ventilator over the door, black with dirt across the top, and a pencil lying on the carpet outside. Joe stooped to pick up the pencil. There was a smell of orange peel and hot wire.\n\nInside the room a man said he would only need another minute. His voice was quite clear, although the door was thick enough to keep most of the orchestra out on a Saturday night. Joe stood up and felt the end of the sleeve slide through his fingers. He raised his free hand to knock. At that instant the man on the other side of the door coughed, and Joe recognised the little intake of breath afterwards. He'"
+      ],
+      "paragraphs": []
+    },
+    {
+      "id": "test-02",
+      "split": "test",
+      "seed": 53,
+      "text": "We left the car in the bottom quarry. The street on the map ran a little farther, but the top lay in the shade and the snow had a smooth surface with deep black tracks where another vehicle had rotated. I had brought boots and a walking stick along with a thermos flask of tea that Luke used when he went through the boot to look for his gloves. He accepted the tea and said that he would ask me about the stick later.There was a footpath through the quarry above us that had been constructed to take stone down without moving carts around the longer bend. I had expected a steep chute. We found a series of low steps, each large enough to climb on both feet, and a cup on the side of the descent carried. On the highest step I glanced around and saw that the route we had traveled was actually on the opposite end of the valley. We had crossed over a bridge without seeing it.The summit took relatively short time. We had missed the view. Something brilliant moved to our left inside the fog and where it crossed the street we noticed a yellow plastic strip tied to a fence. Tea had lost such heat that it was possible to drink it directly from the flask.We turned around a few minutes later. I came down; I could feel the mugs in the stone through the soles of my boots. A lady with a dog passed through on her way up and told me how the light was on the top. Luke looked up through the cracked notch and said it was better there and stood there until the dog decided which series of footsteps he would follow.",
+      "source_sha256": "a890bd9cd31d3dbfa9efee0b39ec104d2583ec058c7e7f947e892bfbd964e85b",
+      "elapsed_seconds": 69.98674712599995,
+      "words": 290,
+      "violations": [],
+      "paragraphs": []
+    },
+    {
+      "id": "test-03",
+      "split": "test",
+      "seed": 54,
+      "text": "In July I could have ridden the bus all the way to the hospital, but in July my mom insists on taking off and walking in front of the picture house. There was a bakery beside it which sold yesterday's cream buns for sixpence. If I asked her how they could be yesterday's buns when we had only arrived that morning first thing, she led me out to the back door and let me watch the trays being loaded into a van. Some mornings like this would use all the time we'd left to walk.My grandmother was in an ordinary neighborhood with a window that gave a brick wall. Directly below it was a lean-to that the porters used to transport oxygen cylinders in and out of the rain. On the stairs I could tell by the clang of the cylinders whether the day's work had started. I liked the porters I'd seen from the main entrance. In my head they were always the same two guys, though one never wore a cap and there were three of them on some days.When we visited her the morning before she was transferred, I had left one of the cream buns. My mother was talking about a package under a chair to a girl in the bed next door. My grandmother stuck the bun into his newspaper and asked me to eat it on the bus home. Upstairs, she said, so it would take longer. She always made me wait for a front seat when we drove up and would stay on the bus for an additional stop if we were unlucky. That morning, I waited down with the paper bag on my knee until the bus approached our neighborhood. I thought I could still go up if I first put the bag somewhere safe.",
+      "source_sha256": "a6edbfa5e87f6b754c68079e4143e4035471b520b4828a15512d5d4a18f12848",
+      "elapsed_seconds": 66.00716498999986,
+      "words": 308,
+      "violations": [],
+      "paragraphs": []
+    },
+    {
+      "id": "test-04",
+      "split": "test",
+      "seed": 55,
+      "text": "A public library gives a lift to a book simply by making it harder to find. Look at a shelf, find the width of a thumb, and guess where it would've been. For a moment, you have the pleasant certainty that someone in the same district, and possibly someone you once shared an umbrella with, also wanted the advice of a guy who in 1938 wrote about apple trees. You can book it at the counter. The next morning you may find that you now know a great deal more about him than a reader who could have carried the book away at once.\n\nThere are people who won't borrow a book their friends have recommended in case they meet the friend before they have read it. The library will solve this for her. Nobody need know what was asked for or whether it actually arrived. Also, it will go discreetly back into the hands of the librarian if its reader gives up after the introduction. It can take years to learn what a talent is at a friend's.The datesheet was once a small document in its own right. There were several hands in it if the book was old enough; some impressions moved sideways and one almost always got so blurry that it needed to be held to the window. Before I read the book I used to start there. It had something to do with looking for company, although I would have been annoyed if the library had assembled the previous readers to chat about pruning. The consolation was being able to sit in a room by myself with proof that someone else had already done so.",
+      "source_sha256": "95932104adcb034ab7dd5245876b69a07b2cdf57cb5da50958ca16041ae93d65",
+      "elapsed_seconds": 66.08685683599992,
+      "words": 287,
+      "violations": [
+        "quote_altered:'s breadth of space, and guess where it would have been. For a moment you have the pleasant certainty that somebody in the same district as you, and possibly somebody with whom you once shared an umbrella, has also wanted the advice of a man who wrote about apple trees in 1938. You can reserve it from the counter. The next morning you may find that you already know a great deal more about him than a reader who could have taken the book home at once.\n\nThere are people who won'"
+      ],
+      "paragraphs": []
+    },
+    {
+      "id": "test-05",
+      "split": "test",
+      "seed": 56,
+      "text": "A company that built a railway station in a growing city could buy a place with a good approach to taxis or a space with a reasonable approach to trains. At Euston, where the London and Birmingham Railway reached its London terminus in 1837, the railway was already close to the northern boundary of the built-up city. The room was big enough to design a booking office and station yards. The journey to the train still required a change in levels and a passing through a place ruled by the company's servants.The portico at the entrance was outstanding enough to carry out some of the work of the address. A man running a cab had no real interest in whether the masonry was part of the train shed. He did need his driver to know where to stop. After the company attracted him to the yard, the company still had to determine what to do with the luggage and when the own men would take control. The habits passengers encountered at other stations were among the ones a new station on another line could take for granted.Stories of the old station jump around from the construction of the arch to the arguments about its demolition in the 1960s. But it leaves over a century during which it was possible for a person to go under it every working day and scarcely look up. The railway had become part of the city in the practical sense that it had regular users with their own ideas on the fastest way in. A gate of such size remained useful to someone to arrive the first time. It was chiefly to someone who was late every Wednesday, an indication of how much ground remained to cover.",
+      "source_sha256": "3601e17cbb74e30cc1ccbcd513750c6198c372e8e1c47540a9c9e1b8d7030f1d",
+      "elapsed_seconds": 68.41783614700012,
+      "words": 296,
+      "violations": [],
+      "paragraphs": []
+    },
+    {
+      "id": "test-06",
+      "split": "test",
+      "seed": 57,
+      "text": "At the close of the sale the drawing was among the unsold objects. A woman in a velvet collar was reading a letter, with one foot on a hassock. There was no suggestion of a room beyond what you could tell from two legs of chair. Dwyer had sold better designs for a shilling. He kept this one behind the desk, attracted by the care that had gone into the woman’s right shoe.\n\nTwo months later, a man in a collar came far too clean for the road to ask for it. His hat had left a red mark on his forehead. He turned to ask if the drawing was signed and rubbed his thumb over the stain in the lower part, where someone had washed off a name and a small paper with him. He did not know how he knew it was there.\n\nDwyer turned the drawing round. In the back there was a number with blue ink. Although they seemed to have been written in different hands, it matched the number on a thin strip of card in the man’s wallet. The man took out his purse. Dwyer secured the drawing and found himself writing the price on the brown paper with a very blunt pencil, so he needed to press twice.On his way home, he stopped in the pub and asked if the new landlord knew the woman who had roost in the house before. She went to see her sister, called the landlord, but you can try her son at the station. Dwyer took the beer and went home. In the hall was an umbrella stand with a hassock beside it. It was a long dent over the ceiling, where his wife rested her feet.",
+      "source_sha256": "c117172711347b1f6fe9357afaf8bc4d3311656fa3ca77b2a19fcc70a20d7670",
+      "elapsed_seconds": 74.47172148200002,
+      "words": 293,
+      "violations": [],
+      "paragraphs": []
+    },
+    {
+      "id": "test-07",
+      "split": "test",
+      "seed": 58,
+      "text": "The inland road took me because there was an open stall on the turning road. The owner sold postcards and had a cake under a wire cover. The postcards marked the coast, though both of us and the cake had already arrived about four miles from it. Almost all the maps were from a red fishing boat placed diagonally against the harbour wall. Every time a man took a card out of the shelf, another identical card was forward to replace it.The route followed a narrow stream through ground, where small round pieces of soil spread between the reeds. There were flat rocks every few hundred feet over the water. On each side there was a green track big enough to place one foot in front of the other. One cyclist caught up while I was standing on one of them. He nodded seriously, lifted the front wheel over the handlebar and brought the bike on the rear wheel without stepping into the current. It was a wonderful piece of work. We both looked down to see if he left a trail that would tell us how he did it.After the village, the road was abruptly spreading. The new surface was so light that it seemed to be full of water from the hill and I could see the cyclist gradually ascending it. I sat down on a concrete bench and ate a piece of the cake of the stand holder. The sea was now nine miles from it by road. The air released from it was still salty enough to dry the bicycle spokes and, in the next village, I found a red boat that leaned on a hangar with a yellow pump inside.",
+      "source_sha256": "4cfc1438dac3b96b13df630f65a1b8fc201ae3e99082067714be3616830f408b",
+      "elapsed_seconds": 86.99308041500012,
+      "words": 281,
+      "violations": [
+        "quote_altered:'d done it.\n\nAfter the village the road widened abruptly. The new surface was so light that from the hill it looked full of water, and I could see the cyclist moving slowly up it. I sat down by a concrete bench and ate a slice of the stallholder'"
+      ],
+      "paragraphs": []
+    },
+    {
+      "id": "test-08",
+      "split": "test",
+      "seed": 59,
+      "text": "I learned to set type one winter from a guy who had part of his forefinger missing. He was the caretaker in my school and learned how to set up a type - iframe for envelope labels that the office never seemed to have enough of. It was my job to help him during his last period on Friday when the call for football took every other boy of my age out of the building. When I was 13 years old, no good at football and relieved to be somewhere where the ink smells?He kept an old sheet pinned on a post with a grid of letters. I wanted to place the words in the grid directly down under the letters, which meant a lot of moving back and forth. He pulled the lattice away and gave me a dirty piece of paper with the address in big letters. He said 'First I was to read a little way ahead and then to try to work out the sounds of the words in my head. It took a few weeks to really grasp what he meant. There was an afternoon in March when he came out to take a grocer's order and left me to finish up a whole letter, but later I could never remember whether the first letter I had put into the composing stick was an n or a u. I closed the frame and got a test, and the first line in the inclination came out like a road that entered the hills. I needed to fold it and put it in my bag while I still had time. In the end, I pulled a second print and placed a mark at his top spot and left both copies on the stone so he could find them.",
+      "source_sha256": "ac67186d7149258bdb2ecd3ae86073c07984cf5180c0d2fc2b4848c684dbe04c",
+      "elapsed_seconds": 85.39456138600008,
+      "words": 293,
+      "violations": [],
+      "paragraphs": []
+    },
+    {
+      "id": "test-09",
+      "split": "test",
+      "seed": 60,
+      "text": "A receipt can stay for months in a jacket pocket, without it weighing enough to make its whereabouts known. When you finally see it, the shopping list often fades. It can be said almost so much by the shape of the paper and which pocket it was made of. The one who folded without the rubber band was probably the book shop. The one who turned very carefully from the inside out to read was definitely the day he had to buy an extra set of keys.The person who invents a better way to preserve records should get to spend some time with one of these deleted slips. How often do we need to know where we spend four pounds? How often could we remember the afternoon, given the words bottle, 500 ml? A record should yield information that someone needs, but it may also be the only piece of the day that has stayed while the rest has pulled out of place. It doesn't take much. A friend's account of a walk may begin with having to buy an umbrella.\n\nUntil recently my tailor offered me such a small slip! I would have lost it every time if he hadn't folded it in the ticket pocket of the pants before I left. The slip bore a quantity and a price. Once I found the suit one month later in an old suit I was bringing to a funeral, and remembered having put it on in his back bedroom while builders next door were making loud noise. I put that slip back. It had been an ordinary morning for both him and the builders. At the funeral, I knew exactly where I should hit the thumb to find it.",
+      "source_sha256": "57c3a75f0f95e30df64f52020d0b2e74597d2cea9ff5c7f487fe624a02ebe372",
+      "elapsed_seconds": 86.981474553,
+      "words": 284,
+      "violations": [],
+      "paragraphs": []
+    },
+    {
+      "id": "test-10",
+      "split": "test",
+      "seed": 61,
+      "text": "A telegraphic cable came to a place where an office could be erected near the water and where the line could be kept on earth to someone willing to pay for a message. At Porthcurno, on the coast of Cornwall, this meant that cables reaching Britain from abroad came ashore in a bay with a small settlement behind it. While the person who handled it sat in a room a short stroll from the beach, a message could go further. The arrangement depended on labour at both ends of the cable and at intermediate stations, many of them farther from the people whose affairs they carried.\n\nWhat moved through an office of this kind was easily confused with what appeared on its equipment. A mark on a tape was legible to someone with the right training, but the sender and eventual recipient needed a document in a language they could read. Work came in at all hours. One operator learned to see where a message went and began the next before he had any interest in what either operator said. The paperwork had to be kept in place quite independently from the personal documents that he described.The building became a training centre as well as a station. A stranger sent there had to learn the circuits and procedures for delivering a message and could be sent abroad after learning. Consequently the station could take commuters in about the same direction as the traffic they handled. The difference was in the time it took to get to the other end. A man leaving London for an overseas office could arrange to have a message travel ahead confirming that he was on his way.",
+      "source_sha256": "d2a5cb7fe054d39c80817fe5217afa7247aee10c12f53f2488d849e30109de7c",
+      "elapsed_seconds": 92.28777522399992,
+      "words": 285,
+      "violations": [],
+      "paragraphs": []
+    }
+  ]
+}
