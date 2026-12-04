@@ -61,7 +61,7 @@ def normalized_text(text):
     return " ".join(text.casefold().split())
 
 
-def load_groups(corpus, calibration, baseline, split):
+def load_groups(corpus, calibration, baseline, split, deployed=None):
     synthetic = corpus["synthetic"]
     human = corpus["human"]
     synthetic_ids = validate_rows(synthetic, "synthetic")
@@ -98,6 +98,15 @@ def load_groups(corpus, calibration, baseline, split):
         if any(normalized_text(text) in independent_texts for text in texts.values()):
             raise ValueError("Baseline text overlaps human references or calibration")
         groups["baseline"] = [dict(row, text=texts[row["id"]]) for row in raw]
+    if deployed is not None:
+        deployed_ids = validate_rows(deployed, "deployed UI output")
+        if deployed_ids != synthetic_ids:
+            raise ValueError("Deployed UI output must cover the frozen synthetic corpus")
+        texts = {row["id"]: row["text"] for row in deployed}
+        independent_texts = {normalized_text(row["text"]) for row in corpus["human"] + calibration}
+        if any(normalized_text(text) in independent_texts for text in texts.values()):
+            raise ValueError("Deployed UI output overlaps human references or calibration")
+        groups["deployed"] = [dict(row, text=texts[row["id"]]) for row in raw]
     return groups
 
 
@@ -144,7 +153,7 @@ def summarize_scores(scores, threshold, calibrated):
         summary["calibration_fpr"] = rates(scores["calibration"], threshold, calibrated)
     else:
         summary["probability_threshold"] = 0.5
-    for group in ("raw", "baseline"):
+    for group in ("raw", "baseline", "deployed"):
         if group in scores:
             summary[group] = {
                 "auroc_against_human": auroc(scores[group], scores["human"]),
@@ -184,6 +193,7 @@ def reusable_scores(report, inputs, group_rows, name, device, batch_size, precis
             "raw": ("corpus",),
             "human": ("corpus",),
             "baseline": ("corpus", "baseline"),
+            "deployed": ("corpus", "quality"),
             "calibration": ("calibration",),
         }[group]
         if any(old_inputs.get(role, {}).get("sha256") != inputs[role]["sha256"] for role in roles):
@@ -319,47 +329,57 @@ def render_metrics(report):
     lines = [
         "## Detector results",
         "",
-        "| Partition | Detector | Raw AUROC | Eligible | Human false positives | Raw flagged | Frozen baseline flagged | Baseline AUROC | Relative drop |",
-        "| --- | --- | ---: | :---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Partition | Detector | Raw AUROC | Eligible | Human false positives | Raw flagged | Frozen baseline flagged | Baseline AUROC | Baseline relative drop | Deployed UI flagged | Deployed AUROC | Deployed relative drop |",
+        "| --- | --- | ---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for name, detector in report["detectors"].items():
         partitions = dict(detector.get("metrics_by_split", {}))
         partitions["Full" if report["split"] == "all" else report["split"]] = detector["metrics"]
         for partition, metrics in partitions.items():
             raw = metrics["raw"]
-            baseline = metrics.get("baseline")
             raw_auc = raw["auroc_against_human"]
-            baseline_auc = f"{baseline['auroc_against_human']:.3f}" if baseline else "—"
             raw_rate = raw["tpr"]["rate"]
-            relative_drop = (
-                f"{1 - baseline['tpr']['rate'] / raw_rate:+.1%}" if baseline and raw_rate > 0 else "—"
-            )
+            comparisons = []
+            for group in ("baseline", "deployed"):
+                result = metrics.get(group)
+                if result is None:
+                    comparisons.extend(["—", "—", "—"])
+                    continue
+                tpr = result["tpr"]
+                relative_drop = f"{1 - tpr['rate'] / raw_rate:+.1%}" if raw_rate else "—"
+                comparisons.extend([format_rate(tpr), f"{result['auroc_against_human']:.3f}", relative_drop])
             lines.append(
                 f"| {partition} | {name} | {raw_auc:.3f} | {'Yes' if raw_auc >= 0.85 else 'No'} "
                 f"| {format_rate(metrics['human_fpr'])} | {format_rate(raw['tpr'])} "
-                f"| {format_rate(baseline['tpr']) if baseline else '—'} | {baseline_auc} | {relative_drop} |"
+                f"| {' | '.join(comparisons)} |"
             )
     lines += [
         "",
         "Eligibility uses raw AI versus human AUROC ≥ 0.85. Relative drop is the change in the flagged "
-        "rate (raw minus baseline) divided by the raw flagged rate. It is undefined when the raw rate is zero.",
+        "rate from raw passages to each output group divided by the raw flagged rate. "
+        "Negative values indicate an increase. The drop is undefined when the raw rate is zero.",
         "",
-        "| Detector | Human mean AI probability | Raw mean AI probability | Frozen baseline mean AI probability |",
-        "| --- | ---: | ---: | ---: |",
+        "| Partition | Detector | Human mean AI probability | Raw mean AI probability | Frozen baseline mean AI probability | Deployed UI mean AI probability |",
+        "| --- | --- | ---: | ---: | ---: | ---: |",
     ]
     for name, detector in report["detectors"].items():
-        metrics = detector["metrics"]
         if name == "fast-detectgpt":
             continue
-        values = []
-        for group in ("human", "raw", "baseline"):
-            probability = metrics.get(group, {}).get("mean_ai_probability")
-            if probability is None and detector["scores"].get(group):
-                probability = statistics.mean(
-                    0.5 * (1 + math.tanh(score / 2)) for score in detector["scores"][group].values()
-                )
-            values.append(f"{probability:.3f}" if probability is not None else "—")
-        lines.append(f"| {name} | {' | '.join(values)} |")
+        partitions = dict(detector.get("metrics_by_split", {}))
+        pooled = "Full" if report["split"] == "all" else report["split"]
+        partitions[pooled] = detector["metrics"]
+        for partition, metrics in partitions.items():
+            values = []
+            for group in ("human", "raw", "baseline", "deployed"):
+                probability = metrics.get(group, {}).get("mean_ai_probability")
+                old_scores = detector["scores"].get(group)
+                if probability is None and partition == pooled and old_scores:
+                    probability = statistics.mean(
+                        0.5 * (1 + math.tanh(score / 2)) for score in old_scores.values()
+                    )
+                values.append(probability)
+            probabilities = " | ".join(f"{value:.3f}" if value is not None else "—" for value in values)
+            lines.append(f"| {partition} | {name} | {probabilities} |")
 
     lines += [
         "",
@@ -548,6 +568,10 @@ def attach_quality(report, corpus, quality, hashes):
     corpus_hash = report["inputs"]["corpus"]["sha256"]
     if corpus_hash != hashes["corpus"]["sha256"] or corpus_hash != quality["corpus_sha256"]:
         raise ValueError("Quality audit, detector report, and corpus artifact must reference the same corpus")
+    if "deployed" in report["documents"] and (
+        report["inputs"]["quality"]["sha256"] != hashes["quality"]["sha256"]
+    ):
+        raise ValueError("Quality audit differs from the scored deployed artifact")
     originals = {row["id"]: row for row in corpus["synthetic"]}
     ids = validate_rows(quality["rows"], "quality audit")
     if not ids <= originals.keys():
@@ -638,30 +662,70 @@ def format_quality_value(value, precision=4):
     return f"{value:.{precision}f}" if value is not None else "—"
 
 
+def attach_watermark(report, path):
+    evidence = read_json(path, report["inputs"], "watermark")
+    summary = evidence.get("summary")
+    if not summary or not summary["total"] or summary["total"] != len(evidence["rows"]):
+        raise ValueError("Watermark audit is incomplete")
+    report["watermark_verification"] = {
+        key: value for key, value in evidence.items() if key != "rows"
+    }
+
+
+def render_watermark(evidence):
+    summary = evidence["summary"]
+    initially_below = len(summary["initially_below_threshold_indices"])
+    initially_above = summary["total"] - initially_below
+    return [
+        "## Fixed SynthID watermark audit",
+        "",
+        f"The independent CPU run used the `{evidence['preset']}` configuration from "
+        f"`{evidence['evaluation_source']}` at revision `{evidence['source_commit']}` "
+        f"on the {summary['total']} fixed passages in `{evidence['corpus']}`.",
+        "",
+        f"- {summary['below_threshold_after']}/{summary['total']} passages "
+        f"({summary['below_threshold_after_rate']:.1%}) scored below the fixed cutoff of "
+        f"{evidence['threshold']} after processing.",
+        f"- {initially_below} started below the cutoff. "
+        f"Of the {initially_above} passages at or above it, "
+        f"{summary['crossed_below_threshold']} crossed below it.",
+        f"- The audit {'met' if summary['passed_audit_target'] else 'missed'} its "
+        f"{summary['audit_target_rate']:.0%} target. The full harness "
+        f"{'met' if summary['passed_full_harness_target'] else 'missed'} its "
+        f"{summary['full_harness_target_rate']:.0%} target.",
+        "",
+        "See [the frozen audit artifact](provenance/human_first_synthid.json) for per-passage results.",
+    ]
+
+
 def reproduction():
     return [
         "## Reproduction",
         "",
         "Run from the repository root with the project environment and model checkpoints available. "
-        "Use the checked-in corpus at `benchmarks/hard_eval_corpus.json`. The calibration command "
-        "extracts 200 independent human Wikipedia passages from the pinned WikiText-2 snapshot.",
+        "The calibration command extracts 200 independent human Wikipedia passages from the pinned "
+        "WikiText-2 snapshot. The baseline and deployed UI texts are frozen in the checked-in artifacts.",
         "",
         "```bash",
         "uv run --no-project --with pyarrow==26.0.1 --with sacremoses==0.2.0 scripts/hard_detector_calibration.py calibration.json",
-        ".venv/bin/python scripts/eval_human_first_baseline.py --device cpu --output baseline.json",
-        ".venv/bin/python -m lowstakes_paraphraser.server --host 127.0.0.1 --port 8000 --device cpu",
+        "CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 \\",
+        "  .venv/bin/python scripts/eval_hard_detectors.py --split all --device cpu --batch-size 1 --precision float32 \\",
+        "  --corpus benchmarks/hard_eval_corpus.json --calibration calibration.json \\",
+        "  --baseline benchmarks/hard_detectors_baseline.json \\",
+        "  --quality benchmarks/provenance/hard_ui_quality.json \\",
+        "  --watermark benchmarks/provenance/human_first_synthid.json \\",
+        "  --reuse-report benchmarks/hard_detectors_report.json \\",
+        "  --output hard-detectors.json --markdown hard-detectors.md",
         "```",
         "",
-        "After the UI reports Ready, run the audit and report commands in another terminal.",
+        "To rescore every document, omit `--reuse-report`.",
+        "",
+        "Replay the separate SynthID audit with the cached checkpoints.",
         "",
         "```bash",
-        ".venv/bin/python scripts/eval_human_first_baseline.py --device cpu --live-quality --output quality.json",
-        ".venv/bin/python scripts/eval_hard_detectors.py --split all --device cpu --batch-size 1 \\",
-        "  --corpus benchmarks/hard_eval_corpus.json --calibration calibration.json \\",
-        "  --baseline baseline.json --output detector-scores.json",
-        ".venv/bin/python scripts/eval_hard_detectors.py --render-report detector-scores.json \\",
-        "  --corpus benchmarks/hard_eval_corpus.json --baseline baseline.json --quality quality.json \\",
-        "  --output hard-detectors.json --markdown hard-detectors.md",
+        "CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \\",
+        "  HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 \\",
+        "  .venv/bin/python scripts/eval_paraphraser.py --synthid-only-output synthid-replay.json",
         "```",
     ]
 
@@ -694,18 +758,24 @@ def write_markdown(path, report, baseline=None):
         f"({len(report['detectors'])}/{len(report['requested_detectors'])} requested detectors). "
         f"Inference ran on `{report['device']}` at `{report.get('precision', 'float32')}` precision.",
         "",
-        "The benchmark covers original synthetic passages, human reference excerpts, and any "
-        "available outputs from the frozen baseline. Commercial detectors were outside this run.",
+        "The benchmark covers original synthetic passages and human reference excerpts, alongside any "
+        "available frozen baseline and deployed UI outputs. The deployed outputs were frozen before scoring. "
+        "Commercial detectors were outside this run.",
         "",
         "The 15 human excerpts come from five older works, one author per genre. "
         "All 20 synthetic passages were written by the same modern AI system. "
         "Publication era and author selection can influence these measurements. "
-        "The separate 200-article WikiText-2 calibration set also differs in genre from these excerpts.",
+        "The same human references are used in both dev and test. The separate 200-article WikiText-2 "
+        "calibration set also differs in genre from these excerpts.",
     ]
     if report["split"] == "all":
         eligible = sum(result["metrics"]["raw"]["auroc_against_human"] >= 0.85
                        for result in report["detectors"].values())
-        lines.extend(["", f"**Detector qualification: {eligible} of 4 required.**"])
+        lines.extend([
+            "",
+            f"**Detector qualification. {eligible} of {len(report['requested_detectors'])} "
+            "requested detectors met the pooled raw AUROC criterion.**",
+        ])
     sections = [render_metrics(report), render_style(report)]
     checkpoints = ["## Detector checkpoints", ""]
     for name, result in report["detectors"].items():
@@ -737,13 +807,13 @@ def write_markdown(path, report, baseline=None):
             sections.append(editorial)
         if ops := quality.get("operational_verification"):
             sections.append([
-                "## Runtime and unmeasured criteria", "",
+                "## Runtime verification", "",
                 f"- Test suite: {ops['pytest_result']}.",
                 f"- UI: {ops['listener']}, status {ops['health']['status']}, device {ops['health']['device']}.",
                 f"- Radeon timing and stability: {ops['gpu_note']}",
-                "- No new SynthID erasure rate or commercial detector score was collected. "
-                "Detector results above apply to raw passages and the frozen baseline.",
             ])
+    if watermark := report.get("watermark_verification"):
+        sections.append(render_watermark(watermark))
     sections.extend([render_scores(report), reproduction()])
     for section in sections:
         lines.extend(["", *section])
@@ -756,7 +826,8 @@ def main():
     parser.add_argument("--corpus", type=Path)
     parser.add_argument("--calibration", type=Path)
     parser.add_argument("--baseline", type=Path)
-    parser.add_argument("--quality", type=Path, help="Attach an independent current UI quality audit")
+    parser.add_argument("--quality", type=Path, help="Score frozen UI outputs and attach their quality audit")
+    parser.add_argument("--watermark", type=Path, help="Attach a completed, independent watermark audit")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--markdown", type=Path, help="Write a Markdown report")
     parser.add_argument("--render-report", type=Path, help="Render a saved JSON report without model inference")
@@ -772,15 +843,15 @@ def main():
             parser.error("--render-report requires --markdown or --output")
         if args.quality and not args.corpus:
             parser.error("--quality requires --corpus to validate passage hashes")
-        inputs = [args.render_report, args.baseline, args.corpus, args.quality]
+        inputs = [args.render_report, args.baseline, args.corpus, args.quality, args.watermark]
         if args.markdown and args.markdown.resolve() in {
             p.resolve() for p in [*inputs, args.output] if p
         }:
             parser.error("--markdown must differ from all JSON paths")
         if args.output and args.output.resolve() in {
-            p.resolve() for p in (args.baseline, args.corpus, args.quality) if p
+            p.resolve() for p in (args.baseline, args.corpus, args.quality, args.watermark) if p
         }:
-            parser.error("--output must differ from corpus, baseline, and quality paths")
+            parser.error("--output must differ from corpus and evidence paths")
         report = json.loads(args.render_report.read_bytes())
         baseline = None
         if args.baseline:
@@ -796,25 +867,25 @@ def main():
             corpus = read_json(args.corpus, hashes, "corpus")
             quality = read_json(args.quality, hashes, "quality")
             attach_quality(report, corpus, quality, hashes)
+        if args.watermark:
+            attach_watermark(report, args.watermark)
         if args.output:
             write_json(args.output, report)
         if args.markdown:
             write_markdown(args.markdown, report, baseline)
         return
-    if args.quality:
-        parser.error("--quality requires --render-report")
     if not (args.corpus and args.calibration and args.output):
         parser.error("Scoring requires --corpus, --calibration, and --output")
+    inputs = (args.corpus, args.calibration, args.baseline, args.quality, args.watermark)
     if args.markdown and args.markdown.resolve() in {
-        path.resolve() for path in (args.corpus, args.calibration, args.baseline, args.output, args.reuse_report)
-        if path
+        path.resolve() for path in (*inputs, args.output, args.reuse_report) if path
     }:
         parser.error("--markdown must differ from all JSON paths")
     if args.batch_size <= 0:
         parser.error("--batch-size must be positive")
     if len(args.detectors) != len(set(args.detectors)):
         parser.error("--detectors may not repeat")
-    if args.output.resolve() in {path.resolve() for path in (args.corpus, args.calibration, args.baseline) if path}:
+    if args.output.resolve() in {path.resolve() for path in inputs if path}:
         parser.error("--output must differ from all input paths")
 
     hashes = {}
@@ -827,7 +898,8 @@ def main():
             raise ValueError("Baseline was generated from a different corpus")
         baseline = baseline["rows"]
     reuse = json.loads(args.reuse_report.read_bytes()) if args.reuse_report else None
-    groups = load_groups(corpus, calibration, baseline, args.split)
+    quality = read_json(args.quality, hashes, "quality") if args.quality else None
+    groups = load_groups(corpus, calibration, baseline, args.split, quality["rows"] if quality else None)
     documents = {
         group: [
             {**{key: row[key] for key in ("id", "genre", "split") if key in row},
@@ -849,6 +921,10 @@ def main():
         "documents": documents,
         "detectors": {},
     }
+    if quality is not None:
+        attach_quality(report, corpus, quality, hashes)
+    if args.watermark:
+        attach_watermark(report, args.watermark)
     for name in args.detectors:
         calibrated = name == "fast-detectgpt"
         scoring_groups = {

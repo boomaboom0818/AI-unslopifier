@@ -20,6 +20,10 @@
     "quality": {
       "file": "benchmarks/provenance/hard_ui_quality.json",
       "sha256": "6873fed96972da140ba53c5a118f8e30f27f0f6c3b67655697dd9cd11570e055"
+    },
+    "watermark": {
+      "file": "benchmarks/provenance/human_first_synthid.json",
+      "sha256": "a93d2768cd2b3ba070f3378b21bfb17959f229749924db9f6f20c56f237a30c8"
     }
   },
   "requested_detectors": [
@@ -33,7 +37,8 @@
     "raw": 20,
     "human": 15,
     "calibration": 200,
-    "baseline": 20
+    "baseline": 20,
+    "deployed": 20
   },
   "documents": {
     "raw": [
@@ -741,6 +746,268 @@
           "surp_std": 2.702808141708374
         }
       }
+    ],
+    "deployed": [
+      {
+        "id": "dev-01",
+        "genre": "fiction",
+        "split": "dev",
+        "style": {
+          "word_count": 280,
+          "sentence_count": 22,
+          "words_per_sentence": 12.727272727272727,
+          "sent_len_std": 6.770133731603952,
+          "ttr": 0.6,
+          "surp_std": 2.905827045440674
+        }
+      },
+      {
+        "id": "dev-02",
+        "genre": "travel",
+        "split": "dev",
+        "style": {
+          "word_count": 296,
+          "sentence_count": 17,
+          "words_per_sentence": 17.41176470588235,
+          "sent_len_std": 6.5803524269057,
+          "ttr": 0.5675675675675675,
+          "surp_std": 2.8447835445404053
+        }
+      },
+      {
+        "id": "dev-03",
+        "genre": "memoir",
+        "split": "dev",
+        "style": {
+          "word_count": 289,
+          "sentence_count": 19,
+          "words_per_sentence": 15.210526315789474,
+          "sent_len_std": 8.59974875623469,
+          "ttr": 0.5743944636678201,
+          "surp_std": 2.9317870140075684
+        }
+      },
+      {
+        "id": "dev-04",
+        "genre": "essay",
+        "split": "dev",
+        "style": {
+          "word_count": 274,
+          "sentence_count": 17,
+          "words_per_sentence": 16.11764705882353,
+          "sent_len_std": 8.96976852571148,
+          "ttr": 0.5875912408759124,
+          "surp_std": 2.569650411605835
+        }
+      },
+      {
+        "id": "dev-05",
+        "genre": "history",
+        "split": "dev",
+        "style": {
+          "word_count": 273,
+          "sentence_count": 13,
+          "words_per_sentence": 21,
+          "sent_len_std": 10.325472609783274,
+          "ttr": 0.5824175824175825,
+          "surp_std": 2.9285857677459717
+        }
+      },
+      {
+        "id": "dev-06",
+        "genre": "fiction",
+        "split": "dev",
+        "style": {
+          "word_count": 279,
+          "sentence_count": 19,
+          "words_per_sentence": 14.68421052631579,
+          "sent_len_std": 6.5938777951014,
+          "ttr": 0.5591397849462365,
+          "surp_std": 2.8405487537384033
+        }
+      },
+      {
+        "id": "dev-07",
+        "genre": "travel",
+        "split": "dev",
+        "style": {
+          "word_count": 280,
+          "sentence_count": 18,
+          "words_per_sentence": 15.555555555555555,
+          "sent_len_std": 7.064954369768681,
+          "ttr": 0.5321428571428571,
+          "surp_std": 2.651500701904297
+        }
+      },
+      {
+        "id": "dev-08",
+        "genre": "memoir",
+        "split": "dev",
+        "style": {
+          "word_count": 285,
+          "sentence_count": 17,
+          "words_per_sentence": 16.764705882352942,
+          "sent_len_std": 7.658362686053845,
+          "ttr": 0.5859649122807018,
+          "surp_std": 2.6510350704193115
+        }
+      },
+      {
+        "id": "dev-09",
+        "genre": "essay",
+        "split": "dev",
+        "style": {
+          "word_count": 265,
+          "sentence_count": 14,
+          "words_per_sentence": 18.928571428571427,
+          "sent_len_std": 9.391974428919054,
+          "ttr": 0.5773584905660377,
+          "surp_std": 2.637962579727173
+        }
+      },
+      {
+        "id": "dev-10",
+        "genre": "history",
+        "split": "dev",
+        "style": {
+          "word_count": 284,
+          "sentence_count": 15,
+          "words_per_sentence": 18.933333333333334,
+          "sent_len_std": 7.5141348285895315,
+          "ttr": 0.5633802816901409,
+          "surp_std": 2.8347835540771484
+        }
+      },
+      {
+        "id": "test-01",
+        "genre": "fiction",
+        "split": "test",
+        "style": {
+          "word_count": 281,
+          "sentence_count": 21,
+          "words_per_sentence": 13.380952380952381,
+          "sent_len_std": 7.467237587502397,
+          "ttr": 0.5729537366548043,
+          "surp_std": 2.926441192626953
+        }
+      },
+      {
+        "id": "test-02",
+        "genre": "travel",
+        "split": "test",
+        "style": {
+          "word_count": 291,
+          "sentence_count": 17,
+          "words_per_sentence": 17.11764705882353,
+          "sent_len_std": 8.890724531721919,
+          "ttr": 0.5670103092783505,
+          "surp_std": 2.7701237201690674
+        }
+      },
+      {
+        "id": "test-03",
+        "genre": "memoir",
+        "split": "test",
+        "style": {
+          "word_count": 305,
+          "sentence_count": 16,
+          "words_per_sentence": 19.0625,
+          "sent_len_std": 7.561983453433365,
+          "ttr": 0.5409836065573771,
+          "surp_std": 2.5318539142608643
+        }
+      },
+      {
+        "id": "test-04",
+        "genre": "essay",
+        "split": "test",
+        "style": {
+          "word_count": 276,
+          "sentence_count": 15,
+          "words_per_sentence": 18.4,
+          "sent_len_std": 8.577489920328285,
+          "ttr": 0.572463768115942,
+          "surp_std": 2.763761043548584
+        }
+      },
+      {
+        "id": "test-05",
+        "genre": "history",
+        "split": "test",
+        "style": {
+          "word_count": 294,
+          "sentence_count": 14,
+          "words_per_sentence": 21,
+          "sent_len_std": 5.732115042211109,
+          "ttr": 0.564625850340136,
+          "surp_std": 2.9724764823913574
+        }
+      },
+      {
+        "id": "test-06",
+        "genre": "fiction",
+        "split": "test",
+        "style": {
+          "word_count": 291,
+          "sentence_count": 19,
+          "words_per_sentence": 15.31578947368421,
+          "sent_len_std": 7.370300512183285,
+          "ttr": 0.563573883161512,
+          "surp_std": 2.775357484817505
+        }
+      },
+      {
+        "id": "test-07",
+        "genre": "travel",
+        "split": "test",
+        "style": {
+          "word_count": 286,
+          "sentence_count": 17,
+          "words_per_sentence": 16.823529411764707,
+          "sent_len_std": 6.688315484024422,
+          "ttr": 0.583916083916084,
+          "surp_std": 2.883380889892578
+        }
+      },
+      {
+        "id": "test-08",
+        "genre": "memoir",
+        "split": "test",
+        "style": {
+          "word_count": 296,
+          "sentence_count": 14,
+          "words_per_sentence": 21.142857142857142,
+          "sent_len_std": 5.152768227677552,
+          "ttr": 0.5574324324324325,
+          "surp_std": 2.808854341506958
+        }
+      },
+      {
+        "id": "test-09",
+        "genre": "essay",
+        "split": "test",
+        "style": {
+          "word_count": 289,
+          "sentence_count": 18,
+          "words_per_sentence": 16.055555555555557,
+          "sent_len_std": 8.289700585815456,
+          "ttr": 0.6020761245674741,
+          "surp_std": 2.8491506576538086
+        }
+      },
+      {
+        "id": "test-10",
+        "genre": "history",
+        "split": "test",
+        "style": {
+          "word_count": 283,
+          "sentence_count": 14,
+          "words_per_sentence": 20.214285714285715,
+          "sent_len_std": 7.0930405673304815,
+          "ttr": 0.5618374558303887,
+          "surp_std": 2.578010082244873
+        }
+      }
     ]
   },
   "detectors": {
@@ -777,6 +1044,15 @@
             "rate": 0.0
           },
           "mean_ai_probability": 0.0777215151265427
+        },
+        "deployed": {
+          "auroc_against_human": 0.68,
+          "tpr": {
+            "n": 20,
+            "flagged": 0,
+            "rate": 0.0
+          },
+          "mean_ai_probability": 0.03671139937462805
         },
         "human": {
           "mean_ai_probability": 0.019446962878708823
@@ -843,6 +1119,28 @@
           "test-08": -5.196353912353516,
           "test-09": -3.2581050395965576,
           "test-10": -2.9229989051818848
+        },
+        "deployed": {
+          "dev-01": -4.856723785400391,
+          "dev-02": -5.519047260284424,
+          "dev-03": -5.79734468460083,
+          "dev-04": -2.4580280780792236,
+          "dev-05": -3.8084471225738525,
+          "dev-06": -5.237618923187256,
+          "dev-07": -3.2875993251800537,
+          "dev-08": -4.6774091720581055,
+          "dev-09": -1.0401285886764526,
+          "dev-10": -3.2259998321533203,
+          "test-01": -3.1259539127349854,
+          "test-02": -4.558365821838379,
+          "test-03": -3.5345242023468018,
+          "test-04": -4.602545261383057,
+          "test-05": -3.2098100185394287,
+          "test-06": -4.366542339324951,
+          "test-07": -6.774301052093506,
+          "test-08": -5.4258503913879395,
+          "test-09": -3.8501970767974854,
+          "test-10": -2.1891419887542725
         }
       },
       "metrics_by_split": {
@@ -872,6 +1170,15 @@
               "rate": 0.0
             },
             "mean_ai_probability": 0.10739632385070809
+          },
+          "deployed": {
+            "auroc_against_human": 0.6733333333333333,
+            "tpr": {
+              "n": 10,
+              "flagged": 0,
+              "rate": 0.0
+            },
+            "mean_ai_probability": 0.04651159887861618
           },
           "human": {
             "mean_ai_probability": 0.019446962878708823
@@ -903,6 +1210,15 @@
               "rate": 0.0
             },
             "mean_ai_probability": 0.048046706402377314
+          },
+          "deployed": {
+            "auroc_against_human": 0.6866666666666666,
+            "tpr": {
+              "n": 10,
+              "flagged": 0,
+              "rate": 0.0
+            },
+            "mean_ai_probability": 0.02691119987063991
           },
           "human": {
             "mean_ai_probability": 0.019446962878708823
@@ -943,6 +1259,15 @@
             "rate": 0.0
           },
           "mean_ai_probability": 0.02418294858350814
+        },
+        "deployed": {
+          "auroc_against_human": 0.78,
+          "tpr": {
+            "n": 20,
+            "flagged": 0,
+            "rate": 0.0
+          },
+          "mean_ai_probability": 0.04534809075202673
         },
         "human": {
           "mean_ai_probability": 0.012223954881046207
@@ -1009,6 +1334,28 @@
           "test-08": -4.9998393058776855,
           "test-09": -4.1191606521606445,
           "test-10": -5.4755377769470215
+        },
+        "deployed": {
+          "dev-01": -3.075136184692383,
+          "dev-02": -3.2084076404571533,
+          "dev-03": -4.056972980499268,
+          "dev-04": -4.098539352416992,
+          "dev-05": -4.475600719451904,
+          "dev-06": -0.14848598837852478,
+          "dev-07": -4.860564231872559,
+          "dev-08": -5.274496078491211,
+          "dev-09": -3.079773426055908,
+          "dev-10": -4.41497278213501,
+          "test-01": -3.1498706340789795,
+          "test-02": -4.302850246429443,
+          "test-03": -3.578826904296875,
+          "test-04": -3.214860439300537,
+          "test-05": -3.9789438247680664,
+          "test-06": -3.485853433609009,
+          "test-07": -3.8675451278686523,
+          "test-08": -3.371042490005493,
+          "test-09": -3.9516959190368652,
+          "test-10": -4.967656135559082
         }
       },
       "metrics_by_split": {
@@ -1038,6 +1385,15 @@
               "rate": 0.0
             },
             "mean_ai_probability": 0.035189179849917145
+          },
+          "deployed": {
+            "auroc_against_human": 0.74,
+            "tpr": {
+              "n": 10,
+              "flagged": 0,
+              "rate": 0.0
+            },
+            "mean_ai_probability": 0.06592106694793742
           },
           "human": {
             "mean_ai_probability": 0.012223954881046207
@@ -1069,6 +1425,15 @@
               "rate": 0.0
             },
             "mean_ai_probability": 0.013176717317099134
+          },
+          "deployed": {
+            "auroc_against_human": 0.82,
+            "tpr": {
+              "n": 10,
+              "flagged": 0,
+              "rate": 0.0
+            },
+            "mean_ai_probability": 0.024775114556116036
           },
           "human": {
             "mean_ai_probability": 0.012223954881046207
@@ -1109,6 +1474,15 @@
             "rate": 0.65
           },
           "mean_ai_probability": 0.5848437943141133
+        },
+        "deployed": {
+          "auroc_against_human": 0.9833333333333333,
+          "tpr": {
+            "n": 20,
+            "flagged": 17,
+            "rate": 0.85
+          },
+          "mean_ai_probability": 0.706024795108956
         },
         "human": {
           "mean_ai_probability": 0.03432650534455771
@@ -1175,6 +1549,28 @@
           "test-08": 0.06536415219306946,
           "test-09": 0.6684896349906921,
           "test-10": 4.222410202026367
+        },
+        "deployed": {
+          "dev-01": 4.428496360778809,
+          "dev-02": 0.44290632009506226,
+          "dev-03": 4.455630302429199,
+          "dev-04": 0.9985228180885315,
+          "dev-05": -1.8875093460083008,
+          "dev-06": 3.0280632972717285,
+          "dev-07": -1.047684669494629,
+          "dev-08": -3.365597724914551,
+          "dev-09": 0.8897433280944824,
+          "dev-10": 2.407802104949951,
+          "test-01": 0.9940565228462219,
+          "test-02": 0.141741544008255,
+          "test-03": 1.8838388919830322,
+          "test-04": 3.041767120361328,
+          "test-05": 7.2789154052734375,
+          "test-06": 0.5348210334777832,
+          "test-07": 1.2080020904541016,
+          "test-08": 1.1693894863128662,
+          "test-09": 0.21013008058071136,
+          "test-10": 5.622807502746582
         }
       },
       "metrics_by_split": {
@@ -1204,6 +1600,15 @@
               "rate": 0.6
             },
             "mean_ai_probability": 0.5778764964535513
+          },
+          "deployed": {
+            "auroc_against_human": 0.9666666666666667,
+            "tpr": {
+              "n": 10,
+              "flagged": 7,
+              "rate": 0.7
+            },
+            "mean_ai_probability": 0.6321118216264086
           },
           "human": {
             "mean_ai_probability": 0.03432650534455771
@@ -1235,6 +1640,15 @@
               "rate": 0.7
             },
             "mean_ai_probability": 0.5918110921746752
+          },
+          "deployed": {
+            "auroc_against_human": 1.0,
+            "tpr": {
+              "n": 10,
+              "flagged": 10,
+              "rate": 1.0
+            },
+            "mean_ai_probability": 0.7799377685915035
           },
           "human": {
             "mean_ai_probability": 0.03432650534455771
@@ -1273,6 +1687,14 @@
         },
         "baseline": {
           "auroc_against_human": 0.23333333333333334,
+          "tpr": {
+            "n": 20,
+            "flagged": 0,
+            "rate": 0.0
+          }
+        },
+        "deployed": {
+          "auroc_against_human": 0.22666666666666666,
           "tpr": {
             "n": 20,
             "flagged": 0,
@@ -1543,6 +1965,28 @@
           "test-08": 0.9416175484657288,
           "test-09": -0.06761004775762558,
           "test-10": 1.1431471109390259
+        },
+        "deployed": {
+          "dev-01": 0.26726609468460083,
+          "dev-02": 0.7936643362045288,
+          "dev-03": -0.596705436706543,
+          "dev-04": 1.4597238302230835,
+          "dev-05": 0.169166699051857,
+          "dev-06": 0.7374876141548157,
+          "dev-07": 1.6248549222946167,
+          "dev-08": 0.39253658056259155,
+          "dev-09": 0.6904177069664001,
+          "dev-10": 0.3192587196826935,
+          "test-01": 0.30283060669898987,
+          "test-02": -0.10087309032678604,
+          "test-03": -0.017606282606720924,
+          "test-04": -0.12104100733995438,
+          "test-05": 1.6701291799545288,
+          "test-06": 1.057205080986023,
+          "test-07": 0.9706107974052429,
+          "test-08": 0.8646484613418579,
+          "test-09": -0.1595376580953598,
+          "test-10": 1.453391194343567
         }
       },
       "surprisal_sd": {
@@ -1606,6 +2050,28 @@
           "test-08": 2.826754331588745,
           "test-09": 2.8337550163269043,
           "test-10": 2.702808141708374
+        },
+        "deployed": {
+          "dev-01": 2.905827045440674,
+          "dev-02": 2.8447835445404053,
+          "dev-03": 2.9317870140075684,
+          "dev-04": 2.569650411605835,
+          "dev-05": 2.9285857677459717,
+          "dev-06": 2.8405487537384033,
+          "dev-07": 2.651500701904297,
+          "dev-08": 2.6510350704193115,
+          "dev-09": 2.637962579727173,
+          "dev-10": 2.8347835540771484,
+          "test-01": 2.926441192626953,
+          "test-02": 2.7701237201690674,
+          "test-03": 2.5318539142608643,
+          "test-04": 2.763761043548584,
+          "test-05": 2.9724764823913574,
+          "test-06": 2.775357484817505,
+          "test-07": 2.883380889892578,
+          "test-08": 2.808854341506958,
+          "test-09": 2.8491506576538086,
+          "test-10": 2.578010082244873
         }
       },
       "metrics_by_split": {
@@ -1633,6 +2099,14 @@
           },
           "baseline": {
             "auroc_against_human": 0.26,
+            "tpr": {
+              "n": 10,
+              "flagged": 0,
+              "rate": 0.0
+            }
+          },
+          "deployed": {
+            "auroc_against_human": 0.24,
             "tpr": {
               "n": 10,
               "flagged": 0,
@@ -1669,88 +2143,16 @@
               "flagged": 0,
               "rate": 0.0
             }
+          },
+          "deployed": {
+            "auroc_against_human": 0.21333333333333335,
+            "tpr": {
+              "n": 10,
+              "flagged": 0,
+              "rate": 0.0
+            }
           }
         }
-      }
-    }
-  },
-  "style_means": {
-    "raw": {
-      "word_count": 285.55,
-      "sentence_count": 16.7,
-      "words_per_sentence": 17.440687014653733,
-      "sent_len_std": 7.647752573627956,
-      "ttr": 0.5692345318952786,
-      "surp_std": 2.717717230319977
-    },
-    "human": {
-      "word_count": 316.1333333333333,
-      "sentence_count": 15.4,
-      "words_per_sentence": 21.496197185167773,
-      "sent_len_std": 11.368138229037669,
-      "ttr": 0.5647137232667737,
-      "surp_std": 2.9593068917592364
-    },
-    "baseline": {
-      "word_count": 285.55,
-      "sentence_count": 15.35,
-      "words_per_sentence": 19.136759768009767,
-      "sent_len_std": 8.889483186845233,
-      "ttr": 0.5691035075138121,
-      "surp_std": 2.794098973274231
-    }
-  },
-  "style_means_by_split": {
-    "dev": {
-      "raw": {
-        "word_count": 281.3,
-        "sentence_count": 17,
-        "words_per_sentence": 16.892108402003913,
-        "sent_len_std": 7.823754686397683,
-        "ttr": 0.5707958060405081,
-        "surp_std": 2.7048355102539063
-      },
-      "human": {
-        "word_count": 316.1333333333333,
-        "sentence_count": 15.4,
-        "words_per_sentence": 21.496197185167773,
-        "sent_len_std": 11.368138229037669,
-        "ttr": 0.5647137232667737,
-        "surp_std": 2.9593068917592364
-      },
-      "baseline": {
-        "word_count": 280.8,
-        "sentence_count": 16,
-        "words_per_sentence": 18.079294871794872,
-        "sent_len_std": 8.593131961658823,
-        "ttr": 0.5698605971386306,
-        "surp_std": 2.7910283327102663
-      }
-    },
-    "test": {
-      "raw": {
-        "word_count": 289.8,
-        "sentence_count": 16.4,
-        "words_per_sentence": 17.989265627303553,
-        "sent_len_std": 7.47175046085823,
-        "ttr": 0.5676732577500492,
-        "surp_std": 2.7305989503860473
-      },
-      "human": {
-        "word_count": 316.1333333333333,
-        "sentence_count": 15.4,
-        "words_per_sentence": 21.496197185167773,
-        "sent_len_std": 11.368138229037669,
-        "ttr": 0.5647137232667737,
-        "surp_std": 2.9593068917592364
-      },
-      "baseline": {
-        "word_count": 290.3,
-        "sentence_count": 14.7,
-        "words_per_sentence": 20.194224664224663,
-        "sent_len_std": 9.18583441203164,
-        "ttr": 0.5683464178889938,
-        "surp_std": 2.7971696138381956
       }
     }
   },
@@ -3007,6 +3409,158 @@
         "passages_with_non_latin_alphabetic": 0,
         "median_seconds": 60.47713276650006,
         "total_seconds": 1302.0188895759998
+      }
+    }
+  },
+  "watermark_verification": {
+    "source_commit": "b8fcc34b000f04ac61b54602e8b33100c6e24dfc",
+    "preset": "human_first",
+    "device": "cpu",
+    "offline": true,
+    "torch_version": "2.14.0+rocm10.2.0",
+    "transformers_version": "5.25.1",
+    "spacy_model_version": "3.8.0",
+    "torch_num_threads": 2,
+    "torch_num_interop_threads": 1,
+    "corpus": "benchmarks/synthid_passages_20.json",
+    "corpus_sha256": "838b267d7b16bccaa7e21ece322400531f07fda2f856206bccac8ad22f44513d",
+    "evaluation_source": "scripts/eval_paraphraser.py",
+    "evaluation_source_sha256": "68889b89de043577e355c323260d53b81ee2e2a8104b94a40784ce98dd30a2f2",
+    "model_revisions": {
+      "Qwen/Qwen2.5-0.5B-Instruct": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "roberta-base": "e2da8e2f811d1448a5b465c236feacd80ffbac7b",
+      "cross-encoder/nli-deberta-v3-base": "6c749ce3425cd33b46d187e45b92bbf96ee12ec7",
+      "BAAI/bge-small-en-v1.5": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+      "gpt2": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "eugenesiow/bart-paraphrase": "e0d09a8456792dec7ce5b2129798c32572842213",
+      "Vamsi/T5_Paraphrase_Paws": "0cdb80ebd842247aad0359d91d953a9c6f651a93",
+      "Helsinki-NLP/opus-mt-en-de": "6183067f769a302e3861815543b9f312c71b0ca4",
+      "Helsinki-NLP/opus-mt-de-en": "1a922f3b32a8e809e17a47d4b32142d8105924e5",
+      "Helsinki-NLP/opus-mt-en-fr": "dd7f6540a7a48a7f4db59e5c0b9c42c8eea67f18",
+      "Helsinki-NLP/opus-mt-fr-en": "c4aed37b318c763fd177aa449b44e3b783cc6c02",
+      "Helsinki-NLP/opus-mt-en-es": "5bc4493d463cf000c1f0b50f8d56886a392ed4ab",
+      "Helsinki-NLP/opus-mt-es-en": "c96e2c5399ebfae4fc43d9669556b9afa74bb69d"
+    },
+    "detector_tokenizer": "Qwen/Qwen2.5-0.5B-Instruct",
+    "detector_ngram_length": 4,
+    "detector_layers": 30,
+    "threshold": 1.5,
+    "seed_rule": "42 + idx",
+    "summary": {
+      "total": 20,
+      "below_threshold_after": 16,
+      "initially_below_threshold_indices": [
+        17
+      ],
+      "crossed_below_threshold": 15,
+      "below_threshold_after_rate": 0.8,
+      "audit_target_rate": 0.85,
+      "passed_audit_target": false,
+      "full_harness_target_rate": 0.9,
+      "passed_full_harness_target": false
+    }
+  },
+  "style_means": {
+    "raw": {
+      "word_count": 285.55,
+      "sentence_count": 16.7,
+      "words_per_sentence": 17.440687014653733,
+      "sent_len_std": 7.647752573627956,
+      "ttr": 0.5692345318952786,
+      "surp_std": 2.717717230319977
+    },
+    "human": {
+      "word_count": 316.1333333333333,
+      "sentence_count": 15.4,
+      "words_per_sentence": 21.496197185167773,
+      "sent_len_std": 11.368138229037669,
+      "ttr": 0.5647137232667737,
+      "surp_std": 2.9593068917592364
+    },
+    "baseline": {
+      "word_count": 285.55,
+      "sentence_count": 15.35,
+      "words_per_sentence": 19.136759768009767,
+      "sent_len_std": 8.889483186845233,
+      "ttr": 0.5691035075138121,
+      "surp_std": 2.794098973274231
+    },
+    "deployed": {
+      "word_count": 284.85,
+      "sentence_count": 16.8,
+      "words_per_sentence": 17.29233521359102,
+      "sent_len_std": 7.614622803544994,
+      "ttr": 0.5708415216004679,
+      "surp_std": 2.782793712615967
+    }
+  },
+  "style_means_by_split": {
+    "dev": {
+      "raw": {
+        "word_count": 281.3,
+        "sentence_count": 17,
+        "words_per_sentence": 16.892108402003913,
+        "sent_len_std": 7.823754686397683,
+        "ttr": 0.5707958060405081,
+        "surp_std": 2.7048355102539063
+      },
+      "human": {
+        "word_count": 316.1333333333333,
+        "sentence_count": 15.4,
+        "words_per_sentence": 21.496197185167773,
+        "sent_len_std": 11.368138229037669,
+        "ttr": 0.5647137232667737,
+        "surp_std": 2.9593068917592364
+      },
+      "baseline": {
+        "word_count": 280.8,
+        "sentence_count": 16,
+        "words_per_sentence": 18.079294871794872,
+        "sent_len_std": 8.593131961658823,
+        "ttr": 0.5698605971386306,
+        "surp_std": 2.7910283327102663
+      },
+      "deployed": {
+        "word_count": 280.5,
+        "sentence_count": 17.1,
+        "words_per_sentence": 16.733358753389712,
+        "sent_len_std": 7.946878015867161,
+        "ttr": 0.5729957181154857,
+        "surp_std": 2.7796464443206785
+      }
+    },
+    "test": {
+      "raw": {
+        "word_count": 289.8,
+        "sentence_count": 16.4,
+        "words_per_sentence": 17.989265627303553,
+        "sent_len_std": 7.47175046085823,
+        "ttr": 0.5676732577500492,
+        "surp_std": 2.7305989503860473
+      },
+      "human": {
+        "word_count": 316.1333333333333,
+        "sentence_count": 15.4,
+        "words_per_sentence": 21.496197185167773,
+        "sent_len_std": 11.368138229037669,
+        "ttr": 0.5647137232667737,
+        "surp_std": 2.9593068917592364
+      },
+      "baseline": {
+        "word_count": 290.3,
+        "sentence_count": 14.7,
+        "words_per_sentence": 20.194224664224663,
+        "sent_len_std": 9.18583441203164,
+        "ttr": 0.5683464178889938,
+        "surp_std": 2.7971696138381956
+      },
+      "deployed": {
+        "word_count": 289.2,
+        "sentence_count": 16.5,
+        "words_per_sentence": 17.851311673792324,
+        "sent_len_std": 7.282367591222827,
+        "ttr": 0.5686873250854501,
+        "surp_std": 2.785940980911255
       }
     }
   }

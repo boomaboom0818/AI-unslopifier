@@ -129,6 +129,117 @@ def jaccard(a: set, b: set) -> float:
     return len(a & b) / max(len(a | b), 1)
 
 
+def iter_synthid_results(paraphraser, sid_wm, sid_data):
+    """Score the fixed SynthID passages with one paraphrase per input."""
+    for item in sid_data:
+        idx = item["idx"]
+        sid_text = item["text"]
+        sc0 = sid_wm.detect(sid_text)
+        para_res = paraphraser.paraphrase(sid_text, seed=42 + idx)
+        sc1 = sid_wm.detect(para_res.paraphrased_text)
+        yield {
+            "idx": idx,
+            "prompt": item["prompt"],
+            "watermarked_text": sid_text,
+            "paraphrased_text": para_res.paraphrased_text,
+            "z_before": round(sc0.z_score, 3),
+            "z_after": round(sc1.z_score, 3),
+            "mean_g_before": round(sc0.mean_g, 4),
+            "mean_g_after": round(sc1.mean_g, 4),
+            "z_drop": round(sc0.z_score - sc1.z_score, 3),
+            "erased": sc1.z_score < 1.5,
+            "eligible_edit_rate": round(para_res.eligible_edit_rate, 4),
+            "num_syntax_edits": para_res.num_syntax_edits,
+            "ppl_ratio": round(para_res.ppl_ratio, 4),
+        }
+
+
+def run_synthid_only(output: Path) -> int:
+    """Run the CPU-only SynthID audit against the checked-in cache."""
+    import hashlib
+    import subprocess
+    from importlib.metadata import version
+
+    import torch
+    from huggingface_hub import constants, try_to_load_from_cache
+    from transformers import AutoTokenizer
+
+    corpus = Path("benchmarks/synthid_passages_20.json")
+    fixture = (REPO_ROOT / corpus).read_bytes()
+    passages = json.loads(fixture)
+    if [row["idx"] for row in passages] != list(range(20)):
+        raise SystemExit("The fixed SynthID cache must contain the 20 ordered passage indices.")
+
+    tokenizer_id = "Qwen/Qwen2.5-0.5B-Instruct"
+    config = ParaphraserConfig(seed=42, device="cpu")
+    torch.set_num_threads(2)
+    torch.set_num_interop_threads(1)
+    paraphraser = LowStakesParaphraser(config)
+    tokenizer = AutoTokenizer.from_pretrained(tokenizer_id)
+    watermarker = SynthIDTextWatermarker(
+        model=object(), tokenizer=tokenizer, num_layers=30, ngram_len=4, device="cpu",
+    )
+    loaded_models = [
+        paraphraser.mlm.model, paraphraser.nli.model, paraphraser.embedder.model, paraphraser.causal.model,
+        *(model for _, _, _, model in paraphraser.neural_syntax._seq2seq_models),
+        *(model for _, _, forward, _, backward in paraphraser.neural_syntax._bt_pairs
+          for model in (forward, backward)),
+    ]
+    revisions = {}
+    for model in loaded_models:
+        model_id = model.config.name_or_path
+        cached_config = try_to_load_from_cache(model_id, "config.json")
+        revisions[model_id] = Path(cached_config).parent.name if isinstance(cached_config, str) else None
+    tokenizer_config = try_to_load_from_cache(tokenizer_id, "tokenizer_config.json")
+    revisions[tokenizer_id] = Path(tokenizer_config).parent.name if isinstance(tokenizer_config, str) else None
+    report = {
+        "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True).strip(),
+        "preset": config.neural_syntax_model,
+        "device": config.device,
+        "offline": constants.HF_HUB_OFFLINE,
+        "torch_version": str(torch.__version__),
+        "transformers_version": version("transformers"),
+        "spacy_model_version": version(config.spacy_model),
+        "torch_num_threads": torch.get_num_threads(),
+        "torch_num_interop_threads": torch.get_num_interop_threads(),
+        "corpus": str(corpus),
+        "corpus_sha256": hashlib.sha256(fixture).hexdigest(),
+        "evaluation_source": "scripts/eval_paraphraser.py",
+        "evaluation_source_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "model_revisions": revisions,
+        "detector_tokenizer": tokenizer_id,
+        "detector_ngram_length": watermarker.ngram_len,
+        "detector_layers": watermarker.num_layers,
+        "threshold": 1.5,
+        "seed_rule": "42 + idx",
+        "rows": [],
+    }
+    for row in iter_synthid_results(paraphraser, watermarker, passages):
+        report["rows"].append(row)
+        print(f"{len(report['rows'])}/{len(passages)} complete", flush=True)
+
+    rows = report["rows"]
+    below_after = sum(row["erased"] for row in rows)
+    initially_below = [
+        passage["idx"] for passage in passages if watermarker.detect(passage["text"]).z_score < 1.5
+    ]
+    rate = below_after / len(rows)
+    report["summary"] = {
+        "total": len(rows),
+        "below_threshold_after": below_after,
+        "initially_below_threshold_indices": initially_below,
+        "crossed_below_threshold": sum(row["erased"] and row["idx"] not in initially_below for row in rows),
+        "below_threshold_after_rate": rate,
+        "audit_target_rate": 0.85,
+        "passed_audit_target": rate >= 0.85,
+        "full_harness_target_rate": 0.90,
+        "passed_full_harness_target": rate >= 0.90,
+    }
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return 0
+
+
 def main() -> int:
     t_start = time.perf_counter()
     cfg = ParaphraserConfig(seed=42)
@@ -326,28 +437,7 @@ def main() -> int:
         sid_cache_path.write_text(json.dumps(sid_data, indent=2), encoding="utf-8")
         del wm_mod2
 
-    synthid_results = []
-    for item in sid_data:
-        idx = item["idx"]
-        sid_text = item["text"]
-        sc0 = sid_wm.detect(sid_text)
-        para_res = paraphraser.paraphrase(sid_text, seed=42 + idx)
-        sc1 = sid_wm.detect(para_res.paraphrased_text)
-        synthid_results.append({
-            "idx": idx,
-            "prompt": item["prompt"],
-            "watermarked_text": sid_text,
-            "paraphrased_text": para_res.paraphrased_text,
-            "z_before": round(sc0.z_score, 3),
-            "z_after": round(sc1.z_score, 3),
-            "mean_g_before": round(sc0.mean_g, 4),
-            "mean_g_after": round(sc1.mean_g, 4),
-            "z_drop": round(sc0.z_score - sc1.z_score, 3),
-            "erased": sc1.z_score < 1.5,
-            "eligible_edit_rate": round(para_res.eligible_edit_rate, 4),
-            "num_syntax_edits": para_res.num_syntax_edits,
-            "ppl_ratio": round(para_res.ppl_ratio, 4),
-        })
+    synthid_results = list(iter_synthid_results(paraphraser, sid_wm, sid_data))
 
     # --- 3-Seed Diversity Test (10 diverse paragraphs x 3 seeds) ---
     print("Running 3-seed diversity & consistency benchmark (10 paragraphs x 3 seeds)...")
@@ -613,4 +703,11 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--synthid-only-output", type=Path, help="Write the fixed CPU SynthID audit to this JSON file.")
+    args = parser.parse_args()
+    if args.synthid_only_output is not None:
+        raise SystemExit(run_synthid_only(args.synthid_only_output))
     raise SystemExit(main())

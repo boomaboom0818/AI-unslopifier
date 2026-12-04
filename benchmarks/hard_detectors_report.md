@@ -2,36 +2,42 @@
 
 Detector run status is **complete** (4/4 requested detectors). Inference ran on `cpu` at `float32` precision.
 
-The benchmark covers original synthetic passages, human reference excerpts, and any available outputs from the frozen baseline. Commercial detectors were outside this run.
+The benchmark covers original synthetic passages and human reference excerpts, alongside any available frozen baseline and deployed UI outputs. The deployed outputs were frozen before scoring. Commercial detectors were outside this run.
 
-The 15 human excerpts come from five older works, one author per genre. All 20 synthetic passages were written by the same modern AI system. Publication era and author selection can influence these measurements. The separate 200-article WikiText-2 calibration set also differs in genre from these excerpts.
+The 15 human excerpts come from five older works, one author per genre. All 20 synthetic passages were written by the same modern AI system. Publication era and author selection can influence these measurements. The same human references are used in both dev and test. The separate 200-article WikiText-2 calibration set also differs in genre from these excerpts.
 
-**Detector qualification: 0 of 4 required.**
+**Detector qualification. 0 of 4 requested detectors met the pooled raw AUROC criterion.**
 
 ## Detector results
 
-| Partition | Detector | Raw AUROC | Eligible | Human false positives | Raw flagged | Frozen baseline flagged | Baseline AUROC | Relative drop |
-| --- | --- | ---: | :---: | ---: | ---: | ---: | ---: | ---: |
-| dev | desklib | 0.713 | No | 0/15 (0.0%) | 0/10 (0.0%) | 0/10 (0.0%) | 0.820 | — |
-| test | desklib | 0.573 | No | 0/15 (0.0%) | 0/10 (0.0%) | 0/10 (0.0%) | 0.747 | — |
-| Full | desklib | 0.643 | No | 0/15 (0.0%) | 0/20 (0.0%) | 0/20 (0.0%) | 0.783 | — |
-| dev | radar | 0.420 | No | 0/15 (0.0%) | 0/10 (0.0%) | 0/10 (0.0%) | 0.593 | — |
-| test | radar | 0.300 | No | 0/15 (0.0%) | 0/10 (0.0%) | 0/10 (0.0%) | 0.560 | — |
-| Full | radar | 0.360 | No | 0/15 (0.0%) | 0/20 (0.0%) | 0/20 (0.0%) | 0.577 | — |
-| dev | roberta-large | 0.467 | No | 0/15 (0.0%) | 0/10 (0.0%) | 6/10 (60.0%) | 0.920 | — |
-| test | roberta-large | 0.493 | No | 0/15 (0.0%) | 1/10 (10.0%) | 7/10 (70.0%) | 0.987 | -600.0% |
-| Full | roberta-large | 0.480 | No | 0/15 (0.0%) | 1/20 (5.0%) | 13/20 (65.0%) | 0.953 | -1200.0% |
-| dev | fast-detectgpt | 0.353 | No | 0/15 (0.0%) | 0/10 (0.0%) | 0/10 (0.0%) | 0.260 | — |
-| test | fast-detectgpt | 0.313 | No | 0/15 (0.0%) | 0/10 (0.0%) | 0/10 (0.0%) | 0.207 | — |
-| Full | fast-detectgpt | 0.333 | No | 0/15 (0.0%) | 0/20 (0.0%) | 0/20 (0.0%) | 0.233 | — |
+| Partition | Detector | Raw AUROC | Eligible | Human false positives | Raw flagged | Frozen baseline flagged | Baseline AUROC | Baseline relative drop | Deployed UI flagged | Deployed AUROC | Deployed relative drop |
+| --- | --- | ---: | :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| dev | desklib | 0.713 | No | 0/15 (0.0%) | 0/10 (0.0%) | 0/10 (0.0%) | 0.820 | — | 0/10 (0.0%) | 0.673 | — |
+| test | desklib | 0.573 | No | 0/15 (0.0%) | 0/10 (0.0%) | 0/10 (0.0%) | 0.747 | — | 0/10 (0.0%) | 0.687 | — |
+| Full | desklib | 0.643 | No | 0/15 (0.0%) | 0/20 (0.0%) | 0/20 (0.0%) | 0.783 | — | 0/20 (0.0%) | 0.680 | — |
+| dev | radar | 0.420 | No | 0/15 (0.0%) | 0/10 (0.0%) | 0/10 (0.0%) | 0.593 | — | 0/10 (0.0%) | 0.740 | — |
+| test | radar | 0.300 | No | 0/15 (0.0%) | 0/10 (0.0%) | 0/10 (0.0%) | 0.560 | — | 0/10 (0.0%) | 0.820 | — |
+| Full | radar | 0.360 | No | 0/15 (0.0%) | 0/20 (0.0%) | 0/20 (0.0%) | 0.577 | — | 0/20 (0.0%) | 0.780 | — |
+| dev | roberta-large | 0.467 | No | 0/15 (0.0%) | 0/10 (0.0%) | 6/10 (60.0%) | 0.920 | — | 7/10 (70.0%) | 0.967 | — |
+| test | roberta-large | 0.493 | No | 0/15 (0.0%) | 1/10 (10.0%) | 7/10 (70.0%) | 0.987 | -600.0% | 10/10 (100.0%) | 1.000 | -900.0% |
+| Full | roberta-large | 0.480 | No | 0/15 (0.0%) | 1/20 (5.0%) | 13/20 (65.0%) | 0.953 | -1200.0% | 17/20 (85.0%) | 0.983 | -1600.0% |
+| dev | fast-detectgpt | 0.353 | No | 0/15 (0.0%) | 0/10 (0.0%) | 0/10 (0.0%) | 0.260 | — | 0/10 (0.0%) | 0.240 | — |
+| test | fast-detectgpt | 0.313 | No | 0/15 (0.0%) | 0/10 (0.0%) | 0/10 (0.0%) | 0.207 | — | 0/10 (0.0%) | 0.213 | — |
+| Full | fast-detectgpt | 0.333 | No | 0/15 (0.0%) | 0/20 (0.0%) | 0/20 (0.0%) | 0.233 | — | 0/20 (0.0%) | 0.227 | — |
 
-Eligibility uses raw AI versus human AUROC ≥ 0.85. Relative drop is the change in the flagged rate (raw minus baseline) divided by the raw flagged rate. It is undefined when the raw rate is zero.
+Eligibility uses raw AI versus human AUROC ≥ 0.85. Relative drop is the change in the flagged rate from raw passages to each output group divided by the raw flagged rate. Negative values indicate an increase. The drop is undefined when the raw rate is zero.
 
-| Detector | Human mean AI probability | Raw mean AI probability | Frozen baseline mean AI probability |
-| --- | ---: | ---: | ---: |
-| desklib | 0.019 | 0.020 | 0.078 |
-| radar | 0.012 | 0.013 | 0.024 |
-| roberta-large | 0.034 | 0.072 | 0.585 |
+| Partition | Detector | Human mean AI probability | Raw mean AI probability | Frozen baseline mean AI probability | Deployed UI mean AI probability |
+| --- | --- | ---: | ---: | ---: | ---: |
+| dev | desklib | 0.019 | 0.026 | 0.107 | 0.047 |
+| test | desklib | 0.019 | 0.015 | 0.048 | 0.027 |
+| Full | desklib | 0.019 | 0.020 | 0.078 | 0.037 |
+| dev | radar | 0.012 | 0.019 | 0.035 | 0.066 |
+| test | radar | 0.012 | 0.007 | 0.013 | 0.025 |
+| Full | radar | 0.012 | 0.013 | 0.024 | 0.045 |
+| dev | roberta-large | 0.034 | 0.059 | 0.578 | 0.632 |
+| test | roberta-large | 0.034 | 0.086 | 0.592 | 0.780 |
+| Full | roberta-large | 0.034 | 0.072 | 0.585 | 0.706 |
 
 Supervised detectors flag AI probabilities of at least 0.5. Fast-DetectGPT uses a strict score cutoff from independent human calibration.
 
@@ -44,12 +50,15 @@ Fast-DetectGPT targeted 1% calibration FPR. The achieved calibration FPR was 2/2
 | dev | raw | 7.824 | 2.705 | 0.571 |
 | dev | human | 11.368 | 2.959 | 0.565 |
 | dev | baseline | 8.593 | 2.791 | 0.570 |
+| dev | deployed | 7.947 | 2.780 | 0.573 |
 | test | raw | 7.472 | 2.731 | 0.568 |
 | test | human | 11.368 | 2.959 | 0.565 |
 | test | baseline | 9.186 | 2.797 | 0.568 |
+| test | deployed | 7.282 | 2.786 | 0.569 |
 | Full | raw | 7.648 | 2.718 | 0.569 |
 | Full | human | 11.368 | 2.959 | 0.565 |
 | Full | baseline | 8.889 | 2.794 | 0.569 |
+| Full | deployed | 7.615 | 2.783 | 0.571 |
 
 Values average document-level measures. Sentence length is measured in words. Token surprisal uses observed GPT-2 token log probabilities in natural-log units.
 
@@ -126,12 +135,21 @@ Qualitative model review (one model reviewer; no independent human ratings).
 
 Example from dev-01. The sentence “Anita ran her knuckle down the small flap And then bending” changes coordination and leaves “bending” without a finite verb. The “quick hand” becomes “quick shorthand,” and the drawing’s bins become one “garbage can.”
 
-## Runtime and unmeasured criteria
+## Runtime verification
 
 - Test suite: 27 passed, 0 failures, 0 skips.
 - UI: 0.0.0.0:8000, status ready, device cpu.
 - Radeon timing and stability: No warm GPU timing or stability verdict. Explicit GPU initialization failed. Opening /dev/kfd and /dev/dri/renderD128 returned EACCES; their seat ACLs granted access to gdm-greeter. No system configuration or PyTorch changes were made.
-- No new SynthID erasure rate or commercial detector score was collected. Detector results above apply to raw passages and the frozen baseline.
+
+## Fixed SynthID watermark audit
+
+The independent CPU run used the `human_first` configuration from `scripts/eval_paraphraser.py` at revision `b8fcc34b000f04ac61b54602e8b33100c6e24dfc` on the 20 fixed passages in `benchmarks/synthid_passages_20.json`.
+
+- 16/20 passages (80.0%) scored below the fixed cutoff of 1.5 after processing.
+- 1 started below the cutoff. Of the 19 passages at or above it, 15 crossed below it.
+- The audit missed its 85% target. The full harness missed its 90% target.
+
+See [the frozen audit artifact](provenance/human_first_synthid.json) for per-passage results.
 
 ## Per-document detector scores
 
@@ -194,25 +212,49 @@ Higher scores indicate stronger AI evidence. Supervised scores are logits or log
 | baseline | test | test-08 | -5.196354 | -4.999839 | 0.065364 | 0.941618 |
 | baseline | test | test-09 | -3.258105 | -4.119161 | 0.668490 | -0.067610 |
 | baseline | test | test-10 | -2.922999 | -5.475538 | 4.222410 | 1.143147 |
+| deployed | dev | dev-01 | -4.856724 | -3.075136 | 4.428496 | 0.267266 |
+| deployed | dev | dev-02 | -5.519047 | -3.208408 | 0.442906 | 0.793664 |
+| deployed | dev | dev-03 | -5.797345 | -4.056973 | 4.455630 | -0.596705 |
+| deployed | dev | dev-04 | -2.458028 | -4.098539 | 0.998523 | 1.459724 |
+| deployed | dev | dev-05 | -3.808447 | -4.475601 | -1.887509 | 0.169167 |
+| deployed | dev | dev-06 | -5.237619 | -0.148486 | 3.028063 | 0.737488 |
+| deployed | dev | dev-07 | -3.287599 | -4.860564 | -1.047685 | 1.624855 |
+| deployed | dev | dev-08 | -4.677409 | -5.274496 | -3.365598 | 0.392537 |
+| deployed | dev | dev-09 | -1.040129 | -3.079773 | 0.889743 | 0.690418 |
+| deployed | dev | dev-10 | -3.226000 | -4.414973 | 2.407802 | 0.319259 |
+| deployed | test | test-01 | -3.125954 | -3.149871 | 0.994057 | 0.302831 |
+| deployed | test | test-02 | -4.558366 | -4.302850 | 0.141742 | -0.100873 |
+| deployed | test | test-03 | -3.534524 | -3.578827 | 1.883839 | -0.017606 |
+| deployed | test | test-04 | -4.602545 | -3.214860 | 3.041767 | -0.121041 |
+| deployed | test | test-05 | -3.209810 | -3.978944 | 7.278915 | 1.670129 |
+| deployed | test | test-06 | -4.366542 | -3.485853 | 0.534821 | 1.057205 |
+| deployed | test | test-07 | -6.774301 | -3.867545 | 1.208002 | 0.970611 |
+| deployed | test | test-08 | -5.425850 | -3.371042 | 1.169389 | 0.864648 |
+| deployed | test | test-09 | -3.850197 | -3.951696 | 0.210130 | -0.159538 |
+| deployed | test | test-10 | -2.189142 | -4.967656 | 5.622808 | 1.453391 |
 
 ## Reproduction
 
-Run from the repository root with the project environment and model checkpoints available. Use the checked-in corpus at `benchmarks/hard_eval_corpus.json`. The calibration command extracts 200 independent human Wikipedia passages from the pinned WikiText-2 snapshot.
+Run from the repository root with the project environment and model checkpoints available. The calibration command extracts 200 independent human Wikipedia passages from the pinned WikiText-2 snapshot. The baseline and deployed UI texts are frozen in the checked-in artifacts.
 
 ```bash
 uv run --no-project --with pyarrow==26.0.1 --with sacremoses==0.2.0 scripts/hard_detector_calibration.py calibration.json
-.venv/bin/python scripts/eval_human_first_baseline.py --device cpu --output baseline.json
-.venv/bin/python -m lowstakes_paraphraser.server --host 127.0.0.1 --port 8000 --device cpu
+CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 \
+  .venv/bin/python scripts/eval_hard_detectors.py --split all --device cpu --batch-size 1 --precision float32 \
+  --corpus benchmarks/hard_eval_corpus.json --calibration calibration.json \
+  --baseline benchmarks/hard_detectors_baseline.json \
+  --quality benchmarks/provenance/hard_ui_quality.json \
+  --watermark benchmarks/provenance/human_first_synthid.json \
+  --reuse-report benchmarks/hard_detectors_report.json \
+  --output hard-detectors.json --markdown hard-detectors.md
 ```
 
-After the UI reports Ready, run the audit and report commands in another terminal.
+To rescore every document, omit `--reuse-report`.
+
+Replay the separate SynthID audit with the cached checkpoints.
 
 ```bash
-.venv/bin/python scripts/eval_human_first_baseline.py --device cpu --live-quality --output quality.json
-.venv/bin/python scripts/eval_hard_detectors.py --split all --device cpu --batch-size 1 \
-  --corpus benchmarks/hard_eval_corpus.json --calibration calibration.json \
-  --baseline baseline.json --output detector-scores.json
-.venv/bin/python scripts/eval_hard_detectors.py --render-report detector-scores.json \
-  --corpus benchmarks/hard_eval_corpus.json --baseline baseline.json --quality quality.json \
-  --output hard-detectors.json --markdown hard-detectors.md
+CUDA_VISIBLE_DEVICES= HIP_VISIBLE_DEVICES= ROCR_VISIBLE_DEVICES= \
+  HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 \
+  .venv/bin/python scripts/eval_paraphraser.py --synthid-only-output synthid-replay.json
 ```
