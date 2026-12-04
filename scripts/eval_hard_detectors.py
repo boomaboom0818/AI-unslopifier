@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import statistics
 from tempfile import NamedTemporaryFile
+import unicodedata
 
 
 @dataclass(frozen=True)
@@ -341,7 +342,7 @@ def render_metrics(report):
     lines += [
         "",
         "Eligibility uses raw AI versus human AUROC ≥ 0.85. Relative drop is the change in the flagged "
-        "rate divided by the raw flagged rate and is undefined when that rate is zero.",
+        "rate (raw minus baseline) divided by the raw flagged rate. It is undefined when the raw rate is zero.",
         "",
         "| Detector | Human mean AI probability | Raw mean AI probability | Frozen baseline mean AI probability |",
         "| --- | ---: | ---: | ---: |",
@@ -458,6 +459,213 @@ def render_baseline(baseline, report):
     return lines
 
 
+def paragraph_count(text):
+    return len(re.split(r"\n\s*\n", text.strip())) if text.strip() else 0
+
+
+def codepoints(text, predicate):
+    return [f"U+{point:04X}" for point in sorted({ord(char) for char in text if predicate(char)})]
+
+
+def invisible_or_control(char):
+    point = ord(char)
+    return char != "\n" and (
+        unicodedata.category(char) in {"Cc", "Cf", "Cs", "Co", "Cn", "Zl", "Zp"}
+        or (unicodedata.category(char) == "Zs" and char != " ")
+        or point == 0x034F or 0xFE00 <= point <= 0xFE0F or 0xE0100 <= point <= 0xE01EF
+    )
+
+
+def quality_row(row, original):
+    source = original["text"]
+    output = row["text"]
+    for key, value in (("original_sha256", source), ("output_sha256", output)):
+        if hashlib.sha256(value.encode()).hexdigest() != row[key]:
+            raise ValueError(f"Quality audit {key} mismatch for {row['id']}")
+    if row["split"] != original["split"]:
+        raise ValueError(f"Quality audit split mismatch for {row['id']}")
+    source_count = paragraph_count(source)
+    output_count = paragraph_count(output)
+    scores = row["paragraphs"]
+    score_fields = ("bge", "forward_entailment", "reverse_entailment", "max_contradiction")
+    if len(scores) > min(source_count, output_count) or any(
+        not math.isfinite(pair[key]) for pair in scores for key in score_fields
+    ):
+        raise ValueError(f"Invalid paragraph scores for {row['id']}")
+    seconds = row["elapsed_seconds"]
+    if not math.isfinite(seconds) or seconds < 0:
+        raise ValueError(f"Invalid elapsed time for {row['id']}")
+    controls = codepoints(output, invisible_or_control)
+    non_latin = codepoints(output, lambda char: char.isalpha() and "LATIN" not in unicodedata.name(char, ""))
+    covered = source_count == output_count == len(scores) and source_count > 0
+    mean_bge = statistics.mean(pair["bge"] for pair in scores) if covered else None
+    max_contradiction = max((pair["max_contradiction"] for pair in scores), default=None)
+    status = "unverified"
+    if covered:
+        failed = row["violations"] or controls or non_latin or mean_bge < 0.80 or max_contradiction > 0.05
+        status = "fail" if failed else "pass"
+    return {
+        **{key: value for key, value in row.items() if key != "text"},
+        "source_paragraph_count": source_count,
+        "output_paragraph_count": output_count,
+        "paragraph_coverage_complete": covered,
+        "passage_mean_bge": mean_bge,
+        "max_bidirectional_contradiction": max_contradiction,
+        "unexpected_invisible_or_control": controls,
+        "non_latin_alphabetic": non_latin,
+        "status": status,
+    }
+
+
+def summarize_quality(rows, originals):
+    pairs = [pair for row in rows for pair in row["paragraphs"]]
+    means = [row["passage_mean_bge"] for row in rows if row["paragraph_coverage_complete"]]
+    seconds = [row["elapsed_seconds"] for row in rows]
+    return {
+        "expected_passages": len(originals),
+        "audited_passages": len(rows),
+        "passages_with_full_paragraph_coverage": len(means),
+        "passages_passed": sum(row["status"] == "pass" for row in rows),
+        "passages_failed": sum(row["status"] == "fail" for row in rows),
+        "passages_unverified": len(originals) - len(means),
+        "paragraph_pairs_scored": len(pairs),
+        "source_paragraphs": sum(paragraph_count(row["text"]) for row in originals),
+        "passages_with_lock_violations": sum(bool(row["violations"]) for row in rows),
+        "lock_violations": sum(len(row["violations"]) for row in rows),
+        "mean_bge": statistics.mean(pair["bge"] for pair in pairs) if pairs else None,
+        "min_passage_mean_bge": min(means, default=None),
+        "passages_below_080": sum(value < 0.80 for value in means),
+        "max_bidirectional_contradiction": max((pair["max_contradiction"] for pair in pairs), default=None),
+        "pairs_above_005": sum(pair["max_contradiction"] > 0.05 for pair in pairs),
+        "passages_with_invisible_or_control": sum(bool(row["unexpected_invisible_or_control"]) for row in rows),
+        "passages_with_non_latin_alphabetic": sum(bool(row["non_latin_alphabetic"]) for row in rows),
+        "median_seconds": statistics.median(seconds) if seconds else None,
+        "total_seconds": sum(seconds) if seconds else None,
+    }
+
+
+def attach_quality(report, corpus, quality, hashes):
+    corpus_hash = report["inputs"]["corpus"]["sha256"]
+    if corpus_hash != hashes["corpus"]["sha256"] or corpus_hash != quality["corpus_sha256"]:
+        raise ValueError("Quality audit, detector report, and corpus artifact must reference the same corpus")
+    originals = {row["id"]: row for row in corpus["synthetic"]}
+    ids = validate_rows(quality["rows"], "quality audit")
+    if not ids <= originals.keys():
+        raise ValueError("Quality audit contains IDs outside the synthetic corpus")
+    audited = {row["id"]: quality_row(row, originals[row["id"]]) for row in quality["rows"]}
+    split = report["split"]
+    expected = [row for row in originals.values() if split == "all" or row["split"] == split]
+    evaluated = report["documents"]["raw"]
+    expected_ids = {row["id"] for row in expected}
+    if {row["id"] for row in evaluated} != expected_ids or len(evaluated) != len(expected):
+        raise ValueError("Detector report IDs do not match the selected corpus split")
+    partitions = {
+        split: [row for row in expected if row["split"] == split]
+        for split in sorted({row["split"] for row in expected})
+    }
+    if report["split"] == "all":
+        partitions["full"] = expected
+    report["inputs"]["quality"] = hashes["quality"]
+    report["quality_verification"] = {
+        **{key: value for key, value in quality.items() if key != "rows"},
+        "rows": [audited[row["id"]] for row in expected if row["id"] in audited],
+        "aggregates": {
+            name: summarize_quality([audited[row["id"]] for row in rows if row["id"] in audited], rows)
+            for name, rows in partitions.items()
+        },
+    }
+
+
+def render_quality(quality):
+    lines = [
+        "## Current UI quality audit",
+        "",
+        f"UI preset `{quality['preset']}` at revision `{quality['revision']}` "
+        f"ran on `{quality['device']}`.",
+        "",
+        "| Partition | Audited | Verified passages | Scored paragraph pairs | Pass | Fail | Unverified | Lock violations | Invisible/control passages | Non-Latin passages |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for partition, row in quality["aggregates"].items():
+        expected = row["expected_passages"]
+        lines.append(
+            f"| {partition} | {row['audited_passages']}/{expected} "
+            f"| {row['passages_with_full_paragraph_coverage']}/{expected} "
+            f"| {row['paragraph_pairs_scored']}/{row['source_paragraphs']} | {row['passages_passed']} "
+            f"| {row['passages_failed']} | {row['passages_unverified']} | {row['lock_violations']} "
+            f"| {row['passages_with_invisible_or_control']} | {row['passages_with_non_latin_alphabetic']} |"
+        )
+    lines += [
+        "",
+        "| Partition | Mean pair BGE | Min passage mean BGE | Passages <0.80 | Worst bidirectional contradiction | Pairs >0.05 | Median s/passage | Total s |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for partition, row in quality["aggregates"].items():
+        cells = [
+            format_quality_value(row["mean_bge"]),
+            format_quality_value(row["min_passage_mean_bge"]),
+            row["passages_below_080"],
+            format_quality_value(row["max_bidirectional_contradiction"]),
+            row["pairs_above_005"],
+            format_quality_value(row["median_seconds"], 2),
+            format_quality_value(row["total_seconds"], 2),
+        ]
+        lines.append(f"| {partition} | " + " | ".join(map(str, cells)) + " |")
+    lines += [
+        "",
+        "A pass requires complete paragraph coverage, passage mean BGE ≥ 0.80, maximum "
+        "bidirectional contradiction ≤ 0.05, and zero lock or character findings. Missing "
+        "passages and incomplete paragraph coverage are unverified. Passage BGE ranges and "
+        "threshold counts use fully scored passages. Pair metrics use the available scored pairs. "
+        "Timings are elapsed times returned by the UI endpoint and exclude independent verification.",
+        "",
+        "| Split | ID | Paragraph pairs / source | Passage mean BGE | Worst contradiction | Lock violations | Invisible/control | Non-Latin alphabetic | Seconds | Status |",
+        "| --- | --- | ---: | ---: | ---: | ---: | --- | --- | ---: | --- |",
+    ]
+    for row in quality["rows"]:
+        lines.append(
+            f"| {row['split']} | {row['id']} | {len(row['paragraphs'])}/{row['source_paragraph_count']} "
+            f"| {format_quality_value(row['passage_mean_bge'])} "
+            f"| {format_quality_value(row['max_bidirectional_contradiction'])} | {len(row['violations'])} "
+            f"| {', '.join(row['unexpected_invisible_or_control']) or '—'} "
+            f"| {', '.join(row['non_latin_alphabetic']) or '—'} "
+            f"| {row['elapsed_seconds']:.2f} | {row['status']} |"
+        )
+    return lines
+
+
+def format_quality_value(value, precision=4):
+    return f"{value:.{precision}f}" if value is not None else "—"
+
+
+def reproduction():
+    return [
+        "## Reproduction",
+        "",
+        "Run from the repository root with the project environment and model checkpoints available. "
+        "Use the checked-in corpus at `benchmarks/hard_eval_corpus.json`. The calibration command "
+        "extracts 200 independent human Wikipedia passages from the pinned WikiText-2 snapshot.",
+        "",
+        "```bash",
+        "uv run --no-project --with pyarrow --with sacremoses scripts/hard_detector_calibration.py calibration.json",
+        "python scripts/eval_human_first_baseline.py --device cpu --output baseline.json",
+        "python -m lowstakes_paraphraser.server --host 127.0.0.1 --port 8000 --device cpu",
+        "```",
+        "",
+        "After the UI reports Ready, run the audit and report commands in another terminal.",
+        "",
+        "```bash",
+        "python scripts/eval_human_first_baseline.py --device cpu --live-quality --output quality.json",
+        "python scripts/eval_hard_detectors.py --split all --device cpu --batch-size 1 \\",
+        "  --corpus benchmarks/hard_eval_corpus.json --calibration calibration.json \\",
+        "  --baseline baseline.json --output detector-scores.json",
+        "python scripts/eval_hard_detectors.py --render-report detector-scores.json \\",
+        "  --corpus benchmarks/hard_eval_corpus.json --baseline baseline.json --quality quality.json \\",
+        "  --output hard-detectors.json --markdown hard-detectors.md",
+        "```",
+    ]
+
+
 def render_scores(report):
     names = list(report["detectors"])
     lines = [
@@ -505,7 +713,9 @@ def write_markdown(path, report, baseline=None):
     sections.append(checkpoints)
     if baseline:
         sections.append(render_baseline(baseline, report))
-    sections.append(render_scores(report))
+    if quality := report.get("quality_verification"):
+        sections.append(render_quality(quality))
+    sections.extend([render_scores(report), reproduction()])
     for section in sections:
         lines.extend(["", *section])
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -517,6 +727,7 @@ def main():
     parser.add_argument("--corpus", type=Path)
     parser.add_argument("--calibration", type=Path)
     parser.add_argument("--baseline", type=Path)
+    parser.add_argument("--quality", type=Path, help="Attach an independent current UI quality audit")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--markdown", type=Path, help="Write a Markdown report")
     parser.add_argument("--render-report", type=Path, help="Render a saved JSON report without model inference")
@@ -528,11 +739,19 @@ def main():
     parser.add_argument("--detectors", choices=tuple(DETECTORS), nargs="+", default=list(DETECTORS))
     args = parser.parse_args()
     if args.render_report:
-        if not args.markdown or args.output or args.corpus or args.calibration:
-            parser.error("--render-report requires --markdown and accepts an optional --baseline")
-        render_inputs = [args.render_report, args.baseline]
-        if args.markdown.resolve() in {p.resolve() for p in render_inputs if p}:
-            parser.error("--markdown must differ from all input paths")
+        if not (args.markdown or args.output) or args.calibration:
+            parser.error("--render-report requires --markdown or --output")
+        if args.quality and not args.corpus:
+            parser.error("--quality requires --corpus to validate passage hashes")
+        inputs = [args.render_report, args.baseline, args.corpus, args.quality]
+        if args.markdown and args.markdown.resolve() in {
+            p.resolve() for p in [*inputs, args.output] if p
+        }:
+            parser.error("--markdown must differ from all JSON paths")
+        if args.output and args.output.resolve() in {
+            p.resolve() for p in (args.baseline, args.corpus, args.quality) if p
+        }:
+            parser.error("--output must differ from corpus, baseline, and quality paths")
         report = json.loads(args.render_report.read_bytes())
         baseline = None
         if args.baseline:
@@ -543,8 +762,18 @@ def main():
             scored = report["inputs"].get("baseline")
             if scored and hashlib.sha256(baseline_bytes).hexdigest() != scored["sha256"]:
                 raise ValueError("Baseline differs from the scored artifact")
-        write_markdown(args.markdown, report, baseline)
+        if args.quality:
+            hashes = {}
+            corpus = read_json(args.corpus, hashes, "corpus")
+            quality = read_json(args.quality, hashes, "quality")
+            attach_quality(report, corpus, quality, hashes)
+        if args.output:
+            write_json(args.output, report)
+        if args.markdown:
+            write_markdown(args.markdown, report, baseline)
         return
+    if args.quality:
+        parser.error("--quality requires --render-report")
     if not (args.corpus and args.calibration and args.output):
         parser.error("Scoring requires --corpus, --calibration, and --output")
     if args.markdown and args.markdown.resolve() in {

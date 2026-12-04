@@ -9,6 +9,8 @@ import re
 import subprocess
 import sys
 import time
+from types import SimpleNamespace
+from urllib.request import Request, urlopen
 from tempfile import TemporaryDirectory
 from pathlib import Path
 
@@ -34,7 +36,6 @@ def extract_baseline(directory):
     sys.path.insert(0, directory)
 
 
-
 def paragraph_scores(model, before, after):
     source = re.split(r"\n\s*\n", before.strip())
     output = re.split(r"\n\s*\n", after.strip())
@@ -55,13 +56,69 @@ def main():
     parser.add_argument("--corpus", type=Path, default=ROOT / "benchmarks/hard_eval_corpus.json")
     parser.add_argument("--output", type=Path, default=ROOT / "benchmarks/hard_detectors_baseline.json")
     parser.add_argument("--device", choices=["cpu", "cuda"], required=True)
+    parser.add_argument("--live-quality", action="store_true",
+                        help="Audit the current localhost UI on port 8000 with independent CPU verifiers")
     args = parser.parse_args()
+    if args.output.resolve() == args.corpus.resolve():
+        parser.error("Output must be separate from the corpus")
+    if args.live_quality:
+        if args.device != "cpu" or args.output.resolve() == (ROOT / "benchmarks/hard_detectors_baseline.json").resolve():
+            parser.error("--live-quality requires --device cpu and a separate --output")
+        evaluate_ui(args)
+        return
     with TemporaryDirectory() as directory:
         extract_baseline(directory)
         try:
             run(args)
         finally:
             sys.path.remove(directory)
+
+
+def evaluate_ui(args):
+    sys.path.insert(0, str(ROOT))
+    import spacy
+    from lowstakes_paraphraser import ParaphraserConfig
+    from lowstakes_paraphraser.locks import audit_hard_locks
+    from lowstakes_paraphraser.scorers import BidirectionalNLIScorer, SemanticEmbeddingScorer
+
+    config = ParaphraserConfig(device="cpu")
+    verifier = SimpleNamespace(embedder=SemanticEmbeddingScorer(config), nli=BidirectionalNLIScorer(config))
+    nlp = spacy.load(config.spacy_model)
+    corpus = args.corpus.read_bytes()
+    with urlopen("http://127.0.0.1:8000/api/health", timeout=5) as response:
+        health = json.load(response)
+    if health["status"] != "ready":
+        raise RuntimeError(f"Model status is {health['status']}")
+    report = {
+        "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
+        "corpus_sha256": hashlib.sha256(corpus).hexdigest(), "preset": health["preset"],
+        "device": health["device"], "rows": [],
+    }
+    for index, row in enumerate(json.loads(corpus)["synthetic"]):
+        text = row["text"]
+        seed = 42 + index
+        request = Request("http://127.0.0.1:8000/api/paraphrase",
+                          data=json.dumps({"text": text, "seed": seed}).encode(),
+                          headers={"Content-Type": "application/json"})
+        with urlopen(request, timeout=900) as response:
+            result = json.load(response)
+        after = result["paraphrased"]
+        report["rows"].append({
+            "id": row["id"], "split": row["split"], "seed": seed,
+            "original_sha256": hashlib.sha256(text.encode()).hexdigest(),
+            "output_sha256": hashlib.sha256(after.encode()).hexdigest(), "text": after,
+            "elapsed_seconds": result["elapsed_seconds"], "violations": audit_hard_locks(text, after, nlp),
+            "paragraphs": paragraph_scores(verifier, text, after),
+            "num_edited": result["num_edited"], "num_syntax_edits": result["num_syntax_edits"],
+        })
+        save_progress(report, args.output)
+
+
+def save_progress(report, path):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    tmp.replace(path)
+    print(f"{len(report['rows'])} complete", flush=True)
 
 
 def run(args):
@@ -94,10 +151,7 @@ def run(args):
             "words": len(text.split()), "violations": audit_hard_locks(text, after, model.nlp),
             "paragraphs": paragraph_scores(model, text, after),
         })
-        tmp = args.output.with_suffix(".tmp")
-        tmp.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
-        tmp.replace(args.output)
-        print(f"{index+1}/{len(source)}", flush=True)
+        save_progress(report, args.output)
 
 
 if __name__ == "__main__":
