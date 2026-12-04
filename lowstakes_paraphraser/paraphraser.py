@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import random
+import re
+from collections.abc import Iterator
 from dataclasses import asdict, dataclass, field
 
 import spacy
@@ -25,6 +27,26 @@ from .syntax import (
     ngram_jaccard,
     propose_syntax_candidates,
 )
+
+
+_PARAGRAPH_BREAK = re.compile(r"(?:\r\n|\r(?!\n)|\n)[^\S\r\n]*[\r\n]")
+
+
+def _sentence_content_spans(doc: spacy.tokens.Doc) -> Iterator[spacy.tokens.Span]:
+    """Keep whitespace at sentence edges and paragraph breaks outside rewrite spans."""
+    for sent in doc.sents:
+        start = None
+        end = sent.start
+        for token in sent:
+            if not token.is_space:
+                if start is None:
+                    start = token.i
+                end = token.i + 1
+            elif start is not None and _PARAGRAPH_BREAK.search(token.text):
+                yield doc[start:end]
+                start = None
+        if start is not None:
+            yield doc[start:end]
 
 
 @dataclass
@@ -188,6 +210,8 @@ class LowStakesParaphraser:
         # Gate 1: Single-sentence preservation + Zero hard-lock violations against ORIGINAL sentence
         lock_safe: list[SyntaxCandidate] = []
         for prop in proposals:
+            if _PARAGRAPH_BREAK.search(prop.rewritten_sentence):
+                continue
             if len(list(self.nlp(prop.rewritten_sentence).sents)) != 1:
                 continue
             if not audit_hard_locks(orig_sent, prop.rewritten_sentence, self.nlp):
@@ -275,7 +299,8 @@ class LowStakesParaphraser:
                 fb_safe = [
                     p
                     for p in fb_props
-                    if len(list(self.nlp(p.rewritten_sentence).sents)) == 1
+                    if not _PARAGRAPH_BREAK.search(p.rewritten_sentence)
+                    and len(list(self.nlp(p.rewritten_sentence).sents)) == 1
                     and not audit_hard_locks(orig_sent, p.rewritten_sentence, self.nlp)
                 ]
                 if fb_safe:
@@ -348,7 +373,7 @@ class LowStakesParaphraser:
         total_edited = 0
         applied_evaluations: list[tuple[TokenDecision, CandidateEval]] = []
 
-        for sent_idx, sent in enumerate(doc.sents):
+        for sent_idx, sent in enumerate(_sentence_content_spans(doc)):
             # Preserve exact inter-sentence whitespace / newlines
             if sent.start_char > prev_char_end:
                 out_parts.append(text[prev_char_end : sent.start_char])

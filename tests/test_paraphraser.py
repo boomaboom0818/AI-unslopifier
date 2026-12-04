@@ -182,6 +182,39 @@ def test_rule_syntax_proposals_discourse_phrase_and_clause_reorder(nlp):
     assert any(c.kind == "clause_reorder" and ", although the storm delayed traffic." in c.rewritten_sentence for c in c_cls)
 
 
+@pytest.mark.parametrize(("text", "sentence_count"), [
+    ("  First sentence.\n\nSecond sentence.\t\n", 2),
+    ("first fragment\r\n \r\nsecond fragment", 2),
+    ("\t\n \n", 0),
+])
+def test_paraphrase_keeps_paragraph_separators_outside_rewrites(nlp, text, sentence_count):
+    service = LowStakesParaphraser.__new__(LowStakesParaphraser)
+    service.config = ParaphraserConfig(
+        neural_syntax_model=None, max_syntax_edits_per_sentence=1, eligible_pos=(),
+    )
+    service.nlp = nlp
+    service.embedder = None
+    service.neural_syntax = None
+    service.causal = SimpleNamespace(
+        evaluate=lambda text: SimpleNamespace(perplexity=35.0),
+        device=SimpleNamespace(type="cpu"),
+    )
+    if "fragment" in text:
+        assert len(list(nlp(text).sents)) == 1
+
+    def rewrite(*, sent_idx, current_sent, **kwargs):
+        assert current_sent and current_sent == current_sent.strip()
+        rewritten = " ".join(current_sent.split()).replace("sentence", "line").replace("fragment", "line")
+        return rewritten, SyntaxDecision(
+            sent_idx, "phrase", current_sent, rewritten, None, 0.99, 0.0, 1.0,
+        )
+
+    service._try_syntax_variation = rewrite
+    result = service.paraphrase(text)
+    assert result.paraphrased_text == text.replace("sentence", "line").replace("fragment", "line")
+    assert result.num_syntax_edits == sentence_count
+
+
 def test_end_to_end_paraphrase_preserves_meaning_and_ppl_band(paraphraser):
     text = (
         "The weather today was cold and overcast, making the long walk across campus "

@@ -250,7 +250,7 @@ def _check_token_lock(
         return LockStatus(True, f"named_entity:{ent_token_indices[tok.i]}")
 
     # Protect capitalized mid-sentence words (often acronyms or proper nouns missed by NER)
-    if tok.i > tok.sent.start and (text[0].isupper() or text.isupper()):
+    if tok.idx > sent_offset and (text[0].isupper() or text.isupper()):
         return LockStatus(True, "mid_sentence_capitalized")
 
     rel_start = tok.idx - sent_offset
