@@ -141,7 +141,7 @@
     }
     .control { min-width: 0; display: grid; align-content: start; gap: .35rem; }
     .control label { font-size: .875rem; font-weight: 600; }
-    .control input:not([type="range"]) {
+    .control input:not([type="range"]), .control select {
       width: 100%;
       min-width: 0;
       min-height: 2.2rem;
@@ -255,6 +255,21 @@
         <p class="counts" id="counts">0 words · 0 sentences · 0 characters</p>
         <div class="options">
           <div class="control">
+            <label for="mode">Mode</label>
+            <select id="mode">
+              <option value="synthid">SynthID Watermark (Low-Stakes)</option>
+              <option value="detector_evasion">Frontier Detector Evasion</option>
+            </select>
+          </div>
+          <div class="control" id="effort-control" hidden>
+            <label for="effort">Evasion Effort</label>
+            <select id="effort">
+              <option value="fast">Fast</option>
+              <option value="balanced" selected>Balanced</option>
+              <option value="thorough">Thorough</option>
+            </select>
+          </div>
+          <div class="control">
             <label for="seed">Seed</label>
             <div class="seed-controls">
               <input id="seed" type="number" step="1" min="-9007199254740991" max="9007199254740991" placeholder="Automatic">
@@ -265,7 +280,7 @@
             <label for="terms">Custom Locked Terms</label>
             <input id="terms" type="text" placeholder="Comma-separated" autocomplete="off">
           </div>
-          <div class="control intensity">
+          <div class="control intensity" id="intensity-control">
             <div class="range-title">
               <label for="intensity">Edit Intensity</label>
               <output id="intensity-value" for="intensity">30%</output>
@@ -299,10 +314,17 @@
     <p class="error" id="error" role="alert" hidden></p>
 
     <dl class="metrics" aria-label="Paraphrase metrics">
-      <div class="metric"><dt>Runtime</dt><dd id="runtime">—</dd></div>
+      <div class="metric"><dt>Runtime</dt><dd id="runtime">—</dd><dd class="metric-note" id="mode-note"></dd></div>
       <div class="metric"><dt>Edit Rate</dt><dd id="edit-rate">—</dd><dd class="metric-note" id="edit-count"></dd></div>
-      <div class="metric"><dt>Syntax Rewrites</dt><dd id="syntax-count">—</dd></div>
+      <div class="metric"><dt>Syntax Rewrites</dt><dd id="syntax-count">—</dd><dd class="metric-note" id="burstiness-note"></dd></div>
       <div class="metric"><dt>Perplexity</dt><dd id="perplexity">—</dd><dd class="metric-note" id="ppl-ratio"></dd></div>
+    </dl>
+
+    <dl class="metrics" id="evasion-metrics" aria-label="Detector evasion & fidelity diagnostics" hidden>
+      <div class="metric"><dt>Meaning &amp; Locks</dt><dd id="ev-fidelity">—</dd><dd class="metric-note" id="ev-locks"></dd></div>
+      <div class="metric"><dt>Burstiness &amp; Rhythm</dt><dd id="ev-burstiness">—</dd><dd class="metric-note" id="ev-surprisal"></dd></div>
+      <div class="metric"><dt>Desklib Surrogate</dt><dd id="ev-desklib">—</dd><dd class="metric-note" id="ev-tells"></dd></div>
+      <div class="metric"><dt>RADAR Surrogate</dt><dd id="ev-radar">—</dd><dd class="metric-note" id="ev-tone"></dd></div>
     </dl>
 
     <details>
@@ -327,6 +349,8 @@
     const $ = (id) => document.getElementById(id);
     const form = $("workspace");
     const input = $("text");
+    const modeSelect = $("mode");
+    const effortSelect = $("effort");
     const seedInput = $("seed");
     const intensity = $("intensity");
     const statusPill = $("status");
@@ -431,14 +455,33 @@
       diffRendered = false;
       cleanOutput.textContent = result.paraphrased;
       $("runtime").textContent = seconds(result.elapsed_seconds);
+      const isEvasion = result.mode === "detector_evasion";
+      $("mode-note").textContent = isEvasion ? `Detector Evasion (${result.effort || "balanced"})` : "SynthID Mode";
       $("edit-rate").textContent = `${score(result.edit_rate * 100, 1)}%`;
       $("edit-count").textContent = `${number.format(result.num_edited)} of ${number.format(result.num_alpha_words)} words`;
       $("syntax-count").textContent = number.format(result.num_syntax_edits);
+      $("burstiness-note").textContent = isEvasion && Number.isFinite(result.paraphrased_sent_len_sd)
+        ? `Sent SD ${score(result.orig_sent_len_sd, 1)} → ${score(result.paraphrased_sent_len_sd, 1)}`
+        : "";
       $("perplexity").textContent = `${score(result.orig_ppl, 2)} → ${score(result.paraphrased_ppl, 2)}`;
       $("ppl-ratio").textContent = `${score(result.ppl_ratio, 2)}× original`;
 
+      $("evasion-metrics").hidden = !isEvasion;
+      if (isEvasion) {
+        $("ev-fidelity").textContent = `NLI ${score(result.min_chunk_nli, 3)} · BGE ${score(result.bge_similarity, 3)}`;
+        const vTotal = (result.hard_lock_violations?.length || 0) + (result.tone_violations?.length || 0) + (result.fluency_violations?.length || 0);
+        $("ev-locks").textContent = vTotal === 0 ? "Hard/Tone/Fluency: 0 violations" : `${vTotal} lock warnings`;
+        $("ev-burstiness").textContent = `SD ${score(result.orig_sent_len_sd, 1)} → ${score(result.paraphrased_sent_len_sd, 1)}`;
+        $("ev-surprisal").textContent = `Surprisal SD ${score(result.orig_surprisal_sd, 2)} → ${score(result.paraphrased_surprisal_sd, 2)}`;
+        $("ev-desklib").textContent = `${score(result.desklib_prob_before * 100, 1)}% → ${score(result.desklib_prob_after * 100, 1)}%`;
+        $("ev-tells").textContent = `AI tells ${result.ai_tells_before} → ${result.ai_tells_after}`;
+        $("ev-radar").textContent = `${score(result.radar_prob_before * 100, 1)}% → ${score(result.radar_prob_after * 100, 1)}%`;
+        const tp = result.tone_profile || {};
+        $("ev-tone").textContent = `Tone: ${tp.formality || "formal"} · ${score(result.length_ratio, 2)}× len`;
+      }
+
       const rows = document.createDocumentFragment();
-      for (const decision of result.decisions) {
+      for (const decision of (result.decisions || [])) {
         const chosen = decision.candidates.find((candidate) => candidate.accepted && candidate.word === decision.replacement);
         const alternatives = /^valid_alts=(\d+)$/.exec(decision.reason);
         const reason = alternatives ? `${alternatives[1]} valid ${alternatives[1] === "1" ? "alternative" : "alternatives"}` : decision.reason;
@@ -447,11 +490,21 @@
           score(chosen?.emb_sim), score(chosen?.nli_min), score(chosen?.ppl_ratio), score(chosen?.downstream_ripple),
         ]);
       }
-      for (const rewrite of result.syntax_decisions) {
+      for (const rewrite of (result.syntax_decisions || [])) {
         appendEdit(rows, [
           rewrite.original_span, rewrite.replacement_span, rewrite.kind.replaceAll("_", " "),
           score(rewrite.emb_sim), score(rewrite.nli_min), score(rewrite.ppl_ratio), "—",
         ]);
+      }
+      if (isEvasion && Array.isArray(result.paragraphs)) {
+        for (const p of result.paragraphs) {
+          appendEdit(rows, [
+            `Paragraph ${p.paragraph_idx + 1}`,
+            `${p.num_structural_edits} struct / ${p.num_lexical_edits} lex edits`,
+            `Desk ${score(p.desklib_prob_before, 2)}→${score(p.desklib_prob_after, 2)} · RAD ${score(p.radar_prob_before, 2)}→${score(p.radar_prob_after, 2)}`,
+            score(p.bge_sim), score(p.nli_min), score(p.paraphrased_sent_len_sd, 1), score(p.gpt2_surprisal_sd_after, 2),
+          ]);
+        }
       }
       const hasEdits = rows.childElementCount > 0;
       $("edits").replaceChildren(rows);
@@ -609,15 +662,21 @@
       updateTimer();
       const timer = setInterval(updateTimer, 100);
       try {
+        const reqBody = {
+          text: input.value,
+          mode: modeSelect.value,
+          seed: seedInput.value === "" ? null : seedInput.valueAsNumber,
+          custom_locked_terms: $("terms").value.split(",").map((term) => term.trim()).filter(Boolean),
+        };
+        if (modeSelect.value === "detector_evasion") {
+          reqBody.effort = effortSelect.value;
+        } else {
+          reqBody.max_edit_fraction = intensity.valueAsNumber / 100;
+        }
         const response = await fetch("/api/paraphrase", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            text: input.value,
-            seed: seedInput.value === "" ? null : seedInput.valueAsNumber,
-            custom_locked_terms: $("terms").value.split(",").map((term) => term.trim()).filter(Boolean),
-            max_edit_fraction: intensity.valueAsNumber / 100,
-          }),
+          body: JSON.stringify(reqBody),
         });
         const body = await response.json().catch(() => null);
         if (!response.ok || !body) throw new Error(describeError(body, response.status));
@@ -633,6 +692,13 @@
       }
     }
 
+    function updateModeUI() {
+      const isEv = modeSelect.value === "detector_evasion";
+      $("effort-control").hidden = !isEv;
+      $("intensity-control").hidden = isEv;
+    }
+    modeSelect.addEventListener("change", updateModeUI);
+    updateModeUI();
     input.addEventListener("input", countText);
     $("sample").addEventListener("click", () => {
       input.value = sample;

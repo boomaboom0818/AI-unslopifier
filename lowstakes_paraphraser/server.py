@@ -23,6 +23,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field, StrictInt, field_validator
 
 from .config import ParaphraserConfig
+from .evasion import DetectorEvasionParaphraser, EvasionConfig, EvasionResult
 from .paraphraser import LowStakesParaphraser, ParaphraseResult
 from .scorers import resolve_device
 
@@ -32,6 +33,8 @@ logger = logging.getLogger(__name__)
 
 class ParaphraseRequest(BaseModel):
     text: str = Field(min_length=1)
+    mode: Literal["synthid", "detector_evasion"] = "synthid"
+    effort: Literal["fast", "balanced", "thorough"] | None = None
     seed: StrictInt | None = None
     custom_locked_terms: list[str] | None = None
     max_edit_fraction: float | None = Field(default=None, ge=0.0, le=1.0)
@@ -51,6 +54,12 @@ class Paraphraser(Protocol):
     def paraphrase(self, text: str, seed: int | None = None) -> ParaphraseResult: ...
 
 
+class EvasionParaphraser(Protocol):
+    config: EvasionConfig
+
+    def paraphrase(self, text: str, seed: int | None = None) -> EvasionResult: ...
+
+
 @dataclass
 class ModelState:
     status: Literal["loading", "ready", "error"] = "loading"
@@ -58,6 +67,7 @@ class ModelState:
     device: torch.device | None = None
     gpu_name: str | None = None
     paraphraser: Paraphraser | None = None
+    evasion_paraphraser: EvasionParaphraser | None = None
     pending: int = 0
 
 
@@ -68,12 +78,51 @@ def _device_info(preference: str) -> tuple[torch.device, str | None]:
 
 
 def _run_paraphrase(
-    paraphraser: Paraphraser,
+    state: ModelState,
+    evasion_factory: Callable[[EvasionConfig], EvasionParaphraser],
     body: ParaphraseRequest,
     device: torch.device,
     include_all_decisions: bool,
 ) -> JSONResponse:
     seed = body.seed if body.seed is not None else secrets.randbits(32)
+
+    if body.mode == "detector_evasion":
+        if state.evasion_paraphraser is None:
+            e_cfg = EvasionConfig(device=str(device))
+            state.evasion_paraphraser = evasion_factory(e_cfg)
+            if device.type == "cuda":
+                torch.cuda.synchronize(device)
+        ep = state.evasion_paraphraser
+        config = ep.config
+        overrides: dict = {}
+        if body.effort is not None:
+            overrides["effort"] = body.effort
+        if body.custom_locked_terms is not None:
+            overrides["custom_locked_terms"] = {term.strip() for term in body.custom_locked_terms if term.strip()}
+        previous = {name: getattr(config, name) for name in overrides}
+        start = perf_counter()
+        try:
+            for name, value in overrides.items():
+                setattr(config, name, value)
+            result = ep.paraphrase(body.text, seed=seed)
+        finally:
+            for name, value in previous.items():
+                setattr(config, name, value)
+            if device.type == "cuda":
+                torch.cuda.synchronize(device)
+        elapsed = perf_counter() - start
+        payload = result.to_dict()
+        payload.pop("elapsed_seconds", None)
+        return JSONResponse({
+            "original": payload.pop("original_text"),
+            "paraphrased": payload.pop("paraphrased_text"),
+            "seed": seed,
+            "elapsed_seconds": elapsed,
+            **payload,
+        })
+
+    paraphraser = state.paraphraser
+    assert paraphraser is not None
     config = paraphraser.config
     overrides = body.model_dump(
         include={"custom_locked_terms", "max_edit_fraction", "sampling_strategy"},
@@ -101,6 +150,7 @@ def _run_paraphrase(
     return JSONResponse({
         "original": payload.pop("original_text"),
         "paraphrased": payload.pop("paraphrased_text"),
+        "mode": "synthid",
         "seed": seed,
         "elapsed_seconds": elapsed,
         **payload,
@@ -111,6 +161,7 @@ def create_app(
     *,
     device: str | None = None,
     paraphraser_factory: Callable[[ParaphraserConfig], Paraphraser] = LowStakesParaphraser,
+    evasion_factory: Callable[[EvasionConfig], EvasionParaphraser] = DetectorEvasionParaphraser,
 ) -> FastAPI:
     config = ParaphraserConfig(device=device or os.environ.get("LOWSTAKES_DEVICE", "auto"))
     hostname = socket.gethostname()
@@ -178,7 +229,13 @@ def create_app(
             raise HTTPException(status_code=503, detail=state.error or "Models are still loading.")
 
         job = asyncio.get_running_loop().run_in_executor(
-            request.app.state.worker, _run_paraphrase, state.paraphraser, body, state.device, include_all_decisions,
+            request.app.state.worker,
+            _run_paraphrase,
+            state,
+            evasion_factory,
+            body,
+            state.device,
+            include_all_decisions,
         )
         state.pending += 1
 

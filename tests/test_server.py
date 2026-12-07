@@ -7,7 +7,7 @@ from time import monotonic, sleep
 import pytest
 from fastapi.testclient import TestClient
 
-from lowstakes_paraphraser import ParaphraseResult, TokenDecision
+from lowstakes_paraphraser import EvasionResult, ParaphraseResult, TokenDecision
 from lowstakes_paraphraser.paraphraser import CandidateEval, SyntaxDecision
 from lowstakes_paraphraser.server import create_app, main
 
@@ -242,3 +242,92 @@ def test_cli_applies_environment_and_explicit_flags(monkeypatch):
 
     main(["--host", "0.0.0.0", "--port", "9000", "--device", "cuda:0"])
     assert launches == ["cuda:0", {"host": "0.0.0.0", "port": 9000, "workers": 1}]
+
+
+class FakeEvasionParaphraser:
+    def __init__(self, config):
+        self.config = config
+        self.calls = []
+
+    def paraphrase(self, text, seed=None):
+        self.calls.append((text, seed, self.config.effort, self.config.custom_locked_terms.copy()))
+        return EvasionResult(
+            original_text=text,
+            paraphrased_text=text.replace("cold", "brisk"),
+            mode="detector_evasion",
+            effort=self.config.effort,
+            elapsed_seconds=0.1,
+            mean_nli_min=0.99,
+            min_chunk_nli=0.99,
+            max_nli_contra=0.001,
+            bge_similarity=0.98,
+            orig_word_count=2,
+            paraphrased_word_count=2,
+            length_ratio=1.0,
+            orig_sent_len_sd=5.0,
+            paraphrased_sent_len_sd=11.5,
+            orig_surprisal_sd=2.5,
+            paraphrased_surprisal_sd=3.1,
+            orig_ppl=22.0,
+            paraphrased_ppl=34.0,
+            ppl_ratio=1.54,
+            desklib_prob_before=0.99,
+            desklib_prob_after=0.08,
+            radar_prob_before=0.95,
+            radar_prob_after=0.11,
+            num_alpha_words=2,
+            num_locked=1,
+            num_edited=1,
+            edit_rate=0.5,
+            num_eligible_words=2,
+            eligible_edit_rate=0.5,
+            num_syntax_edits=1,
+        )
+
+
+def test_evasion_mode_lazy_load_and_override_isolation():
+    evasion_instances = []
+
+    def evasion_factory(config):
+        inst = FakeEvasionParaphraser(config)
+        evasion_instances.append(inst)
+        return inst
+
+    app = create_app(device="cpu", paraphraser_factory=FakeParaphraser, evasion_factory=evasion_factory)
+    with TestClient(app) as client:
+        wait_for(lambda: client.get("/api/health").json()["status"] == "ready")
+        # Not loaded until first detector_evasion request
+        assert len(evasion_instances) == 0
+
+        # Invalid mode/effort rejected with 422
+        assert client.post("/api/paraphrase", json={"text": "cold day", "mode": "unknown"}).status_code == 422
+        assert client.post("/api/paraphrase", json={"text": "cold day", "mode": "detector_evasion", "effort": "max"}).status_code == 422
+        assert len(evasion_instances) == 0
+
+        # First detector_evasion call lazily loads once and isolates overrides
+        resp = client.post("/api/paraphrase", json={
+            "text": "cold day",
+            "mode": "detector_evasion",
+            "effort": "fast",
+            "seed": 7,
+            "custom_locked_terms": [" day "],
+        })
+        assert resp.status_code == 200
+        body = resp.json()
+        assert body["mode"] == "detector_evasion"
+        assert body["effort"] == "fast"
+        assert body["paraphrased"] == "brisk day"
+        assert body["desklib_prob_after"] == 0.08
+        assert body["radar_prob_after"] == 0.11
+        assert len(evasion_instances) == 1
+        assert evasion_instances[0].calls[-1] == ("cold day", 7, "fast", {"day"})
+
+        # Subsequent call without effort/custom_locked_terms sees restored defaults
+        resp2 = client.post("/api/paraphrase", json={"text": "cold day", "mode": "detector_evasion", "seed": 8})
+        assert resp2.status_code == 200
+        assert evasion_instances[0].calls[-1] == ("cold day", 8, "balanced", set())
+
+        # Index exposes Mode & Effort controls
+        html = client.get("/").text
+        assert "Frontier Detector Evasion" in html
+        assert 'id="effort"' in html

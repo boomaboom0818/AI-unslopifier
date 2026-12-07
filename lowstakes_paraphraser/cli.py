@@ -12,6 +12,7 @@ from rich.panel import Panel
 from rich.table import Table
 
 from .config import ParaphraserConfig
+from .evasion import DetectorEvasionParaphraser, EvasionConfig, EvasionResult
 from .paraphraser import LowStakesParaphraser, ParaphraseResult
 
 
@@ -94,14 +95,74 @@ def _print_diagnostics(console: Console, result: ParaphraseResult, show_locked: 
         console.print(st)
 
 
+def _print_evasion_diagnostics(console: Console, result: EvasionResult) -> None:
+    console.print(Panel(result.original_text, title="Original", border_style="blue"))
+    console.print(Panel(result.paraphrased_text, title="Paraphrased (Detector Evasion)", border_style="green"))
+
+    hl_ok = "PASS (0)" if not result.hard_lock_violations else f"FAIL ({len(result.hard_lock_violations)})"
+    tone_ok = "PASS (0)" if not result.tone_violations else f"FAIL ({len(result.tone_violations)})"
+    flu_ok = "PASS (0)" if not result.fluency_violations else f"FAIL ({len(result.fluency_violations)})"
+
+    summary = (
+        f"Effort: {result.effort} | Time: {result.elapsed_seconds:.2f}s | "
+        f"Words: {result.orig_word_count}->{result.paraphrased_word_count} ({result.length_ratio:.3f}x) | "
+        f"NLI min: {result.min_chunk_nli:.4f} (contra {result.max_nli_contra:.4f}) | "
+        f"BGE: {result.bge_similarity:.4f}\n"
+        f"Locks: Hard={hl_ok} | Tone={tone_ok} | Fluency={flu_ok} | "
+        f"Sent SD: {result.orig_sent_len_sd:.1f}->{result.paraphrased_sent_len_sd:.1f} | "
+        f"Surp SD: {result.orig_surprisal_sd:.2f}->{result.paraphrased_surprisal_sd:.2f} | "
+        f"PPL: {result.orig_ppl:.1f}->{result.paraphrased_ppl:.1f} ({result.ppl_ratio:.2f}x)\n"
+        f"Surrogates: Desklib {result.desklib_prob_before:.3f}->{result.desklib_prob_after:.3f} | "
+        f"RADAR {result.radar_prob_before:.3f}->{result.radar_prob_after:.3f} | "
+        f"AI tells: {result.ai_tells_before}->{result.ai_tells_after}"
+    )
+    console.print(f"[bold]{summary}[/bold]\n")
+
+    if result.paragraphs:
+        pt = Table(title="Per-Paragraph Evasion & Fidelity Diagnostics", show_lines=False)
+        pt.add_column("P#", justify="right", style="dim")
+        pt.add_column("NLI min", justify="right")
+        pt.add_column("BGE", justify="right")
+        pt.add_column("Sent SD", justify="right")
+        pt.add_column("Surp SD", justify="right")
+        pt.add_column("Desklib", justify="right")
+        pt.add_column("RADAR", justify="right")
+        pt.add_column("Edits (Struct/Lex)", justify="right")
+        for p in result.paragraphs:
+            pt.add_row(
+                str(p.paragraph_idx),
+                f"{p.nli_min:.4f}",
+                f"{p.bge_sim:.4f}",
+                f"{p.orig_sent_len_sd:.1f}->{p.paraphrased_sent_len_sd:.1f}",
+                f"{p.gpt2_surprisal_sd_before:.2f}->{p.gpt2_surprisal_sd_after:.2f}",
+                f"{p.desklib_prob_before:.3f}->{p.desklib_prob_after:.3f}",
+                f"{p.radar_prob_before:.3f}->{p.radar_prob_after:.3f}",
+                f"{p.num_structural_edits}/{p.num_lexical_edits}",
+            )
+        console.print(pt)
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="lowstakes",
-        description="Entropy-guided, meaning-preserving low-stakes paraphraser.",
+        description="Entropy-guided SynthID paraphraser and frontier AI detector evasion paraphraser.",
     )
     src = p.add_mutually_exclusive_group()
     src.add_argument("--text", type=str, help="Input text to paraphrase.")
     src.add_argument("--file", type=Path, help="Path to a text file to paraphrase.")
+    p.add_argument(
+        "--mode",
+        choices=["synthid", "evasion", "detector_evasion"],
+        default="synthid",
+        help="Paraphrasing mode: 'synthid' (default) or 'evasion' / 'detector_evasion'.",
+    )
+    p.add_argument(
+        "--effort",
+        choices=["fast", "balanced", "thorough"],
+        default="balanced",
+        help="Search effort tier for '--mode evasion' (default: balanced).",
+    )
+    p.add_argument("--device", type=str, default="auto", help="Device preference ('auto', 'cuda', 'cpu').")
     p.add_argument("--seed", type=int, default=42, help="Random seed for reproducible sampling.")
     p.add_argument("--nli-model", type=str, default=ParaphraserConfig.nli_model, help="HuggingFace NLI model ID.")
     p.add_argument(
@@ -138,7 +199,26 @@ def main(argv: list[str] | None = None) -> int:
         print("Provide --text, --file, or pipe text via stdin.", file=sys.stderr)
         return 1
 
+    if args.mode in {"evasion", "detector_evasion"}:
+        e_cfg = EvasionConfig(
+            effort=args.effort,
+            device=args.device,
+            nli_model=args.nli_model,
+            embedding_model=args.embedding_model or EvasionConfig.embedding_model,
+            seed=args.seed,
+        )
+        paraphraser = DetectorEvasionParaphraser(e_cfg)
+        result = paraphraser.paraphrase(text, seed=args.seed)
+        if args.as_json:
+            print(json.dumps(result.to_dict(), indent=2))
+        elif args.diagnose:
+            _print_evasion_diagnostics(Console(), result)
+        else:
+            print(result.paraphrased_text)
+        return 0
+
     config = ParaphraserConfig(
+        device=args.device,
         nli_model=args.nli_model,
         embedding_model=args.embedding_model or None,
         min_emb_similarity=args.min_emb,

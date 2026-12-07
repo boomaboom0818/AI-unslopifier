@@ -78,6 +78,7 @@ _QUOTE_PATTERN = re.compile(
 )
 _NUM_PATTERN = re.compile(r"\b\d+(?:[.,%/-]\d+)*\b")
 _WORD_PATTERN = re.compile(r"\b[A-Za-z]+\b")
+_HYPHEN_COMPOUND_PATTERN = re.compile(r"\b[A-Za-z]{2,}(?:-[A-Za-z]{2,})+\b")
 
 _STRICT_LOCKED_ENT_LABELS = frozenset({
     "PERSON", "ORG", "GPE", "LOC", "NORP", "FAC", "EVENT",
@@ -89,6 +90,189 @@ CRITICAL_LOCKED_WORDS = (
     | QUANTIFIERS_AND_ABSOLUTES
     | EPISTEMIC_AND_EVIDENTIAL
 )
+
+# Mutually exclusive antonym / semantic-opposition pairs that must never be swapped
+# in either direction (prevents shade->light, monolingual->bilingual, absorb->scatter, etc.).
+ANTONYM_PAIRS: tuple[tuple[str, str], ...] = (
+    ("shade", "light"),
+    ("shade", "sunlight"),
+    ("absorb", "scatter"),
+    ("absorb", "reflect"),
+    ("absorb", "emit"),
+    ("absorb", "release"),
+    ("absorbs", "scatters"),
+    ("absorbs", "reflects"),
+    ("absorbs", "emits"),
+    ("monolingual", "bilingual"),
+    ("monolingual", "multilingual"),
+    ("humidity", "rainfall"),
+    ("humidity", "precipitation"),
+    ("rural", "urban"),
+    ("indoor", "outdoor"),
+    ("public", "private"),
+    ("online", "offline"),
+    ("local", "global"),
+    ("increase", "decrease"),
+    ("increases", "decreases"),
+    ("increased", "decreased"),
+    ("increasing", "decreasing"),
+    ("rise", "fall"),
+    ("rises", "falls"),
+    ("rising", "falling"),
+    ("grow", "shrink"),
+    ("grows", "shrinks"),
+    ("expand", "contract"),
+    ("higher", "lower"),
+    ("more", "less"),
+    ("more", "fewer"),
+    ("gain", "loss"),
+    ("gains", "losses"),
+    ("benefit", "harm"),
+    ("benefits", "harms"),
+    ("improve", "worsen"),
+    ("improves", "worsens"),
+    ("improved", "worsened"),
+    ("strengthen", "weaken"),
+    ("strengthens", "weakens"),
+    ("accelerate", "slow"),
+    ("suppress", "stimulate"),
+    ("suppresses", "stimulates"),
+    ("inhibit", "activate"),
+    ("promote", "prevent"),
+    ("reduce", "raise"),
+    ("reduces", "raises"),
+    ("lower", "raise"),
+    ("lowers", "raises"),
+    ("cool", "warm"),
+    ("cools", "warms"),
+    ("cooling", "warming"),
+    ("hot", "cold"),
+    ("hotter", "colder"),
+    ("safe", "dangerous"),
+    ("safe", "unsafe"),
+    ("reliable", "unreliable"),
+    ("stable", "unstable"),
+    ("valid", "invalid"),
+    ("true", "false"),
+    ("legal", "illegal"),
+    ("authorized", "unauthorized"),
+    ("reversible", "irreversible"),
+    ("early", "late"),
+    ("before", "after"),
+    ("prior", "subsequent"),
+    ("temporary", "permanent"),
+    ("ancient", "modern"),
+    ("start", "stop"),
+    ("begin", "end"),
+    ("open", "close"),
+    ("accept", "reject"),
+    ("allow", "forbid"),
+    ("include", "exclude"),
+    ("preserve", "destroy"),
+    ("protect", "harm"),
+    ("repair", "replace"),
+    ("innate", "adaptive"),
+    ("autoimmune", "infectious"),
+    ("cytokine", "toxin"),
+    ("antigen", "antibody"),
+    ("antigens", "antibodies"),
+    ("epithelial", "bacterial"),
+    ("buildings", "vehicles"),
+    ("roads", "vehicles"),
+    ("sender", "receiver"),
+    ("buyer", "seller"),
+    ("teacher", "student"),
+    ("employer", "employee"),
+    ("patient", "doctor"),
+    ("producer", "consumer"),
+    ("mitigate", "eliminate"),
+    ("curb", "eliminate"),
+    ("reduce", "eliminate"),
+    ("limit", "eliminate"),
+    ("cut", "fix"),
+)
+
+_ANTONYM_MAP: dict[str, set[str]] = {}
+for _a, _b in ANTONYM_PAIRS:
+    _ANTONYM_MAP.setdefault(_a, set()).add(_b)
+    _ANTONYM_MAP.setdefault(_b, set()).add(_a)
+
+_NEG_PREFIXES = ("un", "in", "im", "non", "dis", "anti", "de")
+
+
+def extract_hyphenated_compounds(text: str) -> list[str]:
+    """Return hyphenated technical/domain compounds (e.g. 'short-chain', 'human-made')."""
+    seen: list[str] = []
+    seen_low: set[str] = set()
+    for m in _HYPHEN_COMPOUND_PATTERN.finditer(text):
+        tok = m.group(0)
+        low = tok.lower()
+        if low not in seen_low:
+            seen_low.add(low)
+            seen.append(tok)
+    return seen
+
+
+def _compound_preserved(compound: str, cand_lower: str) -> bool:
+    """Allow exact hyphenated form or space-separated equivalent with same stems in order."""
+    low = compound.lower()
+    if low in cand_lower:
+        return True
+    parts = low.split("-")
+    spaced = " ".join(parts)
+    if spaced in cand_lower:
+        return True
+    # Also allow concatenated form for standard compounds like 'proinflammatory'
+    if "".join(parts) in cand_lower:
+        return True
+    return False
+
+
+def check_antonym_flips(orig: str, cand: str) -> list[str]:
+    """Detect antonym / semantic-opposition swaps introduced in `cand` relative to `orig`."""
+    orig_words = {w.lower() for w in _WORD_PATTERN.findall(orig)}
+    cand_words = {w.lower() for w in _WORD_PATTERN.findall(cand)}
+    lost = orig_words - cand_words
+    added = cand_words - orig_words
+    violations: list[str] = []
+
+    for w in sorted(lost):
+        opps = _ANTONYM_MAP.get(w)
+        if opps:
+            hit = opps & added
+            if hit:
+                violations.append(f"antonym_flip:{w}->{sorted(hit)[0]}")
+                continue
+        # Prefix-negation check (e.g. reliable <-> unreliable, authorized <-> unauthorized)
+        for pfx in _NEG_PREFIXES:
+            if w.startswith(pfx) and len(w) > len(pfx) + 3:
+                stem = w[len(pfx) :]
+                if stem in added:
+                    violations.append(f"polarity_prefix_flip:{w}->{stem}")
+                    break
+            elif (pfx + w) in added and len(w) >= 4:
+                violations.append(f"polarity_prefix_flip:{w}->{pfx + w}")
+                break
+
+    return violations
+
+
+def extract_salient_domain_terms(doc: "Doc") -> set[str]:
+    """Identify acronyms, technical/domain compounds, and specialized nouns to protect."""
+    terms: set[str] = set()
+    for tok in doc:
+        text = tok.text
+        if not text.isalpha():
+            continue
+        # Acronyms / uppercase abbreviations (NMT, LSTM, UHI, RCT, PBFT, DNA)
+        if len(text) >= 2 and sum(1 for c in text if c.isupper()) >= 2:
+            terms.add(text.lower())
+            continue
+        # Technical/scientific morphology or long specialized domain nouns
+        low = text.lower()
+        if tok.pos_ in {"NOUN", "PROPN"} and len(low) >= 11:
+            terms.add(low)
+    return terms
 
 
 _CALENDAR_RE = re.compile(
@@ -117,7 +301,17 @@ def _is_strict_entity(ent) -> bool:
     return True
 
 
-def audit_hard_locks(orig: str, cand: str, nlp) -> list[str]:
+def audit_hard_locks(
+    orig: str,
+    cand: str,
+    nlp,
+    *,
+    check_domain_terms: bool = False,
+    check_antonyms: bool = False,
+    check_comparatives: bool = False,
+    custom_locked_terms: set[str] | None = None,
+    orig_doc=None,
+) -> list[str]:
     """Audit that `cand` preserves all hard-locked spans and critical tokens from `orig`."""
     violations: list[str] = []
 
@@ -137,7 +331,8 @@ def audit_hard_locks(orig: str, cand: str, nlp) -> list[str]:
         if cand_nums[num] < cnt:
             violations.append(f"number_missing:{num}")
 
-    orig_doc = nlp(orig)
+    if orig_doc is None:
+        orig_doc = nlp(orig)
     cand_lower = cand.lower()
     for ent in orig_doc.ents:
         if _is_strict_entity(ent):
@@ -156,6 +351,38 @@ def audit_hard_locks(orig: str, cand: str, nlp) -> list[str]:
     for w, cnt in orig_words.items():
         if cnt > 0 and w in CRITICAL_LOCKED_WORDS and cand_words[w] < cnt:
             violations.append(f"critical_word_altered:{w}({cnt}->{cand_words[w]})")
+
+    if custom_locked_terms:
+        for term in sorted(custom_locked_terms):
+            t_clean = term.strip().lower()
+            if t_clean and t_clean in orig.lower() and t_clean not in cand_lower:
+                violations.append(f"custom_term_missing:{term.strip()}")
+
+    if check_domain_terms:
+        for comp in extract_hyphenated_compounds(orig):
+            if not _compound_preserved(comp, cand_lower):
+                violations.append(f"compound_altered:{comp}")
+        for term in sorted(extract_salient_domain_terms(orig_doc)):
+            # Preserve acronyms/abbreviations strictly (case-insensitive word match)
+            if len(term) <= 6 and not re.search(rf"\b{re.escape(term)}\b", cand_lower):
+                violations.append(f"domain_acronym_missing:{term}")
+
+    if check_comparatives:
+        orig_comp_tags = Counter(
+            t.tag_ for t in orig_doc if t.tag_ in {"JJR", "JJS", "RBR", "RBS"} and t.is_alpha
+        )
+        if orig_comp_tags:
+            cand_doc = nlp(cand)
+            cand_comp_tags = Counter(
+                t.tag_ for t in cand_doc if t.tag_ in {"JJR", "JJS", "RBR", "RBS"} and t.is_alpha
+            )
+            orig_total = sum(orig_comp_tags.values())
+            cand_total = sum(cand_comp_tags.values())
+            if orig_total >= 2 and cand_total == 0:
+                violations.append(f"comparatives_dropped:{orig_total}->0")
+
+    if check_antonyms:
+        violations.extend(check_antonym_flips(orig, cand))
 
     return violations
 
