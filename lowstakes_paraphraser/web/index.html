@@ -207,6 +207,19 @@
     dt { font-size: .875rem; color: var(--muted); }
     dd { font-size: 1.12rem; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     .metric-note { display: block; min-height: 1.2rem; color: var(--muted); font-size: .8125rem; }
+    .good { color: var(--accent); }
+    .warn { color: var(--warning); }
+    .bad { color: var(--danger); }
+    .sample-select {
+      min-height: 2.2rem;
+      padding: .32rem .55rem;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: .84rem;
+      font-weight: 500;
+    }
     details { margin-top: .8rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
     summary { cursor: pointer; padding: .8rem 1.15rem; font-size: .9rem; font-weight: 650; }
     .details-empty { padding: .15rem 1.15rem .9rem; color: var(--muted); font-size: .875rem; }
@@ -246,6 +259,13 @@
         <header class="panel-head">
           <h2 id="input-heading"><label for="text">Original text</label></h2>
           <div class="actions">
+            <select id="sample-kind" class="sample-select" aria-label="Sample genre">
+              <option value="academic">Academic (NMT / LSTM)</option>
+              <option value="journalistic">Journalistic (Quotes &amp; Dates)</option>
+              <option value="persuasive">Persuasive (We / Question)</option>
+              <option value="casual">Casual (Contractions &amp; I/You)</option>
+              <option value="technical">Technical (PostgreSQL WAL/MVCC)</option>
+            </select>
             <button type="button" class="button" id="sample">Load Sample</button>
             <button type="button" class="button" id="clear" disabled>Clear</button>
           </div>
@@ -257,16 +277,16 @@
           <div class="control">
             <label for="mode">Mode</label>
             <select id="mode">
+              <option value="detector_evasion" selected>Frontier Detector Evasion</option>
               <option value="synthid">SynthID Watermark (Low-Stakes)</option>
-              <option value="detector_evasion">Frontier Detector Evasion</option>
             </select>
           </div>
-          <div class="control" id="effort-control" hidden>
+          <div class="control" id="effort-control">
             <label for="effort">Evasion Effort</label>
             <select id="effort">
-              <option value="fast">Fast</option>
-              <option value="balanced" selected>Balanced</option>
-              <option value="thorough">Thorough</option>
+              <option value="fast">Fast (Quickest)</option>
+              <option value="balanced" selected>Balanced (Recommended)</option>
+              <option value="thorough">Thorough (Max Evasion)</option>
             </select>
           </div>
           <div class="control">
@@ -333,7 +353,7 @@
       <div id="table-wrap" class="table-wrap" hidden>
         <table aria-label="Edit scores">
           <thead>
-            <tr><th scope="col">Original</th><th scope="col">Replacement</th><th scope="col">Reason</th>
+            <tr id="edits-head"><th scope="col">Original</th><th scope="col">Replacement</th><th scope="col">Reason</th>
               <th scope="col" class="score">Similarity</th><th scope="col" class="score">Entailment</th>
               <th scope="col" class="score">PPL ratio</th><th scope="col" class="score">Ripple</th></tr>
           </thead>
@@ -364,7 +384,14 @@
     const number = new Intl.NumberFormat();
     const wordSegmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("en", { granularity: "word" }) : null;
     const sentenceSegmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("en", { granularity: "sentence" }) : null;
-    const sample = "The weather today was cold and overcast, making the long walk across campus feel unusually quiet. Several students hurried toward the library to finish their assignments before the evening lecture began.\n\nAlthough the hall was crowded, the speaker kept the introduction brief.";
+    const samples = {
+      academic: "Neural machine translation (NMT) significantly outperformed phrase-based statistical systems in several ways. First, NMT utilizes deep learning techniques to model complex relationships between words and phrases, capturing more nuanced linguistic structures that traditional methods often miss. Second, NMT employs bidirectional LSTM networks which allow for better handling of long-range dependencies within sentences. Third, NMT's end-to-end trainable architecture enables real-time adaptation and fine-tuning during training, leading to continuous improvement without manual retraining steps.",
+      journalistic: "On January 16, 2025, European coastal cities announced ambitious plans to expand offshore wind and deploy grid-scale battery storage systems to mitigate winter power outages. The city of Copenhagen aims to increase its offshore wind capacity from 4% today to 15% by 2025, while leveraging a $1 billion investment in a network of high-capacity batteries to store excess renewable energy.\n\n\"This shift is critical,\" said Dr. Elena Petrova, an energy analyst specializing in sustainable development at the University of Oslo. \"Offshore wind provides a reliable source of clean electricity, but it's intermittent due to weather conditions.\"",
+      persuasive: "As educators, we have always believed in teaching our students not just about numbers and equations but also how to navigate the digital world around them. In today's rapidly changing society, being able to discern credible information from fake news is as important as understanding complex mathematical concepts.\n\nHowever, there's a critical question: How do we ensure that every student has access to these resources? We need policies that support technology integration in classrooms, funding to provide necessary equipment, and training for teachers on how to effectively incorporate new methods into lesson plans.",
+      casual: "Hey there! So you know that cooking for yourself is great, but it can be tough when you're always working late at night and not having much free time to cook?\n\nFirst things first, make it a priority to plan your meals in advance. It doesn't need to be complicated—just think about what you want to eat for breakfast, lunch, dinner, and snacks. A slow cooker or pressure cooker can really speed up things, and don't forget to keep fresh ingredients on hand so you're less likely to resort to fast food.",
+      technical: "PostgreSQL's Write-Ahead Logging (WAL) and Multi-Version Concurrency Control (MVCC) mechanisms work together to ensure ACID durability on NVMe storage while maintaining low read latencies.\n\nWAL records all database modifications in a sequential log file. When a transaction is committed, it logs all changes made by that transaction into the WAL. This ensures atomicity: if any part of a transaction fails, the system can roll back to the state before the failure occurred, preserving data integrity."
+    };
+    let evasionWarm = false;
     let health = null;
     let running = false;
     let result = null;
@@ -466,19 +493,43 @@
       $("perplexity").textContent = `${score(result.orig_ppl, 2)} → ${score(result.paraphrased_ppl, 2)}`;
       $("ppl-ratio").textContent = `${score(result.ppl_ratio, 2)}× original`;
 
+      function probClass(p) {
+        if (!Number.isFinite(p)) return "";
+        if (p < 0.35) return "good";
+        if (p < 0.60) return "warn";
+        return "bad";
+      }
+
       $("evasion-metrics").hidden = !isEvasion;
       if (isEvasion) {
+        evasionWarm = true;
         $("ev-fidelity").textContent = `NLI ${score(result.min_chunk_nli, 3)} · BGE ${score(result.bge_similarity, 3)}`;
+        $("ev-fidelity").className = (result.min_chunk_nli >= 0.96 && result.bge_similarity >= 0.94) ? "good" : "warn";
         const vTotal = (result.hard_lock_violations?.length || 0) + (result.tone_violations?.length || 0) + (result.fluency_violations?.length || 0);
         $("ev-locks").textContent = vTotal === 0 ? "Hard/Tone/Fluency: 0 violations" : `${vTotal} lock warnings`;
         $("ev-burstiness").textContent = `SD ${score(result.orig_sent_len_sd, 1)} → ${score(result.paraphrased_sent_len_sd, 1)}`;
+        $("ev-burstiness").className = result.paraphrased_sent_len_sd >= 10.5 ? "good" : "";
         $("ev-surprisal").textContent = `Surprisal SD ${score(result.orig_surprisal_sd, 2)} → ${score(result.paraphrased_surprisal_sd, 2)}`;
         $("ev-desklib").textContent = `${score(result.desklib_prob_before * 100, 1)}% → ${score(result.desklib_prob_after * 100, 1)}%`;
+        $("ev-desklib").className = probClass(result.desklib_prob_after);
         $("ev-tells").textContent = `AI tells ${result.ai_tells_before} → ${result.ai_tells_after}`;
         $("ev-radar").textContent = `${score(result.radar_prob_before * 100, 1)}% → ${score(result.radar_prob_after * 100, 1)}%`;
+        $("ev-radar").className = probClass(result.radar_prob_after);
         const tp = result.tone_profile || {};
         $("ev-tone").textContent = `Tone: ${tp.formality || "formal"} · ${score(result.length_ratio, 2)}× len`;
       }
+
+      const headers = isEvasion
+        ? ["Paragraph", "Edits", "Surrogate Shift", "BGE", "NLI min", "Sent SD", "Surp SD"]
+        : ["Original", "Replacement", "Reason", "Similarity", "Entailment", "PPL ratio", "Ripple"];
+      const headRow = $("edits-head");
+      headRow.replaceChildren(...headers.map((label, idx) => {
+        const th = document.createElement("th");
+        th.scope = "col";
+        if (idx >= 3) th.className = "score";
+        th.textContent = label;
+        return th;
+      }));
 
       const rows = document.createDocumentFragment();
       for (const decision of (result.decisions || [])) {
@@ -658,7 +709,10 @@
       showError("");
       renderStatus();
       const start = performance.now();
-      const updateTimer = () => { outputMeta.textContent = `Elapsed ${seconds((performance.now() - start) / 1000)}`; };
+      const firstEvNote = modeSelect.value === "detector_evasion" && !evasionWarm
+        ? " · Initializing Desklib, RADAR, & seq2seq models (first run)…"
+        : "";
+      const updateTimer = () => { outputMeta.textContent = `Elapsed ${seconds((performance.now() - start) / 1000)}${firstEvNote}`; };
       updateTimer();
       const timer = setInterval(updateTimer, 100);
       try {
@@ -701,7 +755,8 @@
     updateModeUI();
     input.addEventListener("input", countText);
     $("sample").addEventListener("click", () => {
-      input.value = sample;
+      const kind = $("sample-kind").value;
+      input.value = samples[kind] || samples.academic;
       countText();
       input.focus();
     });
