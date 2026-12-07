@@ -737,7 +737,9 @@ class _SurrogateHumanScorer:
         self.desklib_mod = None
         if use_desklib:
             self.desklib_tok = AutoTokenizer.from_pretrained(desklib_model_id)
-            self.desklib_mod = _DesklibModel.from_pretrained(desklib_model_id).to(device=device, dtype=dtype).eval()
+            self.desklib_mod = _DesklibModel.from_pretrained(
+                desklib_model_id, dtype=dtype,
+            ).to(device=device, dtype=dtype).eval()
 
         self.radar_tok = None
         self.radar_mod = None
@@ -977,10 +979,17 @@ class _Seq2SeqParaphrasePool:
         self.device = device
         self.dtype = dtype
         self.models: list[tuple[str, AutoTokenizer, AutoModelForSeq2SeqLM]] = []
+        self.ensure_models(model_ids)
+
+    def ensure_models(self, model_ids: tuple[str, ...]) -> None:
+        loaded = {mid for mid, _, _ in self.models}
         for mid in model_ids:
+            if mid in loaded:
+                continue
             tok = AutoTokenizer.from_pretrained(mid)
-            mod = AutoModelForSeq2SeqLM.from_pretrained(mid, dtype=dtype).to(device).eval()
+            mod = AutoModelForSeq2SeqLM.from_pretrained(mid, dtype=self.dtype).to(self.device).eval()
             self.models.append((mid, tok, mod))
+            loaded.add(mid)
 
     @staticmethod
     def _clean_decoded(text: str) -> str:
@@ -1159,11 +1168,17 @@ class EvasionResult:
 class DetectorEvasionParaphraser:
     """Paragraph-level detector-evasion paraphraser with ultra-strict meaning, fact, and tone lock."""
 
-    def __init__(self, config: EvasionConfig | None = None) -> None:
+    def __init__(
+        self,
+        config: EvasionConfig | None = None,
+        *,
+        shared_components: dict | None = None,
+    ) -> None:
         self.config = config or EvasionConfig()
         self.device = resolve_device(self.config.device)
         self.dtype = resolve_dtype(self.device)
-        self.nlp = spacy.load(self.config.spacy_model)
+        shared = shared_components or {}
+        self.nlp = shared.get("nlp") or spacy.load(self.config.spacy_model)
 
         base_cfg = ParaphraserConfig(
             mlm_model=self.config.mlm_model,
@@ -1180,10 +1195,10 @@ class DetectorEvasionParaphraser:
             max_candidates_to_verify=self.config.mlm_candidates_per_pos,
         )
         self._base_cfg = base_cfg
-        self.mlm = MLMCandidateScorer(base_cfg)
-        self.embedder = SemanticEmbeddingScorer(base_cfg)
-        self.nli = BidirectionalNLIScorer(base_cfg)
-        self.causal = CausalPPLScorer(base_cfg)
+        self.mlm = shared.get("mlm") or MLMCandidateScorer(base_cfg)
+        self.embedder = shared.get("embedder") or SemanticEmbeddingScorer(base_cfg)
+        self.nli = shared.get("nli") or BidirectionalNLIScorer(base_cfg)
+        self.causal = shared.get("causal") or CausalPPLScorer(base_cfg)
 
         self.verifier = StrictFidelityVerifier(
             nlp=self.nlp,
@@ -1210,13 +1225,14 @@ class DetectorEvasionParaphraser:
             use_radar=self.config.use_radar_surrogate,
         )
 
-        # Use 1 fast neural model in fast/balanced (keeps 300w runtime <= 20s!); both models in thorough
-        if self.config.effort == "fast":
-            n_models = ()
-        elif self.config.effort == "balanced":
-            n_models = self.config.neural_models[:1]
-        else:
-            n_models = self.config.neural_models
+        # Lazily load seq2seq models on demand in paraphrase() so `fast` effort never wastes RAM
+        # (and effort switches between fast / balanced / thorough work cleanly on a single instance).
+        n_models: tuple[str, ...] = ()
+        if shared_components is None:
+            if self.config.effort == "balanced":
+                n_models = self.config.neural_models[:1]
+            elif self.config.effort == "thorough":
+                n_models = self.config.neural_models
         self.seq2seq = _Seq2SeqParaphrasePool(n_models, device=self.device, dtype=self.dtype)
 
     @torch.inference_mode()
@@ -2213,10 +2229,21 @@ class DetectorEvasionParaphraser:
             para_meta.append((idx, lead_ws, core, trail_ws, p_doc, p_sents))
             all_sents_flat.extend(p_sents)
 
+        if self.config.effort == "fast":
+            needed_models: tuple[str, ...] = ()
+        elif self.config.effort == "balanced":
+            needed_models = self.config.neural_models[:1]
+        else:
+            needed_models = self.config.neural_models
+        if needed_models:
+            self.seq2seq.ensure_models(needed_models)
+
         num_seq = 2 if self.config.effort == "fast" else (3 if self.config.effort == "balanced" else 4)
         orig_seq_models = self.seq2seq.models
         try:
-            if self.config.effort == "fast" and len(orig_seq_models) > 1:
+            if self.config.effort == "fast":
+                self.seq2seq.models = []
+            elif self.config.effort == "balanced" and len(orig_seq_models) > 1:
                 self.seq2seq.models = orig_seq_models[:1]
             all_neural_flat = (
                 self.seq2seq.paraphrase_sentences(

@@ -393,6 +393,8 @@
     };
     let evasionWarm = false;
     let health = null;
+    let healthFailures = 0;
+    let effortTouched = false;
     let running = false;
     let result = null;
     let diffRendered = false;
@@ -442,17 +444,22 @@
 
     async function pollHealth() {
       try {
-        const response = await fetch("/api/health", { cache: "no-store", signal: AbortSignal.timeout(4000) });
+        const response = await fetch("/api/health", { cache: "no-store", signal: AbortSignal.timeout(15000) });
         if (!response.ok) throw new Error("Health check failed");
         const previousError = health?.error;
         health = await response.json();
+        healthFailures = 0;
+        if (!effortTouched && health.device === "cpu" && !health.gpu_name) {
+          effortSelect.value = "fast";
+        }
         if (health.error && health.error !== previousError) showError(health.error);
         if (previousError && !health.error && $("error").textContent === previousError) showError("");
       } catch {
-        health = null;
+        healthFailures += 1;
+        if (healthFailures >= 3) health = null;
       } finally {
         renderStatus();
-        setTimeout(pollHealth, 1500);
+        setTimeout(pollHealth, 2500);
       }
     }
 
@@ -752,6 +759,7 @@
       $("intensity-control").hidden = isEv;
     }
     modeSelect.addEventListener("change", updateModeUI);
+    effortSelect.addEventListener("change", () => { effortTouched = true; });
     updateModeUI();
     input.addEventListener("input", countText);
     $("sample").addEventListener("click", () => {

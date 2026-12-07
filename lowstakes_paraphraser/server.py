@@ -25,6 +25,7 @@ from pydantic import BaseModel, Field, StrictInt, field_validator
 from .config import ParaphraserConfig
 from .evasion import DetectorEvasionParaphraser, EvasionConfig, EvasionResult
 from .paraphraser import LowStakesParaphraser, ParaphraseResult
+from .syntax import NeuralSyntaxRewriter
 from .scorers import resolve_device
 
 INDEX = Path(__file__).with_name("web") / "index.html"
@@ -89,7 +90,17 @@ def _run_paraphrase(
     if body.mode == "detector_evasion":
         if state.evasion_paraphraser is None:
             e_cfg = EvasionConfig(device=str(device))
-            state.evasion_paraphraser = evasion_factory(e_cfg)
+            if evasion_factory is DetectorEvasionParaphraser and state.paraphraser is not None:
+                shared = {
+                    "nlp": getattr(state.paraphraser, "nlp", None),
+                    "mlm": getattr(state.paraphraser, "mlm", None),
+                    "embedder": getattr(state.paraphraser, "embedder", None),
+                    "nli": getattr(state.paraphraser, "nli", None),
+                    "causal": getattr(state.paraphraser, "causal", None),
+                }
+                state.evasion_paraphraser = DetectorEvasionParaphraser(e_cfg, shared_components=shared)
+            else:
+                state.evasion_paraphraser = evasion_factory(e_cfg)
             if device.type == "cuda":
                 torch.cuda.synchronize(device)
         ep = state.evasion_paraphraser
@@ -124,6 +135,15 @@ def _run_paraphrase(
     paraphraser = state.paraphraser
     assert paraphraser is not None
     config = paraphraser.config
+    if (
+        isinstance(paraphraser, LowStakesParaphraser)
+        and paraphraser.neural_syntax is None
+        and config.enable_syntax_variation
+        and config.neural_syntax_model
+    ):
+        paraphraser.neural_syntax = NeuralSyntaxRewriter(
+            config.neural_syntax_model, device=str(paraphraser.causal.device),
+        )
     overrides = body.model_dump(
         include={"custom_locked_terms", "max_edit_fraction", "sampling_strategy"},
         exclude_none=True,
@@ -175,7 +195,14 @@ def create_app(
         loop = asyncio.get_running_loop()
 
         def load_paraphraser(resolved_device: torch.device) -> Paraphraser:
-            paraphraser = paraphraser_factory(config)
+            if paraphraser_factory is LowStakesParaphraser and config.neural_syntax_model:
+                # Defer loading the 8 heavy `human_first` seq2seq/MT models (~7 GB RAM)
+                # until a SynthID-mode request actually arrives; Detector Evasion mode
+                # only needs the 5 lightweight shared base models.
+                paraphraser = paraphraser_factory(replace(config, neural_syntax_model=None))
+                paraphraser.config = config
+            else:
+                paraphraser = paraphraser_factory(config)
             if resolved_device.type == "cuda":
                 torch.cuda.synchronize(resolved_device)
             return paraphraser
