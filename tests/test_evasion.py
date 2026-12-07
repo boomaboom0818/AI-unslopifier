@@ -10,6 +10,7 @@ from lowstakes_paraphraser.cli import build_parser
 from lowstakes_paraphraser.evasion import (
     DetectorEvasionParaphraser,
     EvasionConfig,
+    _fix_indefinite_articles,
     count_ai_tells,
 )
 from lowstakes_paraphraser.fidelity import (
@@ -162,6 +163,7 @@ def test_fluency_gate_catches_common_neural_and_syntax_glitches(nlp):
         ("article_a_before_vowel", "Urban parks follow a older layout."),
         ("repeated_sentence_phrase", "Leaves release water vapor through transpiration and cool air through transpiration."),
         ("sentence_fragment", "Urban parks shade pavement. Very cool trees."),
+        ("sentence_fragment", "Urban parks shade pavement. The difference between moving fast and moving well."),
     ]
     for expected_tag, bad_text in cases:
         viols = audit_fluency(bad_text, nlp, orig_text=clean)
@@ -185,6 +187,12 @@ def test_ai_tells_and_style_metrics():
     uniform = "Short sentence with ten words right here in this spot. Another sentence with ten words right here in this spot."
     bursty = "Short sentence here. This much longer second sentence explores several interconnected details about urban transit networks, seasonal ridership fluctuations, and scheduling."
     assert compute_style_metrics(bursty)["sent_len_sd"] > compute_style_metrics(uniform)["sent_len_sd"] + 6.0
+
+    # Em-dashes count as AI tells; indefinite article fixup handles a/an agreement cleanly
+    assert count_ai_tells("Tools push back—slowing thought—to help ideas form.") >= 2
+    assert _fix_indefinite_articles("In an setting with a obstacle and a hour of an unique work") == (
+        "In a setting with an obstacle and an hour of a unique work"
+    )
 
 
 def test_cli_parser_supports_evasion_mode():

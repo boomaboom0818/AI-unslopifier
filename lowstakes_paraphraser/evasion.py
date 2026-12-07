@@ -39,6 +39,7 @@ import torch.nn.functional as F
 from transformers import (
     AutoConfig,
     AutoModel,
+    AutoModelForCausalLM,
     AutoModelForSeq2SeqLM,
     AutoModelForSequenceClassification,
     AutoTokenizer,
@@ -81,6 +82,7 @@ from .syntax import (
     _AI_BUZZPHRASE_RE,
     _AI_BUZZWORD_RE,
     _HEDGING_PREFIXES,
+    ngram_jaccard,
     propose_syntax_candidates,
 )
 
@@ -136,6 +138,7 @@ _SUBCAT_GUARD_VERBS = frozenset({
     "make", "makes", "making", "made",
     "let", "lets", "letting",
     "give", "gives", "giving", "gave", "given",
+    "move", "moves", "moving", "moved",
     "exploit", "exploits", "exploiting", "exploited",
 })
 
@@ -293,8 +296,6 @@ _CURATED_SYNONYMS: dict[str, tuple[str, ...]] = {
     "optimizes": ("refines", "improves", "streamlines"),
     "achieve": ("reach", "attain", "gain"),
     "achieves": ("reaches", "attains", "gains"),
-    "face": ("encounter", "confront"),
-    "faces": ("encounters", "confronts"),
     "offer": ("provide", "supply", "present"),
     "offers": ("provides", "supplies", "presents"),
     "offering": ("providing", "supplying"),
@@ -625,13 +626,6 @@ _COORD_SPLIT_RE = re.compile(
 _PUNCT_RHYTHM_TRANSFORMS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\b([a-z]{3,})\s+that\s+(?:is|are)\s+([a-z]{4,})\b"), r"\1 \2"),
     (re.compile(r";\s+"), ": "),
-    (re.compile(r";\s+"), " — "),
-    (
-        re.compile(
-            r",\s+((?:qualities|traits|factors|features|elements|tools|steps|measures|outcomes|benefits|changes|skills)\s+[^.;:!?]{10,120})([.!?])"
-        ),
-        r" — \1\2",
-    ),
     (
         re.compile(
             r",\s+((?:qualities|traits|factors|features|elements|tools|steps|measures|outcomes|benefits|changes|skills)\s+[^.;:!?]{10,120})([.!?])"
@@ -639,6 +633,48 @@ _PUNCT_RHYTHM_TRANSFORMS: tuple[tuple[re.Pattern[str], str], ...] = (
         r" (\1)\2",
     ),
 )
+
+_A_AN_SILENT_H = frozenset({
+    "hour", "hours", "hourly", "honest", "honestly", "honesty",
+    "honor", "honors", "honorable", "honour", "honourable",
+    "heir", "heirs", "heiress", "herb", "herbal",
+})
+_A_AN_CONSONANT_VOWEL_PREFIXES = (
+    "uni", "use", "user", "usab", "usag", "utens", "util", "utop",
+    "eu", "eul", "eup", "eur", "one", "once", "ouij", "ubiquit",
+    "ukulele", "uran", "urin", "usurp",
+)
+_A_AN_VOWEL_ACRONYM_START = frozenset({"A", "E", "F", "H", "I", "L", "M", "N", "O", "R", "S", "X"})
+_A_AN_RE = re.compile(r"\b([Aa]n?)\s+([A-Za-z][A-Za-z0-9'-]*)")
+
+
+def _needs_an(next_word: str) -> bool:
+    if not next_word:
+        return False
+    if len(next_word) >= 2 and next_word.isupper():
+        if next_word[0] == "U":
+            return False
+        return next_word[0] in _A_AN_VOWEL_ACRONYM_START
+    low = next_word.lower()
+    if low in _A_AN_SILENT_H:
+        return True
+    if low.startswith(_A_AN_CONSONANT_VOWEL_PREFIXES):
+        if low.startswith(("unimp", "unint", "uninf", "uninh", "uninv", "unins", "unind", "uninc")):
+            return True
+        return False
+    return low[0] in "aeiou"
+
+
+def _fix_indefinite_articles(text: str) -> str:
+    """Fix a/an agreement after lexical swaps (e.g., 'In an setting' -> 'In a setting')."""
+    def _repl(m: re.Match[str]) -> str:
+        art, nxt = m.group(1), m.group(2)
+        want = "an" if _needs_an(nxt) else "a"
+        if art[0].isupper():
+            want = want[0].upper() + want[1:]
+        return f"{want} {nxt}"
+
+    return _A_AN_RE.sub(_repl, text)
 
 _MERGE_TRANSITIONS = (
     ("Additionally, ", "; ", ", and "),
@@ -668,6 +704,7 @@ def count_ai_tells(text: str) -> int:
     count += len(re.findall(r"\bnot\s+(?:only|just|merely)\b[^.;:!?]{2,80}\bbut\b", text, flags=re.IGNORECASE))
     count += len(re.findall(r",\s+(?:leading to|resulting in|enabling|allowing|fostering|ensuring|thereby|further contributing)\b", text, flags=re.IGNORECASE))
     count += len(re.findall(r"(?:^|\.\s+)(?:First|Second|Third|Additionally|Furthermore|Moreover|Ultimately|Overall),\s+", text))
+    count += len(re.findall(r"—|--|\s–\s", text))
     return count
 
 
@@ -802,20 +839,22 @@ class _SurrogateHumanScorer:
         # Soft-hinge well below 0 so both Desklib & RADAR cross decisively below prob 0.12
         d_pen = sc["desklib_logit"] if sc["desklib_logit"] > -2.5 else -2.5 + 0.08 * (sc["desklib_logit"] + 2.5)
         r_pen = sc["radar_logit"] if sc["radar_logit"] > -2.5 else -2.5 + 0.08 * (sc["radar_logit"] + 2.5)
+        # Strong Fast-DetectGPT curvature pressure (primary zero-shot proxy for ZeroGPT / GPTZero)
+        fdg_w = 2.6 if ref["gpt2_fdg"] > -1.2 else 0.45
+        fdg_pen = sc["gpt2_fdg"] if sc["gpt2_fdg"] > -2.4 else -2.4 + 0.08 * (sc["gpt2_fdg"] + 2.4)
         # Strong burstiness & human-surprisal variance incentives
         sd = sc["sent_len_sd"]
         burst_w = 3.4 if ref["sent_len_sd"] < 10.5 else 1.5
         burst = min(sd, 15.0) / 10.5
         surp_w = 3.6 if ref["gpt2_surprisal_sd"] < 3.02 else 1.6
         surp = min(sc["gpt2_surprisal_sd"], 3.45)
-        fdg_w = 1.35 if ref["gpt2_fdg"] > -2.0 else 0.35
         return (
             -wd * d_pen
             - wr * r_pen
-            - fdg_w * sc["gpt2_fdg"]
+            - fdg_w * fdg_pen
             + surp_w * surp
             + burst_w * burst
-            - 0.45 * sc["ai_tells"]
+            - 1.45 * sc["ai_tells"]
         )
 
     @torch.inference_mode()
@@ -852,10 +891,32 @@ class _SurrogateHumanScorer:
             radar = out_r
         return desk, radar
 
+    @torch.inference_mode()
+    def gpt2_token_saliency(self, text: str) -> list[tuple[int, int, float]]:
+        """Identify LLM-predictable tokens (positive Fast-DetectGPT contribution) in ~30ms."""
+        gpt_tok = self.causal.tokenizer
+        gpt_mod = self.causal.model
+        enc = gpt_tok(
+            text, return_tensors="pt", truncation=True, max_length=1024, return_offsets_mapping=True,
+        )
+        offsets = [(int(s), int(e)) for s, e in enc.pop("offset_mapping")[0].tolist()]
+        ids = enc["input_ids"].to(self.device)
+        if ids.shape[1] < 4:
+            return []
+        logits = gpt_mod(input_ids=ids).logits[0, :-1, :].float()
+        labels = ids[0, 1:]
+        log_probs = F.log_softmax(logits, dim=-1)
+        probs = log_probs.exp()
+        observed = log_probs.gather(-1, labels.unsqueeze(-1)).squeeze(-1)
+        expected = (probs * log_probs).sum(dim=-1)
+        # Positive excess = token is abnormally LLM-predictable -> drives Fast-DetectGPT / ZeroGPT up!
+        excess = (observed - expected).clamp_min(0.0).tolist()
+        return [(s, e, g) for (s, e), g in zip(offsets[1:], excess) if e > s and g > 0.0]
+
     def joint_token_saliency(
-        self, text: str, *, desk_weight: float = 1.0, radar_weight: float = 1.0
+        self, text: str, *, desk_weight: float = 1.0, radar_weight: float = 1.0, fdg_weight: float = 0.75
     ) -> list[tuple[int, int, float]]:
-        """Combine normalized Desklib and RADAR gradient saliency weighted by active targets."""
+        """Combine normalized Desklib, RADAR, and GPT-2 predictability saliency."""
         combined: list[tuple[int, int, float]] = []
         if desk_weight > 0.0 and self.desklib_mod is not None:
             dsal = self.token_saliency(text, use_radar=False)
@@ -865,10 +926,16 @@ class _SurrogateHumanScorer:
             rsal = self.token_saliency(text, use_radar=True)
             rmax = max((g for _, _, g in rsal), default=1.0) or 1.0
             combined.extend((s, e, radar_weight * (g / rmax)) for s, e, g in rsal)
+        if fdg_weight > 0.0:
+            gsal = self.gpt2_token_saliency(text)
+            gmax = max((g for _, _, g in gsal), default=1.0) or 1.0
+            combined.extend((s, e, fdg_weight * (g / gmax)) for s, e, g in gsal)
         return combined
 
     @torch.inference_mode()
-    def score_batch(self, texts: list[str]) -> list[dict[str, float]]:
+    def score_batch(
+        self, texts: list[str], *, run_desklib: bool = True, run_radar: bool = True
+    ) -> list[dict[str, float]]:
         if not texts:
             return []
 
@@ -879,7 +946,7 @@ class _SurrogateHumanScorer:
         radar_probs = [0.0] * n
         bs = 16
 
-        if self.desklib_mod is not None and self.desklib_tok is not None:
+        if run_desklib and self.desklib_mod is not None and self.desklib_tok is not None:
             dl_all: list[float] = []
             dp_all: list[float] = []
             for start in range(0, n, bs):
@@ -892,7 +959,7 @@ class _SurrogateHumanScorer:
             desk_logits = dl_all
             desk_probs = dp_all
 
-        if self.radar_mod is not None and self.radar_tok is not None:
+        if run_radar and self.radar_mod is not None and self.radar_tok is not None:
             rl_all: list[float] = []
             rp_all: list[float] = []
             for start in range(0, n, bs):
@@ -966,8 +1033,38 @@ class _SurrogateHumanScorer:
         return [(s, e, g) for (s, e), g in zip(offsets, grad_norm) if e > s]
 
 
+_CONTRACTION_EXPANSIONS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\bdon't\b", re.IGNORECASE), "do not"),
+    (re.compile(r"\bdoesn't\b", re.IGNORECASE), "does not"),
+    (re.compile(r"\bdidn't\b", re.IGNORECASE), "did not"),
+    (re.compile(r"\bisn't\b", re.IGNORECASE), "is not"),
+    (re.compile(r"\baren't\b", re.IGNORECASE), "are not"),
+    (re.compile(r"\bwasn't\b", re.IGNORECASE), "was not"),
+    (re.compile(r"\bweren't\b", re.IGNORECASE), "were not"),
+    (re.compile(r"\bwon't\b", re.IGNORECASE), "will not"),
+    (re.compile(r"\bcan't\b", re.IGNORECASE), "cannot"),
+    (re.compile(r"\bcouldn't\b", re.IGNORECASE), "could not"),
+    (re.compile(r"\bshouldn't\b", re.IGNORECASE), "should not"),
+    (re.compile(r"\bwouldn't\b", re.IGNORECASE), "would not"),
+    (re.compile(r"\byou've\b", re.IGNORECASE), "you have"),
+    (re.compile(r"\byou'll\b", re.IGNORECASE), "you will"),
+    (re.compile(r"\byou're\b", re.IGNORECASE), "you are"),
+    (re.compile(r"\bit's\b", re.IGNORECASE), "it is"),
+    (re.compile(r"\bthey're\b", re.IGNORECASE), "they are"),
+    (re.compile(r"\bthat's\b", re.IGNORECASE), "that is"),
+    (re.compile(r"\bwe're\b", re.IGNORECASE), "we are"),
+    (re.compile(r"\bwe've\b", re.IGNORECASE), "we have"),
+)
+_QWEN_REWRITE_SYS_PROMPT = (
+    "Paraphrase the sentence using different word order and plain, natural wording. "
+    "Rules: keep the exact same meaning, same tone, same concrete nouns, all hyphenated words, and every detail. "
+    "Never invent new metaphors, drop verbs, or use contractions (no don't, you've, it's), em dashes (—), or semicolons. "
+    "Output ONLY the rewritten sentence."
+)
+
+
 class _Seq2SeqParaphrasePool:
-    """Fast GPU batched sentence paraphraser (`humarin_t5` + `PAWS-T5`)."""
+    """Fast batched sentence paraphraser supporting Instruct causal LMs + Seq2Seq models."""
 
     def __init__(
         self,
@@ -978,8 +1075,13 @@ class _Seq2SeqParaphrasePool:
     ) -> None:
         self.device = device
         self.dtype = dtype
-        self.models: list[tuple[str, AutoTokenizer, AutoModelForSeq2SeqLM]] = []
+        self.models: list[tuple[str, AutoTokenizer, object]] = []
         self.ensure_models(model_ids)
+
+    @staticmethod
+    def _is_causal_instruct(model_id: str) -> bool:
+        low = model_id.lower()
+        return "qwen" in low or "instruct" in low
 
     def ensure_models(self, model_ids: tuple[str, ...]) -> None:
         loaded = {mid for mid, _, _ in self.models}
@@ -987,15 +1089,38 @@ class _Seq2SeqParaphrasePool:
             if mid in loaded:
                 continue
             tok = AutoTokenizer.from_pretrained(mid)
-            mod = AutoModelForSeq2SeqLM.from_pretrained(mid, dtype=self.dtype).to(self.device).eval()
+            if self._is_causal_instruct(mid):
+                tok.padding_side = "left"
+                if tok.pad_token is None:
+                    tok.pad_token = tok.eos_token
+                mod = AutoModelForCausalLM.from_pretrained(mid, dtype=self.dtype).to(self.device).eval()
+            else:
+                mod = AutoModelForSeq2SeqLM.from_pretrained(mid, dtype=self.dtype).to(self.device).eval()
             self.models.append((mid, tok, mod))
             loaded.add(mid)
 
     @staticmethod
-    def _clean_decoded(text: str) -> str:
-        text = " ".join(text.split())
+    def _clean_decoded(text: str, *, orig: str = "") -> str:
+        text = " ".join(text.split()).strip().strip('"')
+        # Expand accidental contractions if the original sentence had none
+        if orig and "'" not in orig and "’" not in orig:
+            for pat, repl in _CONTRACTION_EXPANSIONS:
+                def _cap(m: re.Match[str], r: str = repl) -> str:
+                    return r[0].upper() + r[1:] if m.group(0)[0].isupper() else r
+                text = pat.sub(_cap, text)
+        # Strip em-dashes cleanly
+        text = re.sub(
+            r"\s*(?:—|--|\s–\s)\s*([^—–\n]{3,160}?)\s*(?:—|--|\s–\s)\s*",
+            lambda m: f" ({m.group(1).strip()}) " if "," in m.group(1) else f", {m.group(1).strip()}, ",
+            text,
+        )
+        text = re.sub(r"\s*(?:—|--|\s–\s)\s*", ", ", text)
         text = re.sub(r"\s+([,.;:!?])", r"\1", text)
-        return text.strip()
+        text = re.sub(r",\s*,", ",", text)
+        text = _fix_indefinite_articles(" ".join(text.split()).strip())
+        if orig and orig[-1] in ".!?" and text and text[-1] not in ".!?":
+            text = text + orig[-1]
+        return text
 
     @torch.inference_mode()
     def paraphrase_sentences(
@@ -1013,7 +1138,46 @@ class _Seq2SeqParaphrasePool:
         seen: list[set[str]] = [{s.strip()} for s in sentences]
 
         for mid, tok, mod in self.models:
+            if self._is_causal_instruct(mid):
+                n_ret = min(num_return_sequences, 1 if self.device.type == "cpu" else 2)
+                prompts = [
+                    tok.apply_chat_template(
+                        [
+                            {"role": "system", "content": _QWEN_REWRITE_SYS_PROMPT},
+                            {"role": "user", "content": s},
+                        ],
+                        tokenize=False,
+                        add_generation_prompt=True,
+                    )
+                    for s in sentences
+                ]
+                enc = tok(prompts, padding=True, truncation=True, max_length=320, return_tensors="pt").to(self.device)
+                gen_start = enc["input_ids"].shape[1]
+                max_new = min(84, max(36, int(max(len(s.split()) for s in sentences) * 1.9) + 12))
+                torch.manual_seed(seed)
+                out = mod.generate(
+                    **enc,
+                    max_new_tokens=max_new,
+                    num_beams=1,
+                    num_return_sequences=n_ret,
+                    do_sample=True,
+                    temperature=min(temperature, 0.80),
+                    top_p=0.90,
+                    repetition_penalty=1.06,
+                    pad_token_id=tok.eos_token_id,
+                )
+                decoded = tok.batch_decode(out[:, gen_start:], skip_special_tokens=True)
+                for idx in range(len(sentences)):
+                    chunk = decoded[idx * n_ret : (idx + 1) * n_ret]
+                    for cand in chunk:
+                        c = self._clean_decoded(cand, orig=sentences[idx])
+                        if c and c not in seen[idx]:
+                            seen[idx].add(c)
+                            per_sent[idx].append(c)
+                continue
+
             low_id = mid.lower()
+            n_ret = 1 if (self.device.type == "cpu" and num_return_sequences <= 2) else num_return_sequences
             if "paws" in low_id:
                 inputs = [f"paraphrase: {s} </s>" for s in sentences]
             elif "t5" in low_id:
@@ -1027,7 +1191,7 @@ class _Seq2SeqParaphrasePool:
                 **enc,
                 max_new_tokens=max_new,
                 num_beams=1,
-                num_return_sequences=num_return_sequences,
+                num_return_sequences=n_ret,
                 do_sample=True,
                 temperature=temperature,
                 top_p=0.92,
@@ -1035,9 +1199,9 @@ class _Seq2SeqParaphrasePool:
             )
             decoded = tok.batch_decode(out, skip_special_tokens=True)
             for idx in range(len(sentences)):
-                chunk = decoded[idx * num_return_sequences : (idx + 1) * num_return_sequences]
+                chunk = decoded[idx * n_ret : (idx + 1) * n_ret]
                 for cand in chunk:
-                    c = self._clean_decoded(cand)
+                    c = self._clean_decoded(cand, orig=sentences[idx])
                     if c and c not in seen[idx]:
                         seen[idx].add(c)
                         per_sent[idx].append(c)
@@ -1056,9 +1220,9 @@ class EvasionConfig:
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     causal_model: str = "gpt2"
 
-    # Diverse non-Qwen neural paraphrasers (filtered by Desklib/RADAR + strict fidelity!)
+    # Diverse sentence paraphrasers (Qwen2.5-1.5B-Instruct + human-trained BART-paraphrase)
     neural_models: tuple[str, ...] = (
-        "humarin/chatgpt_paraphraser_on_T5_base",
+        "Qwen/Qwen2.5-1.5B-Instruct",
         "eugenesiow/bart-paraphrase",
     )
 
@@ -1071,7 +1235,7 @@ class EvasionConfig:
     min_sentence_nli: float = 0.955
     max_nli_contradiction: float = 0.018
     min_bge_similarity: float = 0.94
-    min_word_sim: float = 0.68
+    min_word_sim: float = 0.72
     ppl_ratio_min: float = 0.85
     ppl_ratio_max: float = 1.45
     human_ppl_min: float = 25.0
@@ -1446,7 +1610,9 @@ class DetectorEvasionParaphraser:
         sp_sents = list(doc.sents)
         if len(sp_sents) == 1:
             for sc in propose_syntax_candidates(sp_sents[0]):
-                rw = sc.rewritten_sentence
+                if sc.kind == "triad":
+                    continue
+                rw = _fix_indefinite_articles(sc.rewritten_sentence)
                 if "; it also " in rw:
                     continue
                 if "; as a result," in rw and re.search(r";\s*as a result,\s+[a-z]+ing\b", rw):
@@ -1465,7 +1631,7 @@ class DetectorEvasionParaphraser:
             orig_slice = sent_text[m.start() : m.end()]
             for dst in repls:
                 repl = _match_case_prefix(dst, orig_slice)
-                cand = " ".join((sent_text[: m.start()] + repl + sent_text[m.end() :]).split())
+                cand = _fix_indefinite_articles(" ".join((sent_text[: m.start()] + repl + sent_text[m.end() :]).split()))
                 if cand not in seen:
                     seen.add(cand)
                     proposals.append(("phrase_swap", cand))
@@ -1483,6 +1649,7 @@ class DetectorEvasionParaphraser:
         is_multi_para: bool = False,
         context_prefix: str = "",
         context_suffix: str = "",
+        extra_domain_terms: set[str] | None = None,
     ) -> ParagraphDiagnostic:
         if orig_doc is None:
             orig_doc = self.nlp(orig_para)
@@ -1497,14 +1664,23 @@ class DetectorEvasionParaphraser:
                 return p_text
             return f"{context_prefix}{p_text}{context_suffix}"
 
-        def _score_surr_batch(p_list: list[str]) -> list[dict[str, float]]:
+        def _score_surr_batch(p_list: list[str], *, run_radar: bool = True) -> list[dict[str, float]]:
             if not is_multi_para:
-                return self.surrogate.score_batch(p_list)
+                scs = self.surrogate.score_batch(p_list, run_radar=run_radar)
+                if not run_radar:
+                    for sc in scs:
+                        sc["radar_logit"] = before_score["radar_logit"]
+                        sc["radar_prob"] = before_score["radar_prob"]
+                        sc["composite"] = self.surrogate.adaptive_objective(sc, sc)
+                return scs
             wrapped = [_ctx_wrap(p) for p in p_list]
-            scs = self.surrogate.score_batch(wrapped)
+            scs = self.surrogate.score_batch(wrapped, run_radar=run_radar)
             # Keep local paragraph style metrics & GPT-2 PPL/surprisal accurate for paragraph-level gating
             _, local_surps, local_ppls = self.surrogate._batch_gpt2_metrics(p_list)
             for sc, p_text, ls, lp in zip(scs, p_list, local_surps, local_ppls):
+                if not run_radar:
+                    sc["radar_logit"] = before_score["radar_logit"]
+                    sc["radar_prob"] = before_score["radar_prob"]
                 sc["sent_len_sd"] = compute_style_metrics(p_text)["sent_len_sd"]
                 sc["gpt2_ppl"] = lp
                 sc["gpt2_surprisal_sd"] = ls
@@ -1521,20 +1697,27 @@ class DetectorEvasionParaphraser:
                 [_ctx_wrap(p) for p in p_list], run_desklib=run_desklib, run_radar=run_radar,
             )
 
-        def _joint_sal_ctx(p_text: str, *, desk_weight: float, radar_weight: float) -> list[tuple[int, int, float]]:
+        def _joint_sal_ctx(
+            p_text: str, *, desk_weight: float, radar_weight: float, fdg_weight: float = 0.75
+        ) -> list[tuple[int, int, float]]:
             if not is_multi_para:
-                return self.surrogate.joint_token_saliency(p_text, desk_weight=desk_weight, radar_weight=radar_weight)
+                return self.surrogate.joint_token_saliency(
+                    p_text, desk_weight=desk_weight, radar_weight=radar_weight, fdg_weight=fdg_weight,
+                )
             full_s = _ctx_wrap(p_text)
             off = len(context_prefix)
             end_off = off + len(p_text)
-            full_sal = self.surrogate.joint_token_saliency(full_s, desk_weight=desk_weight, radar_weight=radar_weight)
+            full_sal = self.surrogate.joint_token_saliency(
+                full_s, desk_weight=desk_weight, radar_weight=radar_weight, fdg_weight=fdg_weight,
+            )
             return [(max(0, s - off), min(len(p_text), e - off), g) for s, e, g in full_sal if e > off and s < end_off]
 
         para_min_bge = 0.915 if is_multi_para else self.config.min_bge_similarity
         before_score = _score_surr_batch([orig_para])[0]
+        need_radar_para = not (self.device.type == "cpu" and before_score["radar_prob"] < 0.08)
 
         topic_nouns = compute_document_topic_nouns(orig_doc, min_count=3)
-        domain_terms = extract_salient_domain_terms(orig_doc) - _SAFE_ABSTRACT_NOUNS - set(_CURATED_SYNONYMS.keys())
+        domain_terms = extract_salient_domain_terms(orig_doc) | set(extra_domain_terms or set())
 
         cur = orig_para
         cur_sc = before_score
@@ -1570,20 +1753,29 @@ class DetectorEvasionParaphraser:
                     raw_c.append(c)
             if precomputed_neural and s_idx < len(precomputed_neural):
                 for c in precomputed_neural[s_idx]:
-                    if c not in seen_s:
-                        seen_s.add(c)
-                        raw_c.append(c)
+                    c_clean = _fix_indefinite_articles(c)
+                    if orig_s and orig_s[-1] in ".!?" and c_clean and c_clean[-1] not in ".!?":
+                        c_clean = c_clean + orig_s[-1]
+                    if c_clean not in seen_s:
+                        seen_s.add(c_clean)
+                        raw_c.append(c_clean)
+                    # Also strip em-dashes from neural rewrites if the model copied them from orig_s
+                    if "—" in c_clean or " – " in c_clean or "--" in c_clean:
+                        for _ek, c_nd in self._propose_phrase_and_clause_edits(c_clean)[:2]:
+                            if c_nd not in seen_s and "—" not in c_nd:
+                                seen_s.add(c_nd)
+                                raw_c.append(c_nd)
             if raw_c:
                 vs = self.verifier.verify_batch(
-                    orig_s, raw_c, min_nli=0.958, min_bge=0.89,
-                    length_ratio_min=0.74, length_ratio_max=1.26, check_ppl=False,
+                    orig_s, raw_c, min_nli=0.952, min_bge=0.885,
+                    length_ratio_min=0.75, length_ratio_max=1.26, check_ppl=False,
                 )
                 ok_raw = [c for c, v in zip(raw_c, vs) if v.passed]
-                # Local sentence GPT-2 PPL fluency filter on neural candidates (blocks awkward T5 clauses!)
+                # Local sentence GPT-2 PPL fluency filter on neural candidates (blocks awkward clauses!)
                 if ok_raw:
                     s_ppls = self.verifier._batch_gpt2_ppl([orig_s] + ok_raw)
                     base_sp = s_ppls[0]
-                    ok = [c for c, cp in zip(ok_raw, s_ppls[1:]) if cp <= max(base_sp * 1.45, 52.0)]
+                    ok = [c for c, cp in zip(ok_raw, s_ppls[1:]) if cp <= max(base_sp * 1.30, 62.0)]
                 else:
                     ok = []
             else:
@@ -1594,12 +1786,30 @@ class DetectorEvasionParaphraser:
             slot_slices.append((start_i, len(flat_to_score)))
             per_sent_valid.append([orig_s] + ok)
 
-        # ONE fast batched dual-surrogate call across ALL sentences' candidates!
+        # ONE fast batched ranking call across ALL sentences' candidates!
+        # On CPU, skip redundant sentence-level DeBERTa-v3-large and rank with ultra-fast GPT-2 FDG + 3-gram + tells.
         sent_pools: list[list[str]] = []
         if flat_to_score:
-            dl_flat, rl_flat = self.surrogate.score_dual_surrogates(flat_to_score)
-            for (st, en), cands_list in zip(slot_slices, per_sent_valid):
-                sub_scores = [-(dl_flat[k] + rl_flat[k]) - 0.5 * count_ai_tells(flat_to_score[k]) for k in range(st, en)]
+            fdg_flat, surp_flat, _ = self.surrogate._batch_gpt2_metrics(flat_to_score)
+            if self.device.type == "cuda":
+                run_r_s1 = before_score["radar_prob"] > 0.08
+                dl_flat, rl_flat = self.surrogate.score_dual_surrogates(
+                    flat_to_score, run_desklib=True, run_radar=run_r_s1,
+                )
+            else:
+                run_r_s1 = False
+                dl_flat = [0.0] * len(flat_to_score)
+                rl_flat = [0.0] * len(flat_to_score)
+            for s_idx, ((st, en), cands_list) in enumerate(zip(slot_slices, per_sent_valid)):
+                orig_s = orig_sents[s_idx]
+                sub_scores = [
+                    -(dl_flat[k] + (rl_flat[k] if run_r_s1 else 0.0))
+                    - 1.6 * fdg_flat[k]
+                    - 2.6 * ngram_jaccard(orig_s, flat_to_score[k], 3)
+                    - 1.8 * count_ai_tells(flat_to_score[k])
+                    + 0.45 * min(surp_flat[k], 3.5)
+                    for k in range(st, en)
+                ]
                 ranked = sorted(
                     zip(cands_list, sub_scores),
                     key=lambda item: item[1],
@@ -1609,12 +1819,15 @@ class DetectorEvasionParaphraser:
         else:
             sent_pools = [[s] for s in orig_sents]
 
-        # 1b. 2-Hop Anchored Neural Beam Expansion (balanced/thorough): feed winning Hop-0 sentences
-        # back into humarin_t5 for deeper structural variation, STRICTLY verified against `orig_sents[i]`!
+        # 1b. 2-Hop Anchored Neural Beam Expansion (thorough, or balanced on GPU): feed winning Hop-0 sentences
+        # back into seq2seq for deeper structural variation, STRICTLY verified against `orig_sents[i]`!
+        allow_hop1 = self.config.effort == "thorough" or (
+            self.config.effort == "balanced" and self.device.type == "cuda"
+        )
         if (
-            self.config.effort != "fast"
+            allow_hop1
             and self.seq2seq.models
-            and (before_score["desklib_prob"] > 0.35 or before_score["radar_prob"] > 0.35)
+            and (before_score["desklib_prob"] > 0.35 or before_score["radar_prob"] > 0.35 or before_score["gpt2_fdg"] > 0.2)
         ):
             hop1_inputs = [pool[0] for pool in sent_pools]
             orig_models = self.seq2seq.models
@@ -1697,20 +1910,46 @@ class DetectorEvasionParaphraser:
                                 _add_init(" ".join(cs[:c_idx] + [sp2] + cs[c_idx + 1 :]))
 
         if init_cands:
-            cap_init = 12 if self.config.effort != "thorough" else 18
+            if self.device.type == "cpu":
+                cap_init = 4 if self.config.effort == "fast" else (6 if self.config.effort == "balanced" else 9)
+            else:
+                cap_init = 12 if self.config.effort != "thorough" else 18
             if len(init_cands) > cap_init:
-                init_cands.sort(
-                    key=lambda p: (min(compute_style_metrics(p)["sent_len_sd"], 15.0) * 0.55 - 1.1 * count_ai_tells(p)),
+                # Guarantee top_sents and det_sents are always kept alongside best burstiness/diversity mixes
+                must_keep = init_cands[:2]
+                rest_init = init_cands[2:]
+                rest_init.sort(
+                    key=lambda p: (
+                        min(compute_style_metrics(p)["sent_len_sd"], 15.0) * 0.55
+                        - 1.4 * count_ai_tells(p)
+                        - 2.0 * ngram_jaccard(orig_para, p, 3)
+                    ),
                     reverse=True,
                 )
-                init_cands = init_cands[:cap_init]
+                init_cands = must_keep + rest_init[: max(0, cap_init - len(must_keep))]
             vs = self.verifier.verify_batch(
                 orig_para, init_cands, min_bge=para_min_bge, orig_emb=orig_emb, orig_ppl=orig_ppl,
                 orig_tone=orig_tone, orig_doc=orig_doc, orig_frags=orig_frags,
             )
             valid_init = [p for p, v in zip(init_cands, vs) if v.passed]
+            # Greedy sentence-level fallback if full paragraph combination dropped below BGE threshold
+            if not valid_init and any(top_sents[i] != orig_sents[i] for i in range(len(orig_sents))):
+                greedy_sents = list(orig_sents)
+                for i in range(len(orig_sents)):
+                    if top_sents[i] == orig_sents[i]:
+                        continue
+                    trial = " ".join(greedy_sents[:i] + [top_sents[i]] + greedy_sents[i + 1 :])
+                    vt = self.verifier.verify_paragraph(
+                        orig_para, trial, min_bge=para_min_bge, orig_emb=orig_emb, orig_ppl=orig_ppl,
+                        orig_tone=orig_tone, orig_doc=orig_doc, orig_frags=orig_frags,
+                    )
+                    if vt.passed:
+                        greedy_sents[i] = top_sents[i]
+                g_para = " ".join(greedy_sents)
+                if g_para != orig_para:
+                    valid_init = [g_para]
             if valid_init:
-                scs = _score_surr_batch(valid_init)
+                scs = _score_surr_batch(valid_init, run_radar=need_radar_para)
                 base_o = self.surrogate.adaptive_objective(cur_sc, cur_sc)
                 bi = max(range(len(valid_init)), key=lambda i: self.surrogate.adaptive_objective(scs[i], cur_sc))
                 if self.surrogate.adaptive_objective(scs[bi], cur_sc) > base_o + 0.05:
@@ -1771,7 +2010,10 @@ class DetectorEvasionParaphraser:
                         break
             if not moves:
                 break
-            cap_m = 8 if self.config.effort == "fast" else (10 if self.config.effort == "balanced" else 14)
+            if self.device.type == "cpu":
+                cap_m = 4 if self.config.effort == "fast" else (6 if self.config.effort == "balanced" else 9)
+            else:
+                cap_m = 8 if self.config.effort == "fast" else (10 if self.config.effort == "balanced" else 14)
             if len(moves) > cap_m:
                 moves.sort(
                     key=lambda p: (min(compute_style_metrics(p)["sent_len_sd"], 15.0) * 0.55 - 1.2 * count_ai_tells(p)),
@@ -1785,7 +2027,7 @@ class DetectorEvasionParaphraser:
             valid = [m for m, v in zip(moves, vs) if v.passed]
             if not valid:
                 break
-            scs = _score_surr_batch(valid)
+            scs = _score_surr_batch(valid, run_radar=need_radar_para)
             base_o = self.surrogate.adaptive_objective(cur_sc, cur_sc)
             bi = max(range(len(valid)), key=lambda i: self.surrogate.adaptive_objective(scs[i], cur_sc))
             if self.surrogate.adaptive_objective(scs[bi], cur_sc) > base_o + 0.05:
@@ -1794,9 +2036,12 @@ class DetectorEvasionParaphraser:
             else:
                 break
 
-        # --- Stage 3: Joint Dual-Surrogate Saliency Search (Curated + Safe Abstract Nouns + MLM) ---
+        # --- Stage 3: Joint Dual-Surrogate + GPT-2 Predictability Saliency Search ---
         if is_multi_para:
-            max_rounds = 2 if self.config.effort == "fast" else (3 if self.config.effort == "balanced" else 5)
+            if self.device.type == "cpu":
+                max_rounds = 2 if self.config.effort == "fast" else (3 if self.config.effort == "balanced" else 5)
+            else:
+                max_rounds = 3 if self.config.effort == "fast" else (4 if self.config.effort == "balanced" else 6)
         else:
             max_rounds = 4 if self.config.effort == "fast" else (8 if self.config.effort == "balanced" else 12)
         edited_lemmas: set[str] = set()
@@ -1812,26 +2057,45 @@ class DetectorEvasionParaphraser:
                 if (
                     cur_sc["desklib_prob"] <= self.config.target_desklib_prob
                     and cur_sc["radar_prob"] <= self.config.target_radar_prob
+                    and cur_sc["gpt2_fdg"] <= -0.85
                     and cur_sc["gpt2_surprisal_sd"] >= 2.95
+                    and cur_sc["ai_tells"] <= 0.0
                 ):
                     break
 
                 need_d = cur_sc["desklib_prob"] > self.config.target_desklib_prob
                 need_r = cur_sc["radar_prob"] > self.config.target_radar_prob
-                wd_sal = 1.0 if need_d else (0.15 if not need_r else 0.0)
-                wr_sal = 1.0 if need_r else (0.15 if not need_d else 0.0)
-                if sal_cache is None or sal_age >= 2 or sal_text != cur:
-                    sal_cache = _joint_sal_ctx(cur, desk_weight=wd_sal, radar_weight=wr_sal)
-                    sal_text = cur
-                    sal_age = 0
+                need_f = cur_sc["gpt2_fdg"] > -0.85
+                wd_sal = 1.0 if need_d else 0.0
+                wr_sal = 1.0 if need_r else 0.0
+                wf_sal = 1.15 if need_f else 0.35
+                if wd_sal == 0.0 and wr_sal == 0.0 and not need_f:
+                    wd_sal = 0.25
+                if self.device.type == "cpu":
+                    # On CPU, run heavy DeBERTa/RoBERTa gradient backprop at most ONCE per paragraph;
+                    # refresh subsequent rounds in ~30ms using GPT-2 predictability saliency!
+                    if sal_cache is None:
+                        sal_cache = _joint_sal_ctx(cur, desk_weight=wd_sal, radar_weight=wr_sal, fdg_weight=wf_sal)
+                        sal_text = cur
+                        sal_age = 0
+                    elif sal_text != cur:
+                        sal_cache = self.surrogate.gpt2_token_saliency(cur)
+                        sal_text = cur
+                else:
+                    if sal_cache is None or sal_age >= 2 or sal_text != cur:
+                        sal_cache = _joint_sal_ctx(cur, desk_weight=wd_sal, radar_weight=wr_sal, fdg_weight=wf_sal)
+                        sal_text = cur
+                        sal_age = 0
                 sal = sal_cache
                 sal_age += 1
                 cur_doc = self.nlp(cur)
 
-                ranked_curated: list[tuple[float, spacy.tokens.Span, spacy.tokens.Token]] = []
-                ranked_mlm: list[tuple[float, spacy.tokens.Span, spacy.tokens.Token]] = []
+                ranked_curated: list[tuple[float, spacy.tokens.Span, spacy.tokens.Token, set[str]]] = []
+                ranked_mlm: list[tuple[float, spacy.tokens.Span, spacy.tokens.Token, set[str]]] = []
+                prev_sent_words: set[str] = set()
                 for sp_s in cur_doc.sents:
                     locks = evaluate_sentence_locks(sp_s, self._base_cfg, topic_nouns=topic_nouns)
+                    cur_sent_words = {w.lower() for w in _WORD_RE.findall(sp_s.text)}
                     for li, tok in enumerate(sp_s):
                         low, lem = tok.text.lower(), tok.lemma_.lower()
                         end_c = tok.idx + len(tok.text)
@@ -1844,7 +2108,7 @@ class DetectorEvasionParaphraser:
                         g = sum(gv for os_, oe_, gv in sal if not (oe_ <= tok.idx or os_ >= end_c))
                         if low in _CURATED_SYNONYMS and lem not in edited_lemmas and not (tok.idx > sp_s.start_char and tok.text[0].isupper()):
                             if low not in domain_terms:
-                                ranked_curated.append((g, sp_s, tok))
+                                ranked_curated.append((g, sp_s, tok, prev_sent_words))
                         if locks[li].locked:
                             continue
                         if low in domain_terms or lem in domain_terms or lem in edited_lemmas:
@@ -1853,7 +2117,11 @@ class DetectorEvasionParaphraser:
                             continue
                         if tok.pos_ == "VERB" and low in _SUBCAT_GUARD_VERBS:
                             continue
-                        ranked_mlm.append((g, sp_s, tok))
+                        # Protect concrete nouns from open-MLM drift (e.g. 'cameras' -> 'photographers')
+                        if tok.pos_ == "NOUN" and low not in _SAFE_ABSTRACT_NOUNS:
+                            continue
+                        ranked_mlm.append((g, sp_s, tok, prev_sent_words))
+                    prev_sent_words = cur_sent_words
 
                 ranked_curated.sort(key=lambda x: x[0], reverse=True)
                 ranked_mlm.sort(key=lambda x: x[0], reverse=True)
@@ -1861,7 +2129,7 @@ class DetectorEvasionParaphraser:
                 cands: list[tuple[float, int, int, str, str, str, str, str, float, bool]] = []
                 sent_ppl_c: dict[str, float] = {}
 
-                for g, sp_s, tok in ranked_curated[:14]:
+                for g, sp_s, tok, _prev_w in ranked_curated[:14]:
                     sent_str = sp_s.text
                     sent_words_low = {w.lower() for w in _WORD_RE.findall(sent_str)}
                     rs = tok.idx - sp_s.start_char
@@ -1872,12 +2140,12 @@ class DetectorEvasionParaphraser:
                         if dst.lower() in sent_words_low:
                             continue
                         w = _match_case_prefix(dst, tok.text)
-                        c_sent = sent_str[:rs] + w + sent_str[re_:]
+                        c_sent = _fix_indefinite_articles(sent_str[:rs] + w + sent_str[re_:])
                         if check_antonym_flips(sent_str, c_sent):
                             continue
                         # Verify POS agreement so verb "impacts" is never replaced by noun "outcomes"!
                         if " " not in w:
-                            c_doc = self.nlp(c_sent)
+                            c_doc = self.nlp(sent_str[:rs] + w + sent_str[re_:])
                             matched = [t for t in c_doc if t.idx == rs and (t.idx + len(t.text)) == (rs + len(w))]
                             if not matched or matched[0].pos_ != tok.pos_ or (tok.pos_ in {"VERB", "NOUN"} and matched[0].tag_ != tok.tag_):
                                 tried_pairs.add((tok.lemma_.lower(), dst))
@@ -1890,19 +2158,19 @@ class DetectorEvasionParaphraser:
                 if chosen:
                     mlm_in = [
                         (sp_s.text, tok.idx - sp_s.start_char, tok.idx - sp_s.start_char + len(tok.text), tok.text)
-                        for _g, sp_s, tok in chosen
+                        for _g, sp_s, tok, _pw in chosen
                     ]
                     props = self._propose_mlm_batch(mlm_in, top_per_pos=6)
                     raw_pairs: list[tuple[str, str]] = []
                     raw_meta: list[tuple[float, spacy.tokens.Span, spacy.tokens.Token, str]] = []
-                    for (g, sp_s, tok), words in zip(chosen, props):
+                    for (g, sp_s, tok, prev_w), words in zip(chosen, props):
                         orig_is_gen = tok.text.lower() in _GENERIC_OR_AWKWARD_WORDS
                         lem = tok.lemma_.lower()
                         sent_words_low = {tw.lower() for tw in _WORD_RE.findall(sp_s.text)}
                         for w in words:
                             if (lem, w.lower()) in tried_pairs:
                                 continue
-                            if w.lower() in sent_words_low:
+                            if w.lower() in sent_words_low or (tok.pos_ == "NOUN" and w.lower() in prev_w):
                                 continue
                             if not orig_is_gen and w.lower() in _GENERIC_OR_AWKWARD_WORDS:
                                 continue
@@ -1912,7 +2180,7 @@ class DetectorEvasionParaphraser:
                         wsims = self._batch_word_sim(raw_pairs)
                         for (g, sp_s, tok, w), ws in zip(raw_meta, wsims):
                             if tok.pos_ == "NOUN":
-                                min_ws = 0.74 if tok.text.lower() in _SAFE_ABSTRACT_NOUNS else 0.78
+                                min_ws = 0.74 if tok.text.lower() in _SAFE_ABSTRACT_NOUNS else 0.84
                             else:
                                 min_ws = self.config.min_word_sim
                             if ws < min_ws:
@@ -1921,11 +2189,12 @@ class DetectorEvasionParaphraser:
                             sent_str = sp_s.text
                             rs = tok.idx - sp_s.start_char
                             re_ = rs + len(tok.text)
-                            c_sent = sent_str[:rs] + w + sent_str[re_:]
+                            c_sent_raw = sent_str[:rs] + w + sent_str[re_:]
+                            c_sent = _fix_indefinite_articles(c_sent_raw)
                             if check_antonym_flips(sent_str, c_sent):
                                 tried_pairs.add((tok.lemma_.lower(), w.lower()))
                                 continue
-                            c_doc = self.nlp(c_sent)
+                            c_doc = self.nlp(c_sent_raw)
                             matched = [t for t in c_doc if t.idx == rs and (t.idx + len(t.text)) == (rs + len(w))]
                             if not matched or matched[0].pos_ != tok.pos_ or (tok.pos_ in {"VERB", "NOUN"} and matched[0].tag_ != tok.tag_):
                                 tried_pairs.add((tok.lemma_.lower(), w.lower()))
@@ -1937,7 +2206,10 @@ class DetectorEvasionParaphraser:
                 if not cands:
                     break
 
-                cap_mlm = 8 if self.config.effort == "fast" else (11 if self.config.effort == "balanced" else 15)
+                if self.device.type == "cpu":
+                    cap_mlm = 4 if self.config.effort == "fast" else (6 if self.config.effort == "balanced" else 9)
+                else:
+                    cap_mlm = 8 if self.config.effort == "fast" else (11 if self.config.effort == "balanced" else 15)
                 cands.sort(key=lambda x: x[0], reverse=True)
                 pos_c: dict[int, int] = {}
                 sel_cands = []
@@ -1960,7 +2232,7 @@ class DetectorEvasionParaphraser:
                         break
                     continue
 
-                c_paras = [cur[: x[1]] + x[5] + cur[x[2] :] for x in cands]
+                c_paras = [_fix_indefinite_articles(cur[: x[1]] + x[5] + cur[x[2] :]) for x in cands]
                 bge_sims = self.verifier._batch_bge_sim(orig_emb, c_paras)
                 quick_ok = [
                     (x, p)
@@ -1984,9 +2256,9 @@ class DetectorEvasionParaphraser:
 
                 # Joint dual-surrogate screening (skip already-crushed <0.05 encoder during batch screen for 2x speed!)
                 q_paras = [p for _x, p in quick_ok]
-                screen_d = cur_sc["desklib_prob"] > 0.05
-                screen_r = cur_sc["radar_prob"] > 0.05
-                if not screen_d and not screen_r:
+                screen_d = cur_sc["desklib_prob"] > 0.08
+                screen_r = cur_sc["radar_prob"] > 0.08
+                if not screen_d and not screen_r and cur_sc["gpt2_fdg"] <= -0.85:
                     screen_d = screen_r = True
                 d_logits, r_logits = _score_dual_ctx(q_paras, run_desklib=screen_d, run_radar=screen_r)
                 if not screen_d:
@@ -1996,7 +2268,7 @@ class DetectorEvasionParaphraser:
                 q_fdgs, q_surps, q_ppls = self.surrogate._batch_gpt2_metrics(q_paras)
                 wd = 3.2 if cur_sc["desklib_logit"] > -1.8 else 0.35
                 wr = 3.2 if cur_sc["radar_logit"] > -1.8 else 0.35
-                fdg_w = 1.35 if cur_sc["gpt2_fdg"] > -2.0 else 0.30
+                fdg_w = 2.6 if cur_sc["gpt2_fdg"] > -1.2 else 0.45
                 surp_w = 4.2 if cur_sc["gpt2_surprisal_sd"] < 3.02 else 1.2
                 base_o = self.surrogate.adaptive_objective(cur_sc, cur_sc)
 
@@ -2072,12 +2344,13 @@ class DetectorEvasionParaphraser:
                     combo = cur
                     for _s0, cs, ce, _ow, _lem, w, *_ in sorted(sel, key=lambda z: z[1], reverse=True):
                         combo = combo[:cs] + w + combo[ce:]
+                    combo = _fix_indefinite_articles(combo)
                     vc = self.verifier.verify_paragraph(
                         orig_para, combo, min_bge=para_min_bge, orig_emb=orig_emb, orig_ppl=orig_ppl,
                         orig_tone=orig_tone, orig_doc=orig_doc, orig_frags=orig_frags,
                     )
                     if vc.passed:
-                        scc = _score_surr_batch([combo])[0]
+                        scc = _score_surr_batch([combo], run_radar=need_radar_para)[0]
                         if self.surrogate.adaptive_objective(scc, cur_sc) > base_o + 0.04:
                             cur, cur_sc = combo, scc
                             for x in sel:
@@ -2212,7 +2485,8 @@ class DetectorEvasionParaphraser:
             return EvasionResult(original_text=text, paraphrased_text=text, effort=self.config.effort)
 
         doc_nlp = self.nlp(text)
-        doc_acronyms = {t for t in extract_salient_domain_terms(doc_nlp) if len(t) <= 6}
+        doc_domain_terms = extract_salient_domain_terms(doc_nlp)
+        doc_acronyms = {t for t in doc_domain_terms if len(t) <= 6}
         self.verifier.custom_locked_terms = set(self.config.custom_locked_terms) | doc_acronyms
 
         parts = _PARAGRAPH_SPLIT_RE.split(text)
@@ -2224,30 +2498,33 @@ class DetectorEvasionParaphraser:
             lead_ws = part[: len(part) - len(part.lstrip())]
             trail_ws = part[len(part.rstrip()) :]
             core = part.strip()
+            # Preserve a leading short title/heading line separated by a single newline
+            # (e.g. "The Quiet Craft of Friction\nMost modern tools...") verbatim!
+            if "\n" in core:
+                first_line, rest_lines = core.split("\n", 1)
+                fl = first_line.strip()
+                rl = rest_lines.lstrip("\n")
+                if fl and rl and len(_WORD_RE.findall(fl)) <= 14 and fl[-1] not in ".!?:":
+                    lead_ws = lead_ws + first_line + "\n"
+                    core = rl.strip()
             p_doc = self.nlp(core)
             p_sents = [s.text.strip() for s in p_doc.sents if s.text.strip()]
             para_meta.append((idx, lead_ws, core, trail_ws, p_doc, p_sents))
             all_sents_flat.extend(p_sents)
 
         if self.config.effort == "fast":
-            needed_models: tuple[str, ...] = ()
-        elif self.config.effort == "balanced":
-            needed_models = self.config.neural_models[:1]
+            needed_models: tuple[str, ...] = self.config.neural_models
         else:
             needed_models = self.config.neural_models
         if needed_models:
             self.seq2seq.ensure_models(needed_models)
 
-        num_seq = 2 if self.config.effort == "fast" else (3 if self.config.effort == "balanced" else 4)
+        num_seq = 1 if (self.device.type == "cpu" and self.config.effort == "fast") else (2 if self.config.effort != "thorough" else 3)
         orig_seq_models = self.seq2seq.models
         try:
-            if self.config.effort == "fast":
-                self.seq2seq.models = []
-            elif self.config.effort == "balanced" and len(orig_seq_models) > 1:
-                self.seq2seq.models = orig_seq_models[:1]
             all_neural_flat = (
                 self.seq2seq.paraphrase_sentences(
-                    all_sents_flat, num_return_sequences=num_seq, temperature=1.08, seed=eff_seed,
+                    all_sents_flat, num_return_sequences=num_seq, temperature=1.02, seed=eff_seed,
                 )
                 if (all_sents_flat and self.seq2seq.models)
                 else [[] for _ in all_sents_flat]
@@ -2279,20 +2556,26 @@ class DetectorEvasionParaphraser:
                 core, para_idx=p_idx, seed=eff_seed + p_idx * 37,
                 orig_doc=p_doc, precomputed_neural=p_neural,
                 is_multi_para=bool(ctx_pref or ctx_suff), context_prefix=ctx_pref, context_suffix=ctx_suff,
+                extra_domain_terms=doc_domain_terms if is_multi else None,
             )
             para_diags.append(diag)
             rebuilt_parts[part_idx] = lead_ws + diag.paraphrased_text + trail_ws
 
         final_text = "".join(rebuilt_parts)
 
-        # --- Phase B: Full-Document Surgical Multi-Paragraph Polish (crushes multi-para Desklib/RADAR accumulation!) ---
+        # --- Phase B: Full-Document Surgical Multi-Paragraph Polish (crushes multi-para Desklib/RADAR/FDG!) ---
         if is_multi:
             doc_sc = self.surrogate.score_batch([final_text])[0]
             doc_orig_emb = self.embedder.embed_sentence(text)
-            doc_rounds = 2 if self.config.effort == "fast" else (5 if self.config.effort == "balanced" else 9)
+            doc_orig_ppl = self.causal.evaluate(text).perplexity
+            if self.device.type == "cpu":
+                doc_rounds = 4 if self.config.effort == "fast" else (6 if self.config.effort == "balanced" else 8)
+            else:
+                doc_rounds = 4 if self.config.effort == "fast" else (6 if self.config.effort == "balanced" else 9)
             if (
                 doc_sc["desklib_prob"] > 0.16
                 or doc_sc["radar_prob"] > 0.18
+                or doc_sc["gpt2_fdg"] > -0.85
                 or doc_sc["gpt2_surprisal_sd"] < 2.95
             ):
                 p_orig_meta = []
@@ -2322,20 +2605,36 @@ class DetectorEvasionParaphraser:
                     if (
                         doc_sc["desklib_prob"] <= self.config.target_desklib_prob
                         and doc_sc["radar_prob"] <= self.config.target_radar_prob
+                        and doc_sc["gpt2_fdg"] <= -0.85
                         and doc_sc["gpt2_surprisal_sd"] >= 2.95
                     ):
                         break
 
                     need_d = doc_sc["desklib_prob"] > self.config.target_desklib_prob
                     need_r = doc_sc["radar_prob"] > self.config.target_radar_prob
-                    wd_s = 1.0 if need_d else (0.15 if not need_r else 0.0)
-                    wr_s = 1.0 if need_r else (0.15 if not need_d else 0.0)
-                    if sal_doc_cache is None or sal_doc_age >= 2 or sal_doc_text != final_text:
-                        sal_doc_cache = self.surrogate.joint_token_saliency(
-                            final_text, desk_weight=wd_s, radar_weight=wr_s,
-                        )
-                        sal_doc_text = final_text
-                        sal_doc_age = 0
+                    need_f = doc_sc["gpt2_fdg"] > -0.85
+                    wd_s = 1.0 if need_d else 0.0
+                    wr_s = 1.0 if need_r else 0.0
+                    wf_s = 1.15 if need_f else 0.35
+                    if wd_s == 0.0 and wr_s == 0.0 and not need_f:
+                        wd_s = 0.25
+                    if self.device.type == "cpu":
+                        if sal_doc_cache is None:
+                            sal_doc_cache = self.surrogate.joint_token_saliency(
+                                final_text, desk_weight=wd_s, radar_weight=wr_s, fdg_weight=wf_s,
+                            )
+                            sal_doc_text = final_text
+                            sal_doc_age = 0
+                        elif sal_doc_text != final_text:
+                            sal_doc_cache = self.surrogate.gpt2_token_saliency(final_text)
+                            sal_doc_text = final_text
+                    else:
+                        if sal_doc_cache is None or sal_doc_age >= 2 or sal_doc_text != final_text:
+                            sal_doc_cache = self.surrogate.joint_token_saliency(
+                                final_text, desk_weight=wd_s, radar_weight=wr_s, fdg_weight=wf_s,
+                            )
+                            sal_doc_text = final_text
+                            sal_doc_age = 0
                     sal_doc_age += 1
 
                     # Map each paragraph's start offset in final_text
@@ -2345,14 +2644,16 @@ class DetectorEvasionParaphraser:
                         part_offsets.append(off_acc)
                         off_acc += len(part_s)
 
-                    ranked_cur: list[tuple[float, int, spacy.tokens.Span, spacy.tokens.Token]] = []
-                    ranked_mlm: list[tuple[float, int, spacy.tokens.Span, spacy.tokens.Token]] = []
+                    ranked_cur: list[tuple[float, int, spacy.tokens.Span, spacy.tokens.Token, set[str]]] = []
+                    ranked_mlm: list[tuple[float, int, spacy.tokens.Span, spacy.tokens.Token, set[str]]] = []
                     for p_idx, pm in enumerate(p_orig_meta):
                         p_cur = para_diags[p_idx].paraphrased_text
                         p_off = part_offsets[pm["part_idx"]] + len(pm["lead_ws"])
                         cur_p_doc = self.nlp(p_cur)
+                        prev_w: set[str] = set()
                         for sp_s in cur_p_doc.sents:
                             locks = evaluate_sentence_locks(sp_s, self._base_cfg, topic_nouns=pm["topic_nouns"])
+                            cur_w = {w.lower() for w in _WORD_RE.findall(sp_s.text)}
                             for li, tok in enumerate(sp_s):
                                 low, lem = tok.text.lower(), tok.lemma_.lower()
                                 end_c = tok.idx + len(tok.text)
@@ -2367,14 +2668,17 @@ class DetectorEvasionParaphraser:
                                 g = sum(gv for os_, oe_, gv in sal_doc_cache if not (oe_ <= g_start or os_ >= g_end))
                                 if low in _CURATED_SYNONYMS and not (tok.idx > sp_s.start_char and tok.text[0].isupper()):
                                     if low not in pm["domain_terms"]:
-                                        ranked_cur.append((g, p_idx, sp_s, tok))
+                                        ranked_cur.append((g, p_idx, sp_s, tok, prev_w))
                                 if locks[li].locked or low in pm["domain_terms"] or lem in pm["domain_terms"]:
                                     continue
                                 if tok.text[0].isupper() and tok.idx > sp_s.start_char:
                                     continue
                                 if tok.pos_ == "VERB" and low in _SUBCAT_GUARD_VERBS:
                                     continue
-                                ranked_mlm.append((g, p_idx, sp_s, tok))
+                                if tok.pos_ == "NOUN" and low not in _SAFE_ABSTRACT_NOUNS:
+                                    continue
+                                ranked_mlm.append((g, p_idx, sp_s, tok, prev_w))
+                            prev_w = cur_w
 
                     ranked_cur.sort(key=lambda x: x[0], reverse=True)
                     ranked_mlm.sort(key=lambda x: x[0], reverse=True)
@@ -2383,7 +2687,7 @@ class DetectorEvasionParaphraser:
                     dcands: list[tuple[float, int, int, int, str, str, str, str, str, bool]] = []
                     sppl_cache: dict[str, float] = {}
 
-                    for g, p_idx, sp_s, tok in ranked_cur[:20]:
+                    for g, p_idx, sp_s, tok, _pw in ranked_cur[:20]:
                         sent_str = sp_s.text
                         sw_low = {w.lower() for w in _WORD_RE.findall(sent_str)}
                         rs = tok.idx - sp_s.start_char
@@ -2392,11 +2696,12 @@ class DetectorEvasionParaphraser:
                             if (p_idx, tok.lemma_.lower(), dst) in doc_tried or dst.lower() in sw_low:
                                 continue
                             w = _match_case_prefix(dst, tok.text)
-                            c_sent = sent_str[:rs] + w + sent_str[re_:]
+                            c_sent_raw = sent_str[:rs] + w + sent_str[re_:]
+                            c_sent = _fix_indefinite_articles(c_sent_raw)
                             if check_antonym_flips(sent_str, c_sent):
                                 continue
                             if " " not in w:
-                                c_doc = self.nlp(c_sent)
+                                c_doc = self.nlp(c_sent_raw)
                                 matched = [t for t in c_doc if t.idx == rs and (t.idx + len(t.text)) == (rs + len(w))]
                                 if not matched or matched[0].pos_ != tok.pos_ or (tok.pos_ in {"VERB", "NOUN"} and matched[0].tag_ != tok.tag_):
                                     doc_tried.add((p_idx, tok.lemma_.lower(), dst))
@@ -2409,17 +2714,19 @@ class DetectorEvasionParaphraser:
                     if chosen_d:
                         mlm_in = [
                             (sp_s.text, tok.idx - sp_s.start_char, tok.idx - sp_s.start_char + len(tok.text), tok.text)
-                            for _g, _pi, sp_s, tok in chosen_d
+                            for _g, _pi, sp_s, tok, _pw in chosen_d
                         ]
                         props = self._propose_mlm_batch(mlm_in, top_per_pos=5)
                         rpairs: list[tuple[str, str]] = []
                         rmeta: list[tuple[float, int, spacy.tokens.Span, spacy.tokens.Token, str]] = []
-                        for (g, p_idx, sp_s, tok), words in zip(chosen_d, props):
+                        for (g, p_idx, sp_s, tok, prev_w), words in zip(chosen_d, props):
                             orig_is_gen = tok.text.lower() in _GENERIC_OR_AWKWARD_WORDS
                             lem = tok.lemma_.lower()
                             sw_low = {tw.lower() for tw in _WORD_RE.findall(sp_s.text)}
                             for w in words:
                                 if (p_idx, lem, w.lower()) in doc_tried or w.lower() in sw_low:
+                                    continue
+                                if tok.pos_ == "NOUN" and w.lower() in prev_w:
                                     continue
                                 if not orig_is_gen and w.lower() in _GENERIC_OR_AWKWARD_WORDS:
                                     continue
@@ -2429,7 +2736,7 @@ class DetectorEvasionParaphraser:
                             wsims = self._batch_word_sim(rpairs)
                             for (g, p_idx, sp_s, tok, w), ws in zip(rmeta, wsims):
                                 if tok.pos_ == "NOUN":
-                                    min_ws = 0.74 if tok.text.lower() in _SAFE_ABSTRACT_NOUNS else 0.78
+                                    min_ws = 0.74 if tok.text.lower() in _SAFE_ABSTRACT_NOUNS else 0.84
                                 else:
                                     min_ws = self.config.min_word_sim
                                 if ws < min_ws:
@@ -2438,11 +2745,12 @@ class DetectorEvasionParaphraser:
                                 sent_str = sp_s.text
                                 rs = tok.idx - sp_s.start_char
                                 re_ = rs + len(tok.text)
-                                c_sent = sent_str[:rs] + w + sent_str[re_:]
+                                c_sent_raw = sent_str[:rs] + w + sent_str[re_:]
+                                c_sent = _fix_indefinite_articles(c_sent_raw)
                                 if check_antonym_flips(sent_str, c_sent):
                                     doc_tried.add((p_idx, tok.lemma_.lower(), w.lower()))
                                     continue
-                                c_doc = self.nlp(c_sent)
+                                c_doc = self.nlp(c_sent_raw)
                                 matched = [t for t in c_doc if t.idx == rs and (t.idx + len(t.text)) == (rs + len(w))]
                                 if not matched or matched[0].pos_ != tok.pos_ or (tok.pos_ in {"VERB", "NOUN"} and matched[0].tag_ != tok.tag_):
                                     doc_tried.add((p_idx, tok.lemma_.lower(), w.lower()))
@@ -2454,7 +2762,10 @@ class DetectorEvasionParaphraser:
                     if not dcands:
                         break
                     dcands.sort(key=lambda x: x[0], reverse=True)
-                    cap_d = 10 if self.config.effort == "fast" else (14 if self.config.effort == "balanced" else 20)
+                    if self.device.type == "cpu":
+                        cap_d = 6 if self.config.effort == "fast" else (8 if self.config.effort == "balanced" else 11)
+                    else:
+                        cap_d = 10 if self.config.effort == "fast" else (14 if self.config.effort == "balanced" else 20)
                     pos_seen: dict[tuple[int, int], int] = {}
                     sel_dc = []
                     for x in dcands:
@@ -2483,7 +2794,7 @@ class DetectorEvasionParaphraser:
                         p_idx = x[1]
                         pm = p_orig_meta[p_idx]
                         p_cur = para_diags[p_idx].paraphrased_text
-                        p_new = p_cur[: x[2]] + x[6] + p_cur[x[3] :]
+                        p_new = _fix_indefinite_articles(p_cur[: x[2]] + x[6] + p_cur[x[3] :])
                         if (
                             float(self.verifier._batch_bge_sim(pm["orig_emb"], [p_new])[0]) >= 0.915
                             and not audit_hard_locks(
@@ -2506,9 +2817,9 @@ class DetectorEvasionParaphraser:
                         continue
 
                     q_docs = [t for _x, t in quick_d]
-                    screen_d = doc_sc["desklib_prob"] > 0.05
-                    screen_r = doc_sc["radar_prob"] > 0.05
-                    if not screen_d and not screen_r:
+                    screen_d = doc_sc["desklib_prob"] > 0.08
+                    screen_r = doc_sc["radar_prob"] > 0.08
+                    if not screen_d and not screen_r and doc_sc["gpt2_fdg"] <= -0.85:
                         screen_d = screen_r = True
                     d_ls, r_ls = self.surrogate.score_dual_surrogates(q_docs, run_desklib=screen_d, run_radar=screen_r)
                     if not screen_d:
@@ -2518,13 +2829,13 @@ class DetectorEvasionParaphraser:
                     q_dfdgs, q_dsurps, q_dppls = self.surrogate._batch_gpt2_metrics(q_docs)
                     wd = 3.2 if doc_sc["desklib_logit"] > -1.8 else 0.35
                     wr = 3.2 if doc_sc["radar_logit"] > -1.8 else 0.35
-                    fdg_w = 1.35 if doc_sc["gpt2_fdg"] > -2.0 else 0.30
+                    fdg_w = 2.6 if doc_sc["gpt2_fdg"] > -1.2 else 0.45
                     surp_w = 4.2 if doc_sc["gpt2_surprisal_sd"] < 3.02 else 1.2
                     base_do = self.surrogate.adaptive_objective(doc_sc, doc_sc)
 
                     impr_d = []
                     for (x, _td), dl, rl, qf, qs, qp in zip(quick_d, d_ls, r_ls, q_dfdgs, q_dsurps, q_dppls):
-                        if qp > self.config.human_ppl_max:
+                        if not self.verifier._ppl_ok(doc_orig_ppl, qp):
                             continue
                         gain = (
                             wd * (doc_sc["desklib_logit"] - dl)
@@ -2596,6 +2907,7 @@ class DetectorEvasionParaphraser:
                             p_cand = para_diags[p_idx].paraphrased_text
                             for x in sorted(edits_p, key=lambda z: z[2], reverse=True):
                                 p_cand = p_cand[: x[2]] + x[6] + p_cand[x[3] :]
+                            p_cand = _fix_indefinite_articles(p_cand)
                             vp = self.verifier.verify_paragraph(
                                 pm["orig"], p_cand, min_bge=0.915, orig_emb=pm["orig_emb"], orig_ppl=pm["orig_ppl"],
                                 orig_tone=pm["orig_tone"], orig_doc=pm["orig_doc"], orig_frags=pm["orig_frags"],

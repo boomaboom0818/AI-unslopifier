@@ -252,7 +252,7 @@ _HEDGING_PREFIXES: tuple[str, ...] = (
 )
 
 # 3. Em dash patterns (paired parenthetical dashes and single pivot dash)
-_PAIRED_EM_DASH_RE = re.compile(r"\s*(?:—|--|\s–\s)\s*([^—–\n]{3,90}?)\s*(?:—|--|\s–\s)\s*")
+_PAIRED_EM_DASH_RE = re.compile(r"\s*(?:—|--|\s–\s)\s*([^—–\n]{3,160}?)\s*(?:—|--|\s–\s)\s*")
 _SINGLE_EM_DASH_RE = re.compile(r"\s*(?:—|--|\s–\s)\s*")
 
 # 4. Contrast formulas ("not just X, but (also) Y" / "not only X, but also Y" / "not merely X, but Y")
@@ -310,7 +310,11 @@ def _propose_ai_tell_candidates(
         before = text[: m_pair.start()].rstrip()
         after = text[m_pair.end() :].lstrip()
         if before and after:
+            if "," in inner:
+                _add("em_dash", f"—{inner}—", f"({inner})", f"{before} ({inner}) {after}")
             _add("em_dash", f"—{inner}—", f", {inner},", f"{before}, {inner}, {after}")
+            if "," not in inner:
+                _add("em_dash", f"—{inner}—", f"({inner})", f"{before} ({inner}) {after}")
     else:
         m_single = _SINGLE_EM_DASH_RE.search(text)
         if m_single and not (protected and _in_ranges(m_single.start(), m_single.end(), protected)):

@@ -258,6 +258,24 @@ def check_antonym_flips(orig: str, cand: str) -> list[str]:
     return violations
 
 
+_COMMON_LONG_ABSTRACT_NOUNS = frozenset({
+    "achievement", "achievements", "application", "applications",
+    "combination", "combinations", "competition", "composition",
+    "consequence", "consequences", "consistency", "convenience", "conveniences",
+    "description", "descriptions", "development", "developments",
+    "distinction", "distinctions", "environment", "environments",
+    "expectation", "expectations", "explanation", "explanations",
+    "exploration", "flexibility", "frustration", "frustrations",
+    "imagination", "improvement", "improvements", "information",
+    "integration", "interaction", "interactions", "measurement", "measurements",
+    "observation", "observations", "opportunity", "opportunities",
+    "performance", "perspective", "perspectives", "possibility", "possibilities",
+    "probability", "probabilities", "recognition", "relationship", "relationships",
+    "reliability", "requirement", "requirements", "temperature", "temperatures",
+    "uncertainty", "uncertainties",
+})
+
+
 def extract_salient_domain_terms(doc: "Doc") -> set[str]:
     """Identify acronyms, technical/domain compounds, and specialized nouns to protect."""
     terms: set[str] = set()
@@ -271,7 +289,7 @@ def extract_salient_domain_terms(doc: "Doc") -> set[str]:
             continue
         # Technical/scientific morphology or long specialized domain nouns
         low = text.lower()
-        if tok.pos_ in {"NOUN", "PROPN"} and len(low) >= 11:
+        if tok.pos_ in {"NOUN", "PROPN"} and len(low) >= 11 and low not in _COMMON_LONG_ABSTRACT_NOUNS:
             terms.add(low)
     return terms
 

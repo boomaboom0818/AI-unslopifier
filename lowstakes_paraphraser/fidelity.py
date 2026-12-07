@@ -249,7 +249,9 @@ def _count_verbless_fragments(doc) -> int:
             fragments += 1
             continue
         has_verb = any(
-            t.pos_ in {"VERB", "AUX"} or t.tag_ in {"VB", "VBD", "VBP", "VBZ", "MD"}
+            (t.pos_ == "AUX")
+            or (t.pos_ == "VERB" and t.tag_ not in {"VBG", "VBN"})
+            or (t.tag_ in {"VB", "VBD", "VBP", "VBZ", "MD"})
             for t in sent
         )
         if not has_verb:
