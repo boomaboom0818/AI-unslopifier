@@ -86,6 +86,7 @@ _A_BEFORE_VOWEL_RE = re.compile(
     r"\ba\s+(?!(?:u(?:se|nit|niq|nif|niv|sual|biquit|tilit|ran|tah)|eu|one|once|ouija)[a-z]*\b)[aeiou][a-z]{2,}\b",
     flags=re.IGNORECASE,
 )
+_AND_CONTRAST_ADV_RE = re.compile(r",\s+and\s+(?:nonetheless|nevertheless|however|conversely),", flags=re.IGNORECASE)
 
 
 def _strip_quotes(text: str) -> str:
@@ -323,6 +324,9 @@ def audit_fluency(
 
     if _A_BEFORE_VOWEL_RE.search(cand_text) and not (orig_text and _A_BEFORE_VOWEL_RE.search(orig_text)):
         violations.append("article_a_before_vowel")
+
+    if _AND_CONTRAST_ADV_RE.search(cand_text):
+        violations.append("clumsy_and_contrast_adverb")
 
     # Unbalanced or hallucinated quotes / parentheses
     if cand_text.count('"') % 2 != 0:

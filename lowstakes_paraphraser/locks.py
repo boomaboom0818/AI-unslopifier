@@ -186,6 +186,7 @@ ANTONYM_PAIRS: tuple[tuple[str, str], ...] = (
     ("patient", "doctor"),
     ("producer", "consumer"),
     ("mitigate", "eliminate"),
+    ("mitigate", "prevent"),
     ("curb", "eliminate"),
     ("reduce", "eliminate"),
     ("limit", "eliminate"),

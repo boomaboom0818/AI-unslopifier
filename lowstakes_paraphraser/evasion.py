@@ -375,10 +375,21 @@ _CURATED_SYNONYMS: dict[str, tuple[str, ...]] = {
     "problem": ("issue", "concern"),
     "goal": ("aim", "objective"),
     "purpose": ("aim", "mission"),
-    "within": ("inside", "in"),
+    "within": ("inside", "in", "across"),
+    "through": ("via",),
+    "across": ("throughout", "in"),
     "although": ("though",),
     "though": ("although",),
     "because": ("since",),
+    "however": ("still", "yet", "nonetheless"),
+    "therefore": ("thus", "consequently"),
+    "multiple": ("several", "numerous", "many"),
+    "many": ("numerous", "several"),
+    "several": ("multiple", "various"),
+    "this": ("that", "such", "the"),
+    "these": ("those", "such", "the"),
+    "new": ("fresh", "novel"),
+    "key": ("central", "core", "vital"),
 }
 
 # Curated multi-word phrasal & de-nominalization equivalences
@@ -609,6 +620,24 @@ _ING_TO_BASE = {
 _COORD_SPLIT_RE = re.compile(
     r",\s+(and|but|yet|so|as)\s+(the|this|that|these|those|it|they|he|she|we|researchers|cities|trees|leaves|teams|people|drivers|farmers|corals|patients|students|commuters|readers|shoppers)\s+",
     flags=re.IGNORECASE,
+)
+
+_PUNCT_RHYTHM_TRANSFORMS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"\b([a-z]{3,})\s+that\s+(?:is|are)\s+([a-z]{4,})\b"), r"\1 \2"),
+    (re.compile(r";\s+"), ": "),
+    (re.compile(r";\s+"), " — "),
+    (
+        re.compile(
+            r",\s+((?:qualities|traits|factors|features|elements|tools|steps|measures|outcomes|benefits|changes|skills)\s+[^.;:!?]{10,120})([.!?])"
+        ),
+        r" — \1\2",
+    ),
+    (
+        re.compile(
+            r",\s+((?:qualities|traits|factors|features|elements|tools|steps|measures|outcomes|benefits|changes|skills)\s+[^.;:!?]{10,120})([.!?])"
+        ),
+        r" (\1)\2",
+    ),
 )
 
 _MERGE_TRANSITIONS = (
@@ -1018,9 +1047,10 @@ class EvasionConfig:
     embedding_model: str = "BAAI/bge-small-en-v1.5"
     causal_model: str = "gpt2"
 
-    # Diverse non-Qwen neural paraphraser (filtered by Desklib/RADAR + strict fidelity!)
+    # Diverse non-Qwen neural paraphrasers (filtered by Desklib/RADAR + strict fidelity!)
     neural_models: tuple[str, ...] = (
         "humarin/chatgpt_paraphraser_on_T5_base",
+        "eugenesiow/bart-paraphrase",
     )
 
     # Surrogate guidance (NEVER includes ChatGPT-RoBERTa, RoBERTa-Large-OpenAI, or Binoculars!)
@@ -1144,6 +1174,7 @@ class DetectorEvasionParaphraser:
             spacy_model=self.config.spacy_model,
             device=self.config.device,
             mlm_top_k=28,
+            min_word_length=3,
             max_logprob_drop=self.config.mlm_max_logprob_drop,
             min_candidate_prob=self.config.mlm_min_prob,
             max_candidates_to_verify=self.config.mlm_candidates_per_pos,
@@ -1360,8 +1391,11 @@ class DetectorEvasionParaphraser:
                 s2_low = _lowercase_if_safe(s2, self.nlp)
                 if s2_low:
                     merged_options.append(f"{s1[:-1]}; {s2_low}")
-                    first_tok = s2_low.split(None, 1)[0].lower()
-                    if w1 + w2 <= 38 and first_tok not in {"and", "but", "or", "yet", "so", "nor"}:
+                    first_tok = s2_low.split(None, 1)[0].rstrip(",;:").lower()
+                    if w1 + w2 <= 38 and first_tok not in {
+                        "and", "but", "or", "yet", "so", "nor",
+                        "however", "nonetheless", "nevertheless", "still", "conversely", "instead",
+                    }:
                         merged_options.append(f"{s1[:-1]}, and {s2_low}")
 
             for merged in merged_options:
@@ -1559,6 +1593,54 @@ class DetectorEvasionParaphraser:
         else:
             sent_pools = [[s] for s in orig_sents]
 
+        # 1b. 2-Hop Anchored Neural Beam Expansion (balanced/thorough): feed winning Hop-0 sentences
+        # back into humarin_t5 for deeper structural variation, STRICTLY verified against `orig_sents[i]`!
+        if (
+            self.config.effort != "fast"
+            and self.seq2seq.models
+            and (before_score["desklib_prob"] > 0.35 or before_score["radar_prob"] > 0.35)
+        ):
+            hop1_inputs = [pool[0] for pool in sent_pools]
+            orig_models = self.seq2seq.models
+            try:
+                self.seq2seq.models = orig_models[:1]
+                hop1_gen = self.seq2seq.paraphrase_sentences(
+                    hop1_inputs, num_return_sequences=3, temperature=1.14, seed=seed + 211,
+                )
+            finally:
+                self.seq2seq.models = orig_models
+            hop1_flat: list[str] = []
+            hop1_slices: list[tuple[int, int]] = []
+            hop1_cands_per_s: list[list[str]] = []
+            for s_idx, (orig_s, pool, h1_raw) in enumerate(zip(orig_sents, sent_pools, hop1_gen)):
+                seen_h1 = set(pool) | {orig_s}
+                h1_clean = [c for c in h1_raw if c not in seen_h1]
+                if h1_clean:
+                    vs1 = self.verifier.verify_batch(
+                        orig_s, h1_clean, min_nli=0.964, min_bge=0.89,
+                        length_ratio_min=0.74, length_ratio_max=1.26, check_ppl=False,
+                    )
+                    ok1_raw = [c for c, v in zip(h1_clean, vs1) if v.passed]
+                    if ok1_raw:
+                        s_ppls = self.verifier._batch_gpt2_ppl([orig_s] + ok1_raw)
+                        ok1 = [c for c, cp in zip(ok1_raw, s_ppls[1:]) if cp <= max(s_ppls[0] * 1.45, 52.0)]
+                    else:
+                        ok1 = []
+                else:
+                    ok1 = []
+                merged_pool = list(pool) + ok1
+                st_i = len(hop1_flat)
+                hop1_flat.extend(merged_pool)
+                hop1_slices.append((st_i, len(hop1_flat)))
+                hop1_cands_per_s.append(merged_pool)
+            if hop1_flat:
+                dl_h1, rl_h1 = self.surrogate.score_dual_surrogates(hop1_flat)
+                sent_pools = []
+                for (st, en), c_list in zip(hop1_slices, hop1_cands_per_s):
+                    sub_sc = [-(dl_h1[k] + rl_h1[k]) - 0.5 * count_ai_tells(hop1_flat[k]) for k in range(st, en)]
+                    ranked = sorted(zip(c_list, sub_sc), key=lambda item: item[1], reverse=True)
+                    sent_pools.append([c for c, _ in ranked[:3]])
+
         top_sents = [pool[0] for pool in sent_pools]
         _add_init(" ".join(top_sents))
 
@@ -1663,6 +1745,14 @@ class DetectorEvasionParaphraser:
                 if c not in seen_m:
                     seen_m.add(c)
                     moves.append(c)
+            # Safe punctuation & relative-clause-reduction rhythm transforms
+            for pat, repl in _PUNCT_RHYTHM_TRANSFORMS:
+                for m in pat.finditer(cur):
+                    c_p = " ".join((cur[: m.start()] + pat.sub(repl, cur[m.start() : m.end()], count=1) + cur[m.end() :]).split())
+                    if c_p not in seen_m:
+                        seen_m.add(c_p)
+                        moves.append(c_p)
+                        break
             if not moves:
                 break
             cap_m = 8 if self.config.effort == "fast" else (10 if self.config.effort == "balanced" else 14)
@@ -1745,8 +1835,6 @@ class DetectorEvasionParaphraser:
                             continue
                         if tok.text[0].isupper() and tok.idx > sp_s.start_char:
                             continue
-                        if tok.pos_ == "NOUN" and low not in _SAFE_ABSTRACT_NOUNS:
-                            continue
                         if tok.pos_ == "VERB" and low in _SUBCAT_GUARD_VERBS:
                             continue
                         ranked_mlm.append((g, sp_s, tok))
@@ -1807,7 +1895,10 @@ class DetectorEvasionParaphraser:
                     if raw_pairs:
                         wsims = self._batch_word_sim(raw_pairs)
                         for (g, sp_s, tok, w), ws in zip(raw_meta, wsims):
-                            min_ws = 0.74 if tok.pos_ == "NOUN" else self.config.min_word_sim
+                            if tok.pos_ == "NOUN":
+                                min_ws = 0.74 if tok.text.lower() in _SAFE_ABSTRACT_NOUNS else 0.78
+                            else:
+                                min_ws = self.config.min_word_sim
                             if ws < min_ws:
                                 tried_pairs.add((tok.lemma_.lower(), w.lower()))
                                 continue
@@ -2122,14 +2213,20 @@ class DetectorEvasionParaphraser:
             para_meta.append((idx, lead_ws, core, trail_ws, p_doc, p_sents))
             all_sents_flat.extend(p_sents)
 
-        num_seq = 3 if self.config.effort == "fast" else (4 if self.config.effort == "balanced" else 5)
-        all_neural_flat = (
-            self.seq2seq.paraphrase_sentences(
-                all_sents_flat, num_return_sequences=num_seq, temperature=1.10, seed=eff_seed,
+        num_seq = 2 if self.config.effort == "fast" else (3 if self.config.effort == "balanced" else 4)
+        orig_seq_models = self.seq2seq.models
+        try:
+            if self.config.effort == "fast" and len(orig_seq_models) > 1:
+                self.seq2seq.models = orig_seq_models[:1]
+            all_neural_flat = (
+                self.seq2seq.paraphrase_sentences(
+                    all_sents_flat, num_return_sequences=num_seq, temperature=1.08, seed=eff_seed,
+                )
+                if (all_sents_flat and self.seq2seq.models)
+                else [[] for _ in all_sents_flat]
             )
-            if (all_sents_flat and self.seq2seq.models)
-            else [[] for _ in all_sents_flat]
-        )
+        finally:
+            self.seq2seq.models = orig_seq_models
 
         rebuilt_parts = list(parts)
         para_diags: list[ParagraphDiagnostic] = []
@@ -2248,8 +2345,6 @@ class DetectorEvasionParaphraser:
                                     continue
                                 if tok.text[0].isupper() and tok.idx > sp_s.start_char:
                                     continue
-                                if tok.pos_ == "NOUN" and low not in _SAFE_ABSTRACT_NOUNS:
-                                    continue
                                 if tok.pos_ == "VERB" and low in _SUBCAT_GUARD_VERBS:
                                     continue
                                 ranked_mlm.append((g, p_idx, sp_s, tok))
@@ -2306,7 +2401,10 @@ class DetectorEvasionParaphraser:
                         if rpairs:
                             wsims = self._batch_word_sim(rpairs)
                             for (g, p_idx, sp_s, tok, w), ws in zip(rmeta, wsims):
-                                min_ws = 0.74 if tok.pos_ == "NOUN" else self.config.min_word_sim
+                                if tok.pos_ == "NOUN":
+                                    min_ws = 0.74 if tok.text.lower() in _SAFE_ABSTRACT_NOUNS else 0.78
+                                else:
+                                    min_ws = self.config.min_word_sim
                                 if ws < min_ws:
                                     doc_tried.add((p_idx, tok.lemma_.lower(), w.lower()))
                                     continue
